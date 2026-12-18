@@ -1,6 +1,7 @@
 using Godot;
 using System.Linq;
 using WakeUpAizathoth.Core.Story;
+using WakeUpAizathoth.Game.UI;
 
 namespace WakeUpAizathoth.Game.Story;
 
@@ -47,12 +48,7 @@ public partial class StoryPlayer : Control
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         MouseFilter = MouseFilterEnum.Ignore;
-        var font = new FontVariation { BaseFont = GD.Load<Font>("res://Fonts/NotoSansKR.ttf") };
-        font.VariationOpentype = new Godot.Collections.Dictionary
-        {
-            [TextServerManager.GetPrimaryInterface().NameToTag("weight")] = 550
-        };
-        Theme = new Theme { DefaultFont = font };
+        Theme = UiKit.Dark;
         _model = DialogueModel.Parse(FileAccess.GetFileAsString("res://data/dialogue.json"));
         _state = GetNode<GameState>("/root/GameState");
         _music = GetNode<MusicDirector>("/root/MusicDirector");
@@ -60,7 +56,7 @@ public partial class StoryPlayer : Control
         AddChild(_panel);
         AddChild(_choices);
         AddChild(_sfx);
-        HistoryButton = DialoguePanel.ActionButton(this,"대화 기록",new(1492,28),new(186,68),_history.Show);
+        HistoryButton = DialoguePanel.ActionButton(this, "대화 기록", new(1560, 24), new(154, 54), _history.Show);
         AddChild(_history);
         _history.VisibilityChanged += OnHistoryVisibilityChanged;
         Hide();
