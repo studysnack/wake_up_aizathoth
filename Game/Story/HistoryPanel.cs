@@ -5,6 +5,7 @@ namespace WakeUpAizathoth.Game.Story;
 public partial class HistoryPanel : ColorRect
 {
     private RichTextLabel _log;
+    public int Count { get; private set; }
 
     public override void _Ready()
     {
@@ -27,6 +28,7 @@ public partial class HistoryPanel : ColorRect
             _log.AddText(speaker+"    ");
             _log.Pop();
         }
+        Count++;
         _log.AddText(text+"\n\n");
     }
 }
