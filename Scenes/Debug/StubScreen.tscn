@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://bbng07ev65jnx"]
+
+[ext_resource type="Script" uid="uid://bv3oipte688f" path="res://Game/Debug/StubScreen.cs" id="1_360nd"]
+
+[node name="StubScreen" type="Control" unique_id=213550120]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1_360nd")

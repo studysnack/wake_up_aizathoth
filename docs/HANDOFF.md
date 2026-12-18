@@ -10,7 +10,7 @@
 
 | 트랙 | 브랜치 접두어 | 현재 단계 | 현재 브랜치 | 상태 | PR |
 |---|---|---|---|---|---|
-| A | `track-a/` | 1 (M1) | `track-a/m1-audio` | M1 완료 · PR 병합 | [#1](https://github.com/studysnack/wake_up_aizathoth/pull/1) |
+| A | `track-a/` | 2 (M3) | `track-a/m3-router` | M3 완료 (M1 PR #1 병합) | (M3 PR 생성 후 기입) |
 | B | `track-b/` | 1 (M4-a) | `track-b/m4a-story-data` (원격에 생성됨) | 승인 대기 | — |
 
 단계 배치와 파일 소유권: `docs/MILESTONES.md` §트랙 배치. 편집 규칙: AGENTS.md §10.3.
@@ -19,9 +19,24 @@
 
 ## 트랙 A
 
-- **상태:** 1단계 M1 완료 · PR #1 병합(사용자 위임). Pass 조건 4는 실제 오디오 실행으로 확인, 루프 이음매는 사용자가 청취로 확인
+- **상태:** 2단계 M3 완료 → PR 생성·병합(사용자 위임). M1은 PR #1로 병합됨
 - **마지막 갱신:** 2026-12-19 · Claude Code (Claude Opus 5.5)
-- **다음 작업:** 사용자가 M1 PR을 병합하고 2단계(M3)를 승인할 때까지 대기. 승인 후 첫 행동: `git switch main && git pull --ff-only && git switch -c track-a/m3-router`
+- **다음 작업:** 3단계 M5 준비(`track-a/m5a-prep`: 내보내기 프리셋, 배경 통합). 시작 전 첫 행동: `git switch main && git pull --ff-only && git switch -c track-a/m5a-prep`. 테스트 프로젝트(트랙 B M4-a)가 main에 병합되면 `./scripts/verify.sh` 5단계에서 M3 테스트 17개가 함께 돌아가는지 확인한다
+- **완료 (M3):**
+  - `Core/Progress/`: `StoryOrder`(+`RouteMode`, `ScreenKind`), `ArrangementRules`(Q-08 승인 전이라 비퍼즐 장면 편성은 상수), `ManifestModel`, `SaveModels`(+`SaveCodec`), `ProgressRules`, `SaveFileStore`
+  - `Game/Autoload/GameState.cs`(Autoload 1번), `Game/Main/{Main,SceneRouter,ScreenBase,SaveStore}.cs` + `Scenes/Main.tscn`(SceneRouter, ScreenHost, Hud 10 > WaveformHud, Overlay 20 > 패널 4개, InputBlocker 100 > Blocker·Fader)
+  - `Scenes/Title/Title.tscn` + `TitleScreen`: `TitleBackground`(title_bg.png 없으면 남색 그라데이션 + "BACKGROUND"), `CharacterSlot`(AzathothRig.tscn 없으면 `TitleCharacterPlaceholder`: T0 눈 감고 숨쉬기 / T1 눈 뜸), 왼쪽 세로 메뉴(게임 시작 / 이어하기 / 퍼즐 다시 보기 / 설정 / 제작진 / 종료), 연습 목록(최고 기록 표시)
+  - `SettingsPanel`(전체·음악·효과음, 대사 속도, 전체 화면, 닫기 — 즉시 적용, 닫을 때 저장), `PauseMenu`(계속 / 설정 / 타이틀로 + 확인), `ConfirmDialog`, `CreditsPanel`(임시 문구). Esc는 위 창부터 닫고, 창이 없으면 일시정지
+  - `Scenes/Debug/StubScreen.tscn`, `Scenes/Debug/ScenarioRunner.tscn` + 시나리오 4개(`continue_p03`, `double_route`, `pause_settings`, `practice_after_ending`)
+  - 테스트 `tests/Core.Tests/{Progress,Save,Manifest}Tests.cs` 17개(필수 7개 + 보조 10개. Q-03·Q-04 기본값 테스트는 이름 끝에 `_Default`)
+  - project 설정: viewport **1920×1200**(D-26), `run/main_scene = res://Scenes/Main.tscn`, Autoload 순서 GameState → MusicDirector, Input Map `pause`=Esc, `advance`=Space, `choice_1~3`=1~3·키패드 1~3
+- **Pass 조건 증거 (M3):**
+  1. `./scripts/verify.sh` → `[verify] PASS`(빌드 경고 0). **테스트 17/17 통과**는 scratchpad의 임시 xUnit 프로젝트(xunit 2.9.3, Test.Sdk 17.14.1, `Core/**`와 `tests/Core.Tests/*.cs` 링크)로 실행했다. 정식 `Core.Tests.csproj`는 트랙 B 소유라 병합 전까지 `verify.sh` 5단계는 건너뛴다(D-24)
+  2. `game-run` ScenarioRunner: `ROUTE T0->P03 mode=Story` → `MUSIC arrangement=[0,0,1,1] scene=P03` → `SCENARIO_PASS name=continue_p03`
+  3. `ROUTE T1->P02 mode=Practice` → `MUSIC arrangement=[0,1,1,1] scene=P02` → `PUZZLE_COMPLETE` → `ROUTE P02->T1 mode=Practice` → `MUSIC arrangement=[0,0,0,0] scene=T1` → `SAVE progress unchanged`(progress.json SHA-256 전후 비교) → `SCENARIO_PASS`
+  4. `ROUTE_IGNORED reason=transitioning target=D01 current=T0` → C01에만 도착 → `SCENARIO_PASS name=double_route`
+  5. ScenarioRunner 25초: `SCENARIO_DONE passed=4 failed=0`, 에러 0·경고 0. 메인 씬 `game-run` 3초: 에러 0·경고 0. 별도 창 실행 3회: 종료 경고 0
+  - 화면 확인(사람 검토용): `--write-movie`로 1920×1200 타이틀 프레임을 확인(메뉴 왼쪽, 캐릭터 중앙)
 - **완료 (M1):**
   - 생성기 `tools/gen_placeholder_stems.py`(표준 라이브러리만, 결정론적: 두 번 생성해 SHA-256 동일) → `Audio/Stems/{bell,box,organ,piano}.wav`. 임포트 옵션 `edit/loop_mode=2`(Forward)
   - `data/game_manifest.json` = 기획서 §7.2 코드 블록 그대로(Q-08 미승인이라 `scene_music` 없음)
@@ -37,19 +52,23 @@
      - 별도 창 CLI(`Godot --path . res://Scenes/Debug/MusicTestBench.tscn --quit-after 900`): `t=0.006 → 1.968 → 4.986 → 6.478 → 8.005`, `MUSIC_POS_MONOTONIC=true`, 에러 0, 경고 0
      - 에디터 `PlayScene`: `t=0.006 → 2.328 → 5.370 → 6.885 → 8.400`, `MUSIC_POS_MONOTONIC=true`. 엔진 에러 1줄(`Condition "det == 0"`, `affine_invert`)은 에디터 내장 게임 창에서만 나오고 별도 창 실행에서는 0 → 우리 코드가 아님
   5. `rql-query`: `autoloads` = `MusicDirector`(singleton), viewport 1280/720, aspect `keep`. 버스 `0:Master | 1:Music→Master | 2:SFX→Master`
-- **진행 중 / 블로커:**
-  1. **조건 4 측정 환경:** MCP `game-run`은 headless라 오디오 드라이버가 Dummy이고 믹싱을 하지 않는다. 그래서 `GetPlaybackPosition()`이 `0.006`에서 멈추고, 자체 검사가 `MUSIC_SELFTEST_FAIL ... monotonic=False`를 에러로 남긴다(정직한 실패. 테스트를 약화하지 않았다). 재현: `game-run scene=res://Scenes/Debug/MusicTestBench.tscn seconds=12`
-  2. ~~80초 루프 이음매 미확인~~ → **해결 (2026-12-19):** 에디터에서 4스템을 70초부터 재생해 80→0초 이음매를 사용자가 직접 들었다. "문제 없음"
-  3. 조건 4 판정과 PR 병합은 사용자가 에이전트에게 위임했다("pr는 너가 알아서 받아주면 돼"). 조건 4는 실제 오디오 실행 결과로 인정
+- **진행 중 / 블로커:** 없음
 - **다른 트랙에 요청:**
-  - **(트랙 B, 긴급)** macOS는 폴더 이름의 대소문자를 구분하지 않아서, `Scripts/Game/...`에 만든 파일이 실제로는 보호 구역 `scripts/`(verify.sh 폴더) 안에 들어간다. 그래서 Godot이 `does not inherit from 'Node'` 에러와 대소문자 불일치 경고를 낸다. 트랙 A는 `Game/`(네임스페이스 `WakeUpAizathoth.Game`과 같은 이름)을 썼다(D-A01). 트랙 B도 `Scripts/Game/X` 대신 `Game/X`를 쓴다(예: `Game/Story/`, `Game/InGame/`, `Game/Characters/`, `Game/Puzzles/`)
-- **문서 변경 제안 (사용자가 `main`에서 반영):**
-  1. ARCHITECTURE §2와 MILESTONES 소유권 표·산출물 표의 `Scripts/Game/` → `Game/` (D-A01)
-  2. MILESTONES M1 Pass 조건 4: "같은 실행(game-run)에서" → "실제 오디오 드라이버 실행(별도 창 CLI `--quit-after 900` 또는 에디터 PlayScene)에서". headless `game-run`은 조건 3과 에러 확인에만 쓴다. 이후 마일스톤의 음악 위치 검사도 같은 규칙을 따른다
+  - (트랙 B) 화면 루트는 `WakeUpAizathoth.Game.Main.ScreenBase`를 상속하고 `Enter(sceneId, mode)`를 구현한다. 장면이 끝나면 `Finish(nextSceneId)`. 경로는 `res://Scenes/Story/OpeningCutscene.tscn`, `res://Scenes/InGame/InGame.tscn`(있으면 StubScreen 대신 자동으로 쓰인다)
+  - (트랙 B) 퍼즐 완료 시 `GameState.ReportPuzzleResult(stageId, metric, value)`로 기록하고, `MusicDirector.MuteStem(stage.Mute)` 후 0.6초 뒤 `Finish(stage.Next)`. 참고 구현은 `Game/Debug/StubScreen.cs`
+  - (트랙 B) 화면 배치는 1920×1200 기준(D-26). 대사 진행 속도는 `GameState.Settings.TextSpeedCps`
+  - (트랙 B) `Scenes/Characters/AzathothRig.tscn`의 루트는 `Play(string)`, `HasState(string)`을 가져야 한다. 타이틀이 이름으로 호출한다(`sleep_idle`, `awake_gaze`)
+- **문서 변경 제안:** ARCHITECTURE §1에 `ScreenBase`(D-A06)를 명시. MILESTONES M3 Pass 1에 "정식 테스트 프로젝트 병합 전에는 임시 프로젝트로 실행" 단서 추가
 - **트랙 결정 (D-A..):**
   - **D-A01** 게임 스크립트 루트는 `Scripts/Game/`이 아니라 `Game/`이다. 이유: macOS(대소문자 구분 없는 APFS)에서 `Scripts/`와 보호 구역 `scripts/`가 같은 폴더가 된다. 에디터 `MoveResource`로 옮겨 `.uid`를 유지했고 씬 참조와 Autoload 경로를 갱신했다
   - **D-A02** WAV 형식: 22,050 Hz 모노 16비트, 4/4 72 BPM에서 1박 = 18,375 프레임으로 정확히 나누어떨어진다. 스템마다 최대 진폭 0.25로 정규화해서 4개를 합쳐도 클리핑이 없다
   - **D-A03** `MuteStem`은 이미 무음(게인 0)이거나 페이드 중인 스템이면 `MUSIC_DUPLICATE_IGNORED`를 남기고 무시한다. `ApplyArrangement`는 페이드를 취소하고 즉시 적용하며, 재생 중이면 위치를 리셋하지 않는다(`Play()` 재호출 없음)
+  - **D-A04** 진행 규칙·저장은 순수 C#(`Core/Progress`)에 둔다. 원자적 쓰기(임시 파일 → `.bak` 보존 교체)와 방어적 읽기(본 파일 → `.bak` → 기본값+경고)도 `SaveFileStore`(System.IO)로 Core에 두어 `dotnet test`로 검증한다. Godot의 `SaveStore`는 `user://`를 절대 경로로 바꾸고 경고를 `GD.PushWarning`으로 옮기기만 한다
+  - **D-A05** 체크포인트는 Story 모드에서 C01~E01에 들어갈 때만 갱신한다. 타이틀 진입은 진행을 바꾸지 않는다. 엔딩 완료(`ending_seen=true`, 체크포인트 삭제)는 **E01 → T1 (Story)** 전환에서만 일어난다. 그래서 엔딩 후 새 회차 도중 재시작해도 이어하기가 지워지지 않는다. 진행이 바뀌지 않으면 `progress.json`을 쓰지 않는다
+  - **D-A06** 화면 계약: `IScreen` + 추상 기반 `ScreenBase : Control`(신호 `Finished(nextSceneId)`, `Shell`로 `Main`에 접근). 트랙 B의 `OpeningCutscene`·`InGame` 루트는 `ScreenBase`를 상속한다. Practice 모드에서 `Finished`가 오면 라우터가 다음 장면을 타이틀로 바꾸고, 타이틀은 연습 목록을 다시 연다
+  - **D-A07** UI는 씬에 슬롯 노드만 두고(MCP) 내용은 코드로 만든다. 크기 인자는 1280 기준 논리값에 `UiKit.Scale = 1.5`를 곱한다(기준 해상도 1920×1200, D-26)
+  - **D-A08** `ScenarioRunner`의 기본값은 `Scenario = "all"`이다. `game-run`은 인자를 줄 수 없어서, 한 번 실행으로 `Game/Debug/Scenarios/`의 모든 시나리오(리플렉션으로 자동 발견)를 이름순으로 돌린다. 시나리오마다 `user://scenarios/<name>/`를 비우고 시작한다
+  - **D-A09** `MusicDirector`는 스템 WAV의 C# 래퍼를 `SetSyncStream` 직후 `Dispose`하고, `_ExitTree`에서 재생기를 정리한다. 짧은 실행(45프레임)에서 종료 시 "10 ObjectDB instances leaked / 4 resources still in use"가 나던 것을 없앴다(3회 실행 모두 0). `--write-movie` 녹화 모드에서는 여전히 나오지만 화면 확인용 도구 경로에만 해당한다
 
 ## 트랙 B
 
@@ -230,3 +249,4 @@ MCP: `ping` → `script-build` → `game-run`(scene, seconds) → `rql-query`(`a
 | 2026-12-19 | Claude Code (Opus 5.5) · main | 사용자 위임: PR #1 병합, 문서의 `Scripts/Game/` → `Game/`(D-22), M1 조건 4를 실제 오디오 실행 기준으로 수정(D-23), 트랙 A M3 선착수 기록(D-24) | main에 커밋·push |
 | 2026-12-19 | Claude Code (Opus 5.5) · main | 사용자 지시: 대사 음성 없음(D-25)을 AGENTS §1·ARCHITECTURE §5.2·결정 로그에 반영, 모든 브랜치에 전달 | main 커밋·push, 트랙 브랜치에 반영 |
 | 2026-12-19 | Claude Code (Opus 5.5) · main | 사용자 지시: 화면 16:10, 1920×1200(FHD 이상)(D-26)을 AGENTS §1·ARCHITECTURE §1·§7·§10.2·MILESTONES에 반영, 모든 브랜치에 전달 | main 커밋·push, 트랙 브랜치에 반영. 실제 설정은 M3 PR |
+| 2026-12-19 | Claude Code (Opus 5.5) · track-a/m3-router | M3: Core/Progress + 테스트 17개, GameState·SaveStore·SceneRouter·Main, 타이틀·설정·일시정지·확인창·제작진, StubScreen, ScenarioRunner(시나리오 4개), 1920×1200 배치, Input Map, MusicDirector 종료 정리 | verify PASS, 테스트 17/17(임시 프로젝트), SCENARIO_DONE passed=4 failed=0, 에러·경고 0 |
