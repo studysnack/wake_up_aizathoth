@@ -11,7 +11,7 @@
 | 트랙 | 브랜치 접두어 | 현재 단계 | 현재 브랜치 | 상태 | PR |
 |---|---|---|---|---|---|
 | A | `track-a/` | 3 (M5-a 준비) | `track-a/m5a-prep` | M5-a 준비 완료 · PR 병합 (M1 #1, M3 #2, M5-a 준비 #3) | [#3](https://github.com/studysnack/wake_up_aizathoth/pull/3) |
-| B | `track-b/` | 1 (M4-a) | `track-b/m4a-story-data` | M4-a 완료 · PR 검토 대기 | — |
+| B | `track-b/` | 1 (M4-a) | `track-b/m4a-story-data` | M4-a 완료 · PR 병합 대기 | [#4](https://github.com/studysnack/wake_up_aizathoth/pull/4) |
 
 단계 배치와 파일 소유권: `docs/MILESTONES.md` §트랙 배치. 편집 규칙: AGENTS.md §10.3.
 
@@ -129,7 +129,7 @@
 > - `project.godot`은 트랙 A 소유다. B의 에디터가 바꿔 놓았으면 커밋 전에 `git restore project.godot`
 > - 트랙 A 파일의 `.uid`는 이미 커밋되어 있다. B 에디터에서 A 파일의 새 `.uid`가 생기면 커밋하지 말고 지운다
 
-- **상태:** 1단계 M4-a 구현·검증 완료. 트랙 B 후속 화면 작업은 별도 브랜치에서 진행한다.
+- **상태:** 1단계 M4-a 구현·검증 완료. PR #4 병합 대기. 트랙 B 후속 화면 작업은 별도 브랜치에서 진행한다.
 - **마지막 갱신:** 2026-12-19 · Codex (GPT-6)
 - **다음 작업:** 사용자 지시로 M4-b 화면을 별도 브랜치에서 진행한다. 퍼즐 자료 도착 전까지 M2는 보류한다.
 - **완료:**
@@ -322,3 +322,4 @@ MCP: `ping` → `script-build` → `game-run`(scene, seconds) → `rql-query`(`a
 | 2026-12-19 | Codex (GPT-6) · track-b/m4a-story-data | 승인된 M4-a 대본 데이터, 순수 C# 모델과 진행 로직, xUnit 프로젝트 및 필수 테스트 9개 구현 | `[verify] PASS`, 9/9 통과. 사용자 지시로 커밋·푸시 보류. PR 미생성 |
 | 2026-12-19 | Codex (GPT-6) · track-b/m4a-story-data | M4-a 커밋·푸시 승인. M3와 트랙 A 전달 사항 반영 | [verify] PASS, M4-a 9개 + M3 17개 통과. 로컬 커밋 완료. GitHub 인증 후 PR 게시 예정 |
 | 2026-12-19 | Codex (GPT-6) · track-b/m4a-story-data | GitHub 인증 완료, 트랙 A M5-a 준비분 반영 | M4-a 9개, M3 17개, 파형 2개를 포함한 통합 검증 |
+| 2026-12-19 | Codex (GPT-6) · track-b/m4a-story-data | M4-a 검증 사본에서 [verify] PASS, 28개 통과. 브랜치 푸시 후 [PR #4](https://github.com/studysnack/wake_up_aizathoth/pull/4) 생성 | main 병합 대기. M2는 사용자 지시로 퍼즐 자료 도착까지 보류 |
