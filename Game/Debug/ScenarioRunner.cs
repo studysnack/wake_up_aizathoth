@@ -57,6 +57,11 @@ public partial class ScenarioRunner : Node
             }
 
             GD.Print($"SCENARIO_DONE passed={passed} failed={selected.Count - passed}");
+            MusicDirector music = GetNodeOrNull<MusicDirector>("/root/MusicDirector");
+            if (music != null)
+            {
+                await music.ShutdownAsync();
+            }
         }
         catch (Exception e)
         {

@@ -12,7 +12,7 @@ public partial class CreditsPanel : OverlayPanel
         ("음악", "임시 생성 스템 — tools/gen_placeholder_stems.py"),
         ("미술", "임시 도형 (외부 에셋 수령 전)"),
         ("엔진", "Godot Engine 4.8 .NET (MIT License)"),
-        ("글꼴", "Cormorant Garamond · Cormorant SC — Cormorant Project Authors\n고운바탕 Gowun Batang — Gowun Batang Project Authors\n(모두 SIL Open Font License 1.1)"),
+        ("글꼴", "Cormorant Garamond · Cormorant SC — Cormorant Project Authors\n고운바탕 Gowun Batang — Gowun Batang Project Authors\nNoto Sans KR — Google LLC\n(모두 SIL Open Font License 1.1)"),
     };
 
     protected override float PanelWidth => 640.0f;
