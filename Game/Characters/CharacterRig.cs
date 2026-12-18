@@ -30,6 +30,7 @@ public partial class CharacterRig : Node2D
     private Callable _rigbyCompletedCallable;
     private string _rigbyDefaultAsleep;
     private string _rigbyDefaultAwake;
+    private string _rigbyCurrentClip;
     public string State { get; private set; } = "sleep_idle";
 
     public override void _Ready()
@@ -150,9 +151,12 @@ public partial class CharacterRig : Node2D
         if (_rigby != null)
         {
             string clip = ResolveRigbyClip(state);
-            if (!string.IsNullOrEmpty(clip))
+            if (!string.IsNullOrEmpty(clip) && clip != _rigbyCurrentClip)
             {
-                _rigby.Call(RigbyPlay, clip, IsLoopingState(state), 0.2f);
+                // 같은 클립이면 대사 진행에 따라 0초로 초기화하지 않고 이어서 재생한다.
+                // animation_completed는 루프 중에도 매 바퀴 끝에 발생하므로 루프로 재생해 끊김을 막는다.
+                _rigbyCurrentClip = clip;
+                _rigby.Call(RigbyPlay, clip, true, 0.2f);
             }
             return;
         }
