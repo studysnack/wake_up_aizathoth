@@ -10,6 +10,43 @@
 
 ---
 
+## 트랙 배치 (2트랙 분업, AGENTS.md §10)
+
+트랙은 현재 브랜치의 접두어로 정한다(`track-a/` = A, `track-b/` = B). 단계는 **두 트랙의 PR이 모두 병합되고 사용자가 승인해야** 다음 단계로 넘어간다. 한 트랙이 먼저 끝나면 PR을 만든 뒤 멈추고 기다린다.
+
+### 단계별 작업
+
+| 단계 | 트랙 A (브랜치 · 작업) | 트랙 B (브랜치 · 작업) | 시작 조건 |
+|---|---|---|---|
+| 1 | `track-a/m1-audio` · **M1** | `track-b/m4a-story-data` · **M4-a**: `dialogue.json`, `Core/Story`, 테스트 프로젝트 생성, Dialogue·Story 계약 테스트(Godot 화면 없음, 퍼즐과 무관) | 사용자의 1단계 승인 |
+| 2 | `track-a/m3-router` · **M3** (컷신·인게임 화면은 `StubScreen`으로 대체) | 퍼즐 파일 도착 + Q-18 확정 → `track-b/m2-core` · **M2**. 미도착 → `track-b/m4b-story-views` · **M4-b**(아래 "M4-b 단독 범위") | 1단계 PR 2개 병합 + 승인 |
+| 3 | `track-a/m5a-prep` · **M5-a 준비**: 내보내기 프리셋, 루프 경계 로그, (도착 시) 시작 배경 이미지 통합 | 2단계에서 하지 않은 쪽(M2 또는 M4-b). M4-b는 이제 M3가 있으므로 `SceneRouter`에 연결까지 한다 | 2단계 PR 병합 + 승인 |
+| 4 | `track-a/m5a-release` · **M5-a** | `track-b/m5b-puzzle-extras` · **M5-b** | M2·M4-b 모두 병합 + 승인 |
+
+- 퍼즐 파일이 3단계 시작까지도 오지 않으면 M2가 막힌다. 이때 B는 멈추고 사용자에게 보고한다. 사용자가 "기획서 §5 기준으로 진행"을 승인하면 진행한다.
+- **M4-b 단독 범위(M3 전):** `OpeningCutscene.tscn`, `InGame.tscn`의 무대·대사 레이어, `AzathothRig.tscn`(플레이스홀더 리그)을 각각 `game-run`으로 단독 실행할 수 있게 만든다. `IScreen` 계약만 구현하고, 라우터 연결과 E01→T1 전체 흐름은 M3 병합 후에 한다.
+- 씬은 필요하면 더 나눠도 된다(사용자 허용, ARCHITECTURE §2). 새 씬은 그 기능을 맡은 트랙이 소유한다.
+
+### 작업 패키지별 파일 소유권 (표에 없는 파일은 아무 트랙도 수정하지 않는다)
+
+| 소유 | 파일·폴더 |
+|---|---|
+| **트랙 A (항상)** | `project.godot`의 모든 설정(해상도, 스트레치, Autoload, 메인 씬, **Input Map 전부**: `pause`·`advance`·`choice_1~3`, 버스), `default_bus_layout.tres`, `export_presets.cfg` |
+| A · M1 | `Audio/Stems/`, `tools/`, `data/game_manifest.json`, `Scripts/Game/Autoload/MusicDirector.cs`, `Scripts/Game/UI/WaveformHud.cs`, `Scenes/UI/WaveformHud.tscn`, `Scripts/Game/Debug/MusicTestBench.cs`, `Scenes/Debug/MusicTestBench.tscn` |
+| A · M3 | `Core/Progress/`, `Scripts/Game/Main/`, `Scripts/Game/Autoload/GameState.cs`, `Scripts/Game/UI/`(Title 제외 메뉴·설정·일시정지·확인창·제작진·연습 목록), `Scenes/UI/`, `Scenes/Main.tscn`, `Scenes/Title/`, `Scripts/Game/Debug/ScenarioRunner.cs`, `Scripts/Game/Debug/Scenarios/`(Continue·Practice·DoubleRoute), `Scenes/Debug/ScenarioRunner.tscn`, `Scenes/Debug/StubScreen.tscn`, `tests/Core.Tests/{Progress,Save,Manifest}*` |
+| A · 에셋 | `Art/Final/Backgrounds/` (시작 배경 이미지, ARCHITECTURE §10.2) |
+| A · M5-a | 위 A 파일 + 최종 `Audio/Stems/`, `tests/Core.Tests/Waveform*` |
+| **B · M4-a** | `data/dialogue.json`, `Core/Story/`, `tests/Core.Tests/Core.Tests.csproj`(생성·관리), `tests/Core.Tests/{Dialogue,Story}*` |
+| B · M2 | `Core/Common/`, `Core/Puzzles/`, `tests/Core.Tests/P0*`, `Scripts/Game/Puzzles/`, `Scenes/Puzzles/` |
+| B · M4-b | `Scripts/Game/Story/`, `Scenes/Story/`, `Scripts/Game/InGame/`, `Scenes/InGame/`, `Scripts/Game/Characters/`, `Scenes/Characters/`, `Art/Final/Characters/`(리깅 캐릭터, ARCHITECTURE §10.3), `Fonts/`, `Audio/Sfx/`, `Scripts/Game/Debug/Scenarios/FullAutoplay*.cs` |
+| B · M5-b | `Core/Puzzles/P03*`, `Scripts/Game/Puzzles/`, `Scenes/Puzzles/`, `tests/Core.Tests/P03*` |
+| **사용자 (`main`)** | `AGENTS.md`, `CLAUDE.md`, `ARCHITECTURE.md`, `docs/MILESTONES.md`, `docs/spec_v0.2.md`, `docs/script_v0.4.md`, `scripts/`, `wake_up_aizathoth.csproj`, `.gitignore`, `Art/Incoming/`, `docs/puzzles/`, `reference/` |
+
+- B에게 프로젝트 설정이 필요하면(예: 새 Input 액션) HANDOFF의 "다른 트랙에 요청"에 적는다. A가 다음 커밋에서 반영한다. 에디터가 바꿔 놓은 `project.godot`은 B가 커밋 전에 `git restore project.godot`으로 되돌린다.
+- 연결점은 런타임 경로 로드로 푼다(ARCHITECTURE §1 에셋 슬롯 원칙, `IScreen` 계약). A의 `Title`은 B의 `Scenes/Characters/AzathothRig.tscn`을 런타임에 불러오고, 없으면 플레이스홀더를 쓴다. A의 `SceneRouter`는 B의 `OpeningCutscene`·`InGame`을 같은 방식으로 불러오고, 없으면 `StubScreen`을 쓴다. B의 `PuzzleShell` 상단 HUD는 `HudSlot`만 두고, A의 `WaveformHud`는 `Main.tscn`의 `Hud` 레이어에 둔다.
+
+---
+
 ## M1 — 4스템 임시 WAV, `MusicDirector`, 파형 HUD, 테스트 트리거
 
 **입력**
@@ -52,26 +89,28 @@
 ## M2 — `Core/Puzzles/` 순수 C# + `dotnet test` + P01~P04 도형 프로토타입
 
 **입력**
-- 기획서 §5, §4.1~4.2(퍼즐 화면). ARCHITECTURE §2, §6. HANDOFF D-05~D-07, Q-05~Q-07
+- **선행 게이트:** 사용자 제공 퍼즐 설명(`docs/puzzles/`)과 참고 구현(`reference/puzzles/`)이 도착하면 차이표를 작성하고(ARCHITECTURE §11), 사용자가 확인해야 한다(HANDOFF Q-18). 확정 내용이 기획서 §5와 다르면 사용자가 `main`에서 이 절과 ARCHITECTURE §6.3을 갱신한 뒤 시작한다. 파일이 없으면 사용자가 "기획서 §5 기준 진행"을 승인해야 시작한다.
+- 기획서 §5, §4.1~4.2(퍼즐 화면). ARCHITECTURE §2, §6, §11. HANDOFF D-05~D-07, Q-05~Q-07, Q-18
 - 스킬: `puzzle`, `godot-csharp` (+ 보조 `godot-ui-control`, `godot-nodes-scenes`, `godot-signals-groups`)
 
 **산출물**
 | 경로 | 내용 |
 |---|---|
 | `Core/Common/*`, `Core/Puzzles/P01NearestCall/*` … `P04FoldScore/*` | ARCHITECTURE §6.2 API. Godot 참조 금지 |
-| `tests/.gdignore`, `tests/Core.Tests/Core.Tests.csproj`, `tests/Core.Tests/P0x*Tests.cs` | xUnit, `Core/**/*.cs` 링크 컴파일. ARCHITECTURE §6.3의 필수 테스트 21개(이름 고정) + 되돌리기 해시 왕복 1,000회(`puzzle` 스킬 규칙) |
-| `wake_up_aizathoth.csproj` | `<ItemGroup><Compile Remove="tests/**;tools/**" /></ItemGroup>` 한 블록만 추가(MCP 참조 줄은 건드리지 않음) |
-| `.gitignore` | `tests/**/bin/`, `tests/**/obj/` 추가 |
-| `Scripts/Game/Puzzles/{PuzzleShell,RecordsPanel,P01Clock,P02Masks,P03Eye,P04Roll}.cs`, `Scenes/Puzzles/P0x*.tscn` | 도형·색·문양 플레이스홀더 뷰. 코어 이벤트로만 연출한다. 상단: 목표 한 줄·횟수·악기 아이콘·파형 / 하단: 조작·한 수 취소·다시 시작(P03은 취소 숨김) |
+| `tests/Core.Tests/P0x*Tests.cs` | 테스트 프로젝트는 M4-a(트랙 B 1단계)에서 이미 만든다. 그 프로젝트에 ARCHITECTURE §6.3의 필수 테스트(확정본, 이름 고정)와 되돌리기 해시 왕복 1,000회(`puzzle` 스킬 규칙)를 추가한다. csproj의 `Compile Remove`와 `.gitignore`는 이미 반영되어 있다 |
+| `Scripts/Game/Puzzles/{PuzzleShell,RecordsPanel,P01Clock,P02Masks,P03Eye,P04Roll}.cs`, `Scenes/Puzzles/P0x*.tscn` | 도형·색·문양 플레이스홀더 뷰. 코어 이벤트로만 연출한다. 상단: 목표 한 줄·횟수·`HudSlot`(악기 아이콘·파형 자리, M3에서 연결) / 하단: 조작·한 수 취소·다시 시작(P03은 취소 숨김) |
+| 프로젝트 설정 | `project.godot`은 항상 트랙 A 소유다. 프로토 씬은 `game-run`의 scene 지정으로 실행하므로 설정 변경이 필요 없다. 에디터가 바꿔 놓은 `project.godot`은 커밋 전에 되돌린다. |
 
 **결정론적 Pass 조건**
 1. `./scripts/verify.sh` → 5단계까지 PASS(`dotnet test` 실패 0, 건너뜀 0)
-2. `dotnet test tests/Core.Tests/Core.Tests.csproj --list-tests` 출력에 ARCHITECTURE §6.3의 테스트 이름 21개가 모두 있다.
+2. `dotnet test tests/Core.Tests/Core.Tests.csproj --list-tests` 출력에 ARCHITECTURE §6.3(확정본)의 테스트 이름이 모두 있다(기획서 §5 기준 잠정안은 21개).
 3. 기획서 §7.3 M2 기준: 동률(P01), 중복 진입(P02), 가림(P03), 불완전 마지막 행(P04) 테스트가 모두 통과한다.
 4. MCP `game-run`으로 `Scenes/Puzzles/P01Clock.tscn` … `P04Roll.tscn`을 각 5초 실행해 에러 0, 경고 0
 5. 증거: 각 퍼즐의 `screenshot-viewport` 1장씩 (HANDOFF에 경로·설명 기록)
 
 **중단 조건 (M2 고유)**
+- 선행 게이트(퍼즐 파일 확정 또는 §5 진행 승인)가 충족되지 않았을 때 → 시작하지 말고 보고한다.
+- 참고 구현(`reference/puzzles/`)과 기획서·확정 규칙의 결과가 다를 때 → 어느 쪽이 맞는지 정하지 말고 멈춰서 보고한다.
 - 검증판 테스트가 실패하는데 원인이 구현이 아니라 규칙 해석일 때 → 테스트를 고치지 말고 멈춰서 보고한다.
 - P02 실제 판 데이터(Q-06)가 없을 때 → 예시 테스트와 임시 판으로 진행한다. 임시 판에는 "placeholder"라고 표시하고, 실제 판 설계는 사용자에게 요청한다.
 
@@ -86,10 +125,10 @@
 **산출물**
 - `Core/Progress/*`: `StoryOrder`, `ArrangementRules`(장면, 모드, 진행 → 편성), `ManifestModel`, `SaveModels` + 테스트
 - `Scenes/Main.tscn` + `Main`, `SceneRouter`, `GameState`(Autoload), `SaveStore`(user:// 3파일 원자적 쓰기)
-- `TitleScreen`(T0·T1 변형, 세로 메뉴: 게임 시작 / 이어하기(체크포인트가 있을 때만) / 설정 / 제작진 / 종료), `SettingsPanel`(전체·음악·효과음 슬라이더, 대사 속도, 전체 화면, 닫기), `PauseMenu`, `ConfirmDialog`, `CreditsPanel`, 연습 목록(엔딩 후)
-- 스토리 장면(C01~D03, E01)은 M4 전까지 "장면 ID + 다음" 버튼만 있는 임시 화면
-- `Scripts/Game/Debug/ScenarioRunner.cs` + `Scenes/Debug/ScenarioRunner.tscn`: `[Export] string Scenario`로 시나리오 실행, 테스트 전용 `user://` 하위 폴더 사용
-- MCP 설정: `run/main_scene`, Autoload `GameState`, Input Map `pause`
+- `Scenes/Title/Title.tscn`(메인 페이지) + `TitleScreen`: `TitleBackground` 슬롯(시작 배경 이미지, ARCHITECTURE §10.2. 없으면 플레이스홀더), `CharacterSlot`(`res://Scenes/Characters/AzathothRig.tscn`을 런타임에 불러오고, 없으면 플레이스홀더. T0 `sleep_idle` / T1 `awake_gaze`). T0·T1 변형, 세로 메뉴: 게임 시작 / 이어하기(체크포인트가 있을 때만) / 설정 / 제작진 / 종료), `SettingsPanel`(전체·음악·효과음 슬라이더, 대사 속도, 전체 화면, 닫기), `PauseMenu`, `ConfirmDialog`, `CreditsPanel`, 연습 목록(엔딩 후)
+- `Scenes/Debug/StubScreen.tscn`: `OpeningCutscene`·`InGame` 씬(트랙 B)이 아직 없을 때 `SceneRouter`가 쓰는 `IScreen` 대체 화면. 장면 ID와 "다음" 버튼을 보여 주고, 퍼즐 장면이면 "완료" 버튼이 해당 퍼즐 완료 신호를 낸다
+- `Scripts/Game/Debug/ScenarioRunner.cs` + `Scenes/Debug/ScenarioRunner.tscn`: `[Export] string Scenario`로 시나리오를 실행하고, 테스트 전용 `user://` 하위 폴더를 쓴다. 시나리오는 `Scripts/Game/Debug/Scenarios/`의 파일 하나당 `IScenario` 하나다(트랙 B의 `FullAutoplay`가 나중에 파일을 추가할 수 있게)
+- MCP 설정: `run/main_scene`, Autoload `GameState`, Input Map `pause`·`advance`·`choice_1~3`(M4-b에서 쓸 액션까지 트랙 A가 미리 만든다)
 
 **결정론적 Pass 조건**
 1. `./scripts/verify.sh` PASS. 추가 테스트:
@@ -111,16 +150,24 @@
 
 ## M4 — `StoryPlayer`(대본 JSON), C01~C02, D01~D03, 침실 연출, E01/T1
 
+**분할 (트랙 배치 참조)**
+- **M4-a** (트랙 B, 1단계, Godot 화면 없음): `data/dialogue.json`, `Core/Story/*`, `tests/Core.Tests/Core.Tests.csproj` 생성(ARCHITECTURE §6.1), Pass 조건 1. `verify.sh` 5단계가 이때부터 켜진다.
+- **M4-b** (트랙 B, 2단계 또는 3단계): 화면(`OpeningCutscene`, `InGame`, 캐릭터 리그 래퍼), Pass 조건 2~4. M3 병합 전에는 "M4-b 단독 범위"(트랙 배치)까지만 한다.
+
 **입력**
-- `docs/script_v0.4.md` 원문 + 부록 A·B, 기획서 §3, §4. ARCHITECTURE §5.2. HANDOFF Q-01, Q-02
+- `docs/script_v0.4.md` 원문 + 부록 A·B, 기획서 §3, §4. ARCHITECTURE §1(화면 3개, `IScreen`), §5.2, §10.3(리그 상태 목록). HANDOFF Q-01, Q-02, Q-15
 - 스킬: `godot-csharp`, `godot-animation` (+ 보조 `godot-ui-control`, `game-ui-ux`, `godot-signals-groups`, `game-feel`)
 
 **산출물**
 - `data/dialogue.json`: 부록 B의 `line` / `monologue` / `direction` / `choice` / `option` / `puzzle_note` 행을 전부 담는다(`flow` → `then`, 구조 행 → 계층)
 - `Core/Story/*`(`DialogueModel`, `StoryCursor`: 진행·선택지 복귀·읽음 표시) + 테스트
+- `Scenes/Story/OpeningCutscene.tscn`(초반 스토리 컷신: C01·C02 자동 진행·일시정지·건너뛰기)
+- `Scenes/InGame/InGame.tscn`(인게임: 침실 무대 + `DialogueLayer` + `PuzzleLayer`. D01~D03·P01~P04·E01을 내부 상태로 진행한다. 화면을 더 나눠도 되고, 나누면 HANDOFF에 기록)
+- `Scenes/Characters/AzathothRig.tscn` + `CharacterRig`·`PlaceholderRig`: ARCHITECTURE §10.3의 상태 11개를 플레이스홀더로 모두 재생할 수 있어야 한다. 리깅 캐릭터가 도착하면 같은 씬에 넣고 매핑만 바꾼다
 - `StoryPlayer`, `DialoguePanel`(타자기: 첫 입력은 현재 문장 완성, 다음 입력은 다음 줄), `ChoiceList`(읽은 항목 흐림, 1~3키, 자동으로 넘기지 않음), `HistoryPanel`(읽은 줄만), 컷신 자동 진행·일시정지·건너뛰기(확인 후 D01)
-- `BedroomInterlude`(P01~P03 성공 후 `Pxx.BEDROOM` 연출 → 자동으로 다음 퍼즐), E01 시퀀스, T1 변형, `Fonts/`의 한글 글꼴(Q-12), `Audio/Sfx/breath.wav`, `shift_chime.wav`(임시)
-- MCP: Input Map `advance`, `choice_1~3`
+- `BedroomStage`(InGame 내부. P01~P03 성공 후 `Pxx.BEDROOM` 연출을 누적 → 자동으로 다음 퍼즐), `EndingSequence`(E01 컷 삽입·암전), `Fonts/`의 한글 글꼴(Q-12), `Audio/Sfx/breath.wav`, `shift_chime.wav`(임시)
+- Input Map(`advance`, `choice_1~3`)은 M3에서 트랙 A가 만들어 둔다. 없으면 HANDOFF로 요청한다
+- `dialogue.json`의 연출 지시에는 `rig:<상태>` 큐를 붙인다(ARCHITECTURE §5.2, §10.3)
 
 **결정론적 Pass 조건**
 1. `./scripts/verify.sh` PASS. 추가 테스트:
@@ -130,6 +177,7 @@
    - `Story_D02_Options2And3_ReturnToCH2`, `Story_D02_Option1_GoesToD03`
    - `Story_D03_LastLine_EnablesRecordsAndGoesToP01`
    - `Story_ReadOptionsAreDimmedButSelectable`
+   - `Dialogue_Contract_RigCuesAreKnownStates` — 모든 `rig:*` 큐가 ARCHITECTURE §10.3 상태 목록 안에 있다
 2. MCP `game-run` ScenarioRunner(`full_autoplay`, 퍼즐은 코어 솔버의 해답으로 자동 진행): `ROUTE` 로그의 장면 순서가 `story_order`와 같다(D01·D02 보조 분기 포함).
 3. 같은 실행에서 P04 해결 → `MUSIC final_silence_start` → 3.0초 이상 경과 → `MUSIC final_silence_end`. 그 사이 `INPUT_BLOCKED` 카운트가 1 이상이고 처리된 입력은 0이다. 이어서 E01 → 클릭 없이 암전 → `ROUTE E01->T1`, `SAVE ending_seen=true`, `MUSIC arrangement=[0,0,0,0] scene=T1`.
 4. 에러 0, 경고 0. 증거: D01 선택지, P01, E01, T1 스크린샷
@@ -147,6 +195,8 @@
 - P03 지옥 모드: 좌우 반전 사진. 유일해 검증기를 반전 규칙으로 다시 실행하고, `records.json`의 `P03_hell` 사용
 - 최고 기록 UI: 퍼즐 다시 보기 목록과 완료 창
 - 데스크톱 내보내기 프리셋(macOS·Windows, Q-10). 웹은 C# 제약으로 제외
+
+**트랙 분담**: 아래 Pass 조건 중 1(`P03_Hell_*`)·최고 기록 UI는 트랙 B(M5-b), 2·3·4·5·6과 에셋 교체는 트랙 A(M5-a)가 맡는다. 최종 4(`full_autoplay`)는 두 PR이 병합된 뒤 A가 `main` 기준으로 다시 확인한다.
 
 **결정론적 Pass 조건**
 1. `./scripts/verify.sh` PASS(+ `P03_Hell_*` 테스트: 반전 사진의 유일해, 기존 5문제 유지)
