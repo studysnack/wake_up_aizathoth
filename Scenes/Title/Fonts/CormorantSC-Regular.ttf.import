@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://8yf52l542w1"
-path="res://.godot/imported/NanumBrushScript-Regular.ttf-813f39cdc148b13661e55a7c9c0a401f.fontdata"
+uid="uid://btxh43oqrmobw"
+path="res://.godot/imported/CormorantSC-Regular.ttf-b4e2e6bebaebb723083b477b31518fbe.fontdata"
 
 [deps]
 
-source_file="res://Scenes/Title/Fonts/NanumBrushScript-Regular.ttf"
-dest_files=["res://.godot/imported/NanumBrushScript-Regular.ttf-813f39cdc148b13661e55a7c9c0a401f.fontdata"]
+source_file="res://Scenes/Title/Fonts/CormorantSC-Regular.ttf"
+dest_files=["res://.godot/imported/CormorantSC-Regular.ttf-b4e2e6bebaebb723083b477b31518fbe.fontdata"]
 
 [params]
 
