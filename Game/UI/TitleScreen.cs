@@ -8,30 +8,28 @@ namespace WakeUpAizathoth.Game.UI;
 /// <summary>
 /// 메인 페이지 (Scenes/Title/Title.tscn, 장면 T0·T1, 기획서 §4.1·§4.2, ARCHITECTURE §10.2·§10.3).
 /// 외부 에셋은 고정 경로에서 런타임에 불러오고, 없으면 플레이스홀더를 쓴다(에셋 슬롯 원칙).
-/// 배치는 사용자 시작 화면 시안(2026-12-19, HANDOFF D-A12): 캐릭터 왼쪽, 손글씨 로고 오른쪽 위,
-/// 손글씨 세로 메뉴 오른쪽 아래(지그재그). 메뉴가 캐릭터를 가리지 않는다(기획서 §4).
+/// 배치(HANDOFF D-A12, 디자이너 확인 2026-12-19): 캐릭터 왼쪽, 오른쪽 한 세로축에 로고(세리프) → 빨간 짧은 선 → 메뉴.
+/// 시안의 손글씨는 따라 하지 않고 분위기(잠든 신·자장가·흑백 + 빨간 포인트)에 맞는 Cormorant 글꼴을 쓴다.
+/// 메뉴가 캐릭터를 가리지 않는다(기획서 §4).
 /// </summary>
 public partial class TitleScreen : ScreenBase
 {
     public const string BackgroundPath = "res://Art/Final/Backgrounds/title_bg.png";
     public const string RigPath = "res://Scenes/Characters/AzathothRig.tscn";
 
-    /// <summary>사용자가 손글씨 로고 이미지를 주면 이 경로에 둔다(투명 PNG). 없으면 글꼴로 그린다.</summary>
+    /// <summary>로고 이미지를 따로 받으면 이 경로에 둔다(투명 PNG). 없으면 글꼴로 그린다.</summary>
     public const string LogoPath = "res://Art/Final/Backgrounds/title_logo.png";
-    public const string LogoFontPath = "res://Scenes/Title/Fonts/NanumBrushScript-Regular.ttf";
+    public const string LogoItalicFontPath = "res://Scenes/Title/Fonts/CormorantGaramond-Italic-VF.ttf";
+    public const string LogoCapsFontPath = "res://Scenes/Title/Fonts/CormorantSC-Light.ttf";
+    public const string MenuFontPath = "res://Scenes/Title/Fonts/CormorantSC-Regular.ttf";
 
-    /// <summary>로고 두 줄. 글자 모양(대소문자)은 사용자 시안 손글씨를 따른다. 창 제목·제작진은 GameTitle.</summary>
-    public const string LogoTop = "wake Up";
-    public const string LogoBottom = "AiZAthoth";
-    public const string MenuFontPath = "res://Scenes/Title/Fonts/NanumPenScript-Regular.ttf";
+    /// <summary>로고 두 줄. 창 제목·제작진은 GameTitle("wake up aizathoth").</summary>
+    public const string LogoTop = "wake up";
+    public const string LogoBottom = "AIZATHOTH";
 
-    private const int MenuFontSize = 64;
-    private const int LogoOutline = 52;
-
-    // 시안처럼 메뉴 줄마다 들여쓰기를 달리한다(보이는 항목 순서대로 반복).
-    private static readonly float[] MenuIndents = { 60.0f, 240.0f, 0.0f, 180.0f, 30.0f, 210.0f };
-    private static readonly Color Ink = new(0.06f, 0.06f, 0.07f);
-    private static readonly Color LogoRed = new(0.86f, 0.02f, 0.02f);
+    private const int MenuFontSize = 44;
+    private static readonly Color Ink = new(0.07f, 0.07f, 0.09f);
+    private static readonly Color Accent = new(0.62f, 0.07f, 0.08f);
 
     /// <summary>게임 제목 = 폴더 이름에서 _를 공백으로 바꾼 것 (AGENTS.md §1, HANDOFF D-27).</summary>
     public const string GameTitle = "wake up aizathoth";
@@ -57,7 +55,6 @@ public partial class TitleScreen : ScreenBase
     };
 
     private readonly Dictionary<string, Button> _practiceButtons = new();
-    private readonly List<MarginContainer> _menuSlots = new();
     private TextureRect _background;
     private Control _characterSlot;
     private Control _logo;
@@ -94,7 +91,7 @@ public partial class TitleScreen : ScreenBase
         _menu = GetNode<VBoxContainer>("Menu");
         _practicePanel = GetNode<PanelContainer>("PracticePanel");
         _practiceList = GetNode<VBoxContainer>("PracticePanel/PracticeList");
-        _menuFont = ResourceLoader.Exists(MenuFontPath) ? GD.Load<Font>(MenuFontPath) : null;
+        _menuFont = LoadFont(MenuFontPath, 8);
         SetupBackground();
         SetupCharacter();
         SetupLogo();
@@ -178,20 +175,32 @@ public partial class TitleScreen : ScreenBase
             return;
         }
 
-        // 로고 이미지가 없으면 글꼴로 그린다: 가는 붓 손글씨(나눔손글씨 붓) + 두꺼운 빨간 외곽선, 시안처럼 두 줄.
-        Font font = ResourceLoader.Exists(LogoFontPath) ? GD.Load<Font>(LogoFontPath) : null;
-        _logo.AddChild(MakeLogoLine(LogoTop, font, 150, new Vector2(400, 0), -0.05f));
-        _logo.AddChild(MakeLogoLine(LogoBottom, font, 300, new Vector2(0, 120), -0.02f));
+        // 로고 이미지가 없으면 글꼴로: 작은 이탤릭 "wake up"(빨강) 위에 자간 넓은 "AIZATHOTH", 아래 빨간 짧은 선.
+        _logo.AddChild(MakeLogoLine(LogoTop, LoadFont(LogoItalicFontPath, 0), 72, Accent, new Vector2(6, 0)));
+        _logo.AddChild(MakeLogoLine(LogoBottom, LoadFont(LogoCapsFontPath, 6), 118, Ink, new Vector2(0, 66)));
+        var rule = new ColorRect { Color = Accent, Position = new Vector2(8, 236), Size = new Vector2(150, 2), MouseFilter = MouseFilterEnum.Ignore };
+        _logo.AddChild(rule);
     }
 
-    private static Label MakeLogoLine(string text, Font font, int size, Vector2 position, float rotation)
+    /// <summary>글꼴을 불러와 자간(spacing)을 더한다. 파일이 없으면 null(기본 글꼴).</summary>
+    private static Font LoadFont(string path, int spacing)
+    {
+        if (!ResourceLoader.Exists(path))
+        {
+            return null;
+        }
+
+        var font = GD.Load<Font>(path);
+        return spacing == 0 ? font : new FontVariation { BaseFont = font, SpacingGlyph = spacing };
+    }
+
+    private static Label MakeLogoLine(string text, Font font, int size, Color color, Vector2 position)
     {
         var label = new Label
         {
             Text = text,
             AutowrapMode = TextServer.AutowrapMode.Off,
             Position = position,
-            Rotation = rotation,
             MouseFilter = MouseFilterEnum.Ignore,
         };
         if (font != null)
@@ -200,9 +209,7 @@ public partial class TitleScreen : ScreenBase
         }
 
         label.AddThemeFontSizeOverride("font_size", size);
-        label.AddThemeColorOverride("font_color", Ink);
-        label.AddThemeColorOverride("font_outline_color", LogoRed);
-        label.AddThemeConstantOverride("outline_size", LogoOutline);
+        label.AddThemeColorOverride("font_color", color);
         return label;
     }
 
@@ -231,7 +238,7 @@ public partial class TitleScreen : ScreenBase
     private void BuildMenu()
     {
         // 메뉴 글자는 영어 6개(사용자 결정 2026-12-19). 조건에 맞는 항목만 보인다.
-        _menu.AddThemeConstantOverride("separation", -6);
+        _menu.AddThemeConstantOverride("separation", 6);
         StartButton = AddMenuButton("START", OnStartPressed);
         ContinueButton = AddMenuButton("LOAD", () => Shell.Router.Continue());
         PracticeButton = AddMenuButton("PUZZLES", () => ShowPracticeList(true));
@@ -242,10 +249,20 @@ public partial class TitleScreen : ScreenBase
 
     private Button AddMenuButton(string text, System.Action onPressed)
     {
-        // 시안의 손글씨 메뉴: 상자 없이 글자만, 마우스를 올리거나 키보드로 고르면 로고와 같은 빨간색.
+        // 상자 없는 글자 메뉴. 고른 항목(키보드 포커스, 마우스를 올리면 포커스)만 빨간색 + 왼쪽 가는 선.
+        var row = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+        row.AddThemeConstantOverride("separation", 18);
+        var marker = new ColorRect
+        {
+            Color = Accent,
+            CustomMinimumSize = new Vector2(34, 2),
+            SizeFlagsVertical = SizeFlags.ShrinkCenter,
+            MouseFilter = MouseFilterEnum.Ignore,
+            Modulate = Colors.Transparent,
+        };
         var button = new Button
         {
-            Text = "> " + text,
+            Text = text,
             FocusMode = FocusModeEnum.All,
             Alignment = HorizontalAlignment.Left,
             SizeFlagsHorizontal = SizeFlags.ShrinkBegin,
@@ -264,40 +281,27 @@ public partial class TitleScreen : ScreenBase
 
         button.AddThemeFontSizeOverride("font_size", MenuFontSize);
         button.AddThemeColorOverride("font_color", Ink);
-        button.AddThemeColorOverride("font_hover_color", LogoRed);
-        button.AddThemeColorOverride("font_focus_color", LogoRed);
-        button.AddThemeColorOverride("font_pressed_color", LogoRed.Darkened(0.3f));
-        button.AddThemeColorOverride("font_hover_pressed_color", LogoRed.Darkened(0.3f));
+        button.AddThemeColorOverride("font_hover_color", Accent);
+        button.AddThemeColorOverride("font_focus_color", Accent);
+        button.AddThemeColorOverride("font_pressed_color", Accent.Darkened(0.3f));
+        button.AddThemeColorOverride("font_hover_pressed_color", Accent.Darkened(0.3f));
         button.Connect(BaseButton.SignalName.Pressed, Callable.From(onPressed));
+        button.Connect(Control.SignalName.MouseEntered, Callable.From(() => button.GrabFocus()));
+        button.Connect(Control.SignalName.FocusEntered, Callable.From(() => marker.Modulate = Colors.White));
+        button.Connect(Control.SignalName.FocusExited, Callable.From(() => marker.Modulate = Colors.Transparent));
 
-        var slot = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
-        slot.AddChild(button);
-        _menu.AddChild(slot);
-        _menuSlots.Add(slot);
+        row.AddChild(marker);
+        row.AddChild(button);
+        _menu.AddChild(row);
         return button;
     }
 
     private static void SetEntryVisible(Button button, bool visible)
     {
         button.Visible = visible;
-        if (button.GetParent() is Control slot)
+        if (button.GetParent() is Control row)
         {
-            slot.Visible = visible;
-        }
-    }
-
-    private void ArrangeMenu()
-    {
-        int index = 0;
-        foreach (MarginContainer slot in _menuSlots)
-        {
-            if (!slot.Visible)
-            {
-                continue;
-            }
-
-            slot.AddThemeConstantOverride("margin_left", (int)MenuIndents[index % MenuIndents.Length]);
-            index++;
+            row.Visible = visible;
         }
     }
 
@@ -325,7 +329,6 @@ public partial class TitleScreen : ScreenBase
         SetEntryVisible(ContinueButton, state.HasContinue);
         SetEntryVisible(PracticeButton, state.CanPractice);
         SetEntryVisible(QuitButton, OS.GetName() != "Web");
-        ArrangeMenu();
         foreach (KeyValuePair<string, Button> pair in _practiceButtons)
         {
             StageModel stage = state.Manifest.FindStage(pair.Key);

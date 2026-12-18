@@ -119,14 +119,15 @@ public sealed class PreviewStoryScenario : IScenario
         return false;
     }
 
-    private static void Shot(ScenarioContext context, string name)
+    /// <summary>창 실행이면 user://scenarios/{folder}/{name}.png로 화면을 저장한다(headless는 건너뜀).</summary>
+    internal static void Shot(ScenarioContext context, string name, string folder = "preview_story")
     {
         if (DisplayServer.GetName() == "headless")
         {
             return;
         }
 
-        string path = ProjectSettings.GlobalizePath($"user://scenarios/preview_story/{name}.png");
+        string path = ProjectSettings.GlobalizePath($"user://scenarios/{folder}/{name}.png");
         context.Runner.GetViewport().GetTexture().GetImage().SavePng(path);
         GD.Print($"PREVIEW_SHOT {path}");
     }
