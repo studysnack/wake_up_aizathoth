@@ -160,6 +160,8 @@
   - `./scripts/verify.sh` PASS. 보호 579개, JSON 2개, 빌드 경고 0개, xUnit 28/28(M4-a 9, M3 17, 파형 2). MCP script-build 경고 0개. 새 화면 3개 단독 실행과 `Scenes/Story/StoryViewsTest.tscn` 단독 game-run(60초) 오류·경고 0개.
   - `story_views`는 START → C01 건너뛰기 확인·Esc 취소·재확인 → D01을 검사한다. 다시 C01→C02→D01을 거쳐 음악 버스 복원, 첫 입력 문장 완성·다음 입력 기록, 기록창 입력 차단·Esc, D01·D02 ②→③→① 읽음 개수와 복귀, P01 체크포인트·편성을 검사한다. 테스트에서만 E01로 이동해 정적 중 진행·일시정지 차단(INPUT_BLOCKED 2회), 자동 암전, T1 무음·ending_seen=true를 확인했다. 창 실행 시 `-- --capture-story`로 `user://scenarios/story_views/`에 PNG를 기록한다.
   - 리그의 11개 상태, 테스트용 AnimationPlayer의 다른 클립명 매핑 및 eyes_open 완료 신호→awake_gaze 전환을 확인했다. 실제 리그 도착 시 CharacterRig의 RigPlayer와 AnimationMap을 지정한다. 실제 에셋 검증은 남아 있다.
+  - Mac 교차 검증(Godot 4.8 .NET, SDK 10.0.405). `main` 310c934, 트랙 A d6b2d4d, 트랙 B 267fa85에 A의 `Main.cs`·`OverlayPanel.cs`를 조합한 임시 사본에서 각각 `./scripts/verify.sh` PASS, 빌드 경고 0개, xUnit 28/28.
+  - 창 실행에서 main과 A 모두 시나리오 5/5 통과. A에서 설정창 배경이 두 번 어두워지는 현상이 해소됐다. 두 버전 모두 종료 시 오디오 4개가 남았다. A+B 사본의 headless 검사는 5/6 통과로 `story_views`는 성공하고 `preview_story`만 C01에서 멈췄다. A 변경은 B 브랜치에 병합하지 않았다.
 - **진행 중 / 블로커:** P01~P04에는 스토리용 판정 로직이 없다. 침실 미리 보기는 클리어·기록을 만들지 않는다. 연습 모드는 M3 대체 화면을 유지한다. `full_autoplay`와 P04 해결 직후의 정적 검증, M5-b는 대기 중이다. 이 클론에는 godot-csharp·godot-animation 스킬이 없어 프로젝트 지침을 적용했다.
 - **다른 트랙에 요청:** 사용자 지시로 B 소유 파일만 수정했다. 아래 두 변경은 트랙 A에 요청한다.
 
@@ -387,3 +389,4 @@ MCP: `ping` → `script-build` → `game-run`(scene, seconds) → `rql-query`(`a
 | 2026-12-19 | Claude Code (Opus 5.5) · track-a/m5a-prep | UI 공통 디자인(UiKit 테마, 고운바탕, 오버레이·퍼즐 목록·미리보기 재디자인), 오버레이 겹침·포커스 버그 수정, 시나리오 화면 저장. 토큰 소진으로 정리 | verify PASS, 창 실행 ScenarioRunner 5/5(마지막 수정 전), PR 미생성 |
 | 2026-12-19 | Codex (GPT-6) · track-b/m4b-story-views | M4-a #4에 main #5·#6 반영. M4-b 전용 브랜치에서 컷신·대화·침실·리그·엔딩 구현 | verify PASS 28/28, story_views 통과. 전체 5/6(preview_story 연동 요청). M2 자료 대기, M4-b PR 보류 |
 | 2026-12-19 | Codex (GPT-6) · track-b/m4b-story-views | 사용자 승인으로 PR #4 병합, #7 동기화. 실제 화면 미리보기·대화 기록·리그 매핑 검증 및 A 수정안 전달 | verify PASS 28/28, story_views 단독 오류·경고 0. 전체 5/6(preview_story). M2·M5-b 보류 |
+| 2026-12-19 | Codex (GPT-6) · track-b/m4b-story-views | Mac에서 main·트랙 A·A+B 임시 사본 교차 검증 | 각 verify PASS 28/28. 시나리오 5/5·5/5·5/6. A의 설정창 배경 수정 확인, 기존 미리보기·오디오 이슈 유지 |
