@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://btxh43oqrmobw"
-path="res://.godot/imported/CormorantSC-Regular.ttf-b4e2e6bebaebb723083b477b31518fbe.fontdata"
+uid="uid://xufiko7404ir"
+path="res://.godot/imported/CormorantGaramond-Italic-VF.ttf-ef41c86aeb6ec4112be141182570a804.fontdata"
 
 [deps]
 
-source_file="res://Scenes/Title/Fonts/CormorantSC-Regular.ttf"
-dest_files=["res://.godot/imported/CormorantSC-Regular.ttf-b4e2e6bebaebb723083b477b31518fbe.fontdata"]
+source_file="res://Scenes/UI/Fonts/CormorantGaramond-Italic-VF.ttf"
+dest_files=["res://.godot/imported/CormorantGaramond-Italic-VF.ttf-ef41c86aeb6ec4112be141182570a804.fontdata"]
 
 [params]
 

@@ -114,6 +114,8 @@ public partial class Main : Node
     {
         _open.Remove(panel);
         _open.Add(panel);
+        // 스택 맨 위 창이 화면에서도 맨 위에 그려지게 한다(일시정지 위에 설정 등).
+        panel.GetParent()?.MoveChild(panel, -1);
         panel.Open();
         UpdatePause();
     }

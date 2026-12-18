@@ -25,8 +25,10 @@ public sealed class PauseSettingsScenario : IScenario
         }
 
         // 진행 중 기록이 있으면 "게임 시작"은 확인을 받는다. Esc는 취소.
+        await Shot(context, "title");
         ScenarioContext.Press(title.StartButton);
         context.Check(context.Shell.HasOpenOverlay, "start with a checkpoint should ask for confirmation");
+        await Shot(context, "confirm");
         await PressEscape(context);
         context.Check(!context.Shell.HasOpenOverlay, "Esc should cancel the confirmation");
         context.Check(context.Router.CurrentSceneId == "T0" && context.State.Progress.CheckpointId == "D02", "cancel should keep T0 and the checkpoint");
@@ -40,7 +42,9 @@ public sealed class PauseSettingsScenario : IScenario
         // Esc: 열린 창이 없으면 일시정지. 일시정지 중 설정, Esc는 위 창부터 닫는다.
         await PressEscape(context);
         context.Check(context.Shell.HasOpenOverlay && context.Runner.GetTree().Paused, "Esc in game should open pause and pause the tree");
+        await Shot(context, "pause");
         context.Shell.OpenSettings();
+        await Shot(context, "settings");
         await PressEscape(context);
         context.Check(context.Shell.HasOpenOverlay && context.Runner.GetTree().Paused, "first Esc should close only settings");
         await PressEscape(context);
@@ -60,7 +64,22 @@ public sealed class PauseSettingsScenario : IScenario
             context.Check(!context.Runner.GetTree().Paused, "returning to title should unpause");
             context.Check(context.State.Progress.CheckpointId == "D02", "returning to title keeps the checkpoint");
             context.Check(context.MaskText() == "[1,1,1,1]", $"T0 arrangement should be [1,1,1,1], was {context.MaskText()}");
+            context.Shell.OpenCredits();
+            await Shot(context, "credits");
+            await PressEscape(context);
+            context.Check(!context.Shell.HasOpenOverlay, "Esc should close credits");
         }
+    }
+
+    /// <summary>창이 떠오르는 동안(0.14초) 기다린 뒤 화면 저장. 일시정지 중에도 프레임은 흐른다.</summary>
+    private async Task Shot(ScenarioContext context, string name)
+    {
+        for (int i = 0; i < 20; i++)
+        {
+            await context.Frame();
+        }
+
+        PreviewStoryScenario.Shot(context, name, Name);
     }
 
     private static async Task PressEscape(ScenarioContext context)
