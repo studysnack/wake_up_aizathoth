@@ -1,3 +1,7 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
+
+# dotnet test 산출물 (ARCHITECTURE.md §6.1)
+tests/**/bin/
+tests/**/obj/

@@ -1,10 +1,47 @@
 # HANDOFF.md — 단일 상태 문서
 
-> **상태: Pre-production 완료 — 사용자 승인 대기 (M1 미착수, Pre-production 커밋 push 완료)**
-> 마지막 갱신: 2026-12-19 · Claude Code (Claude Opus 5.5)
-> 다음 행동: 사용자가 승인하기 전에는 아무것도 시작하지 않는다. 승인을 받으면 §6 "다음 작업: M1"부터 진행한다.
+> **공통 상태: Pre-production 완료 + 2트랙 분업 세팅 완료 — 1단계 승인 대기 (트랙 A: M1, 트랙 B: M4-a, 둘 다 미착수)**
+> 마지막 갱신(공통): 2026-12-19 · Claude Code (Claude Opus 5.5)
+> 다음 행동: `git branch --show-current`로 자기 트랙을 확인한다(AGENTS.md §10.1). 사용자의 1단계 승인 없이는 아무것도 시작하지 않는다. 승인을 받으면 아래 자기 트랙 절의 "다음 작업"부터 진행한다.
 
 읽는 순서: `AGENTS.md` → **이 문서** → `ARCHITECTURE.md` → `docs/MILESTONES.md` → `docs/spec_v0.2.md`, `docs/script_v0.4.md`
+
+## 트랙 표 (각 트랙은 자기 행만 수정)
+
+| 트랙 | 브랜치 접두어 | 현재 단계 | 현재 브랜치 | 상태 | PR |
+|---|---|---|---|---|---|
+| A | `track-a/` | 1 (M1) | `track-a/m1-audio` (아직 없음) | 승인 대기 | — |
+| B | `track-b/` | 1 (M4-a) | `track-b/m4a-story-data` (아직 없음) | 승인 대기 | — |
+
+단계 배치와 파일 소유권: `docs/MILESTONES.md` §트랙 배치. 편집 규칙: AGENTS.md §10.3.
+
+---
+
+## 트랙 A
+
+- **상태:** 1단계 M1 승인 대기 (미착수)
+- **마지막 갱신:** 2026-12-19 · 세팅(Claude Code)
+- **다음 작업:** 아래 §6 "트랙 A 다음 작업: M1"
+- **완료:** —
+- **진행 중 / 블로커:** —
+- **다른 트랙에 요청:** —
+- **문서 변경 제안:** —
+- **트랙 결정 (D-A..):** —
+
+## 트랙 B
+
+- **상태:** 1단계 M4-a 승인 대기 (미착수)
+- **마지막 갱신:** 2026-12-19 · 세팅(Claude Code)
+- **다음 작업:** 아래 §6 "트랙 B 다음 작업: M4-a"
+- **완료:** —
+- **진행 중 / 블로커:** —
+- **다른 트랙에 요청:** —
+- **문서 변경 제안:** —
+- **트랙 결정 (D-B..):** —
+
+---
+
+> 아래 §1~§5, §7은 **공통 기록**이다. 트랙 에이전트는 §7 세션 로그에 줄을 추가하는 것만 할 수 있다. 나머지는 사용자 요청이 있을 때 `main`에서만 고친다.
 
 ---
 
@@ -62,8 +99,12 @@
 | D-13 | C01의 "교대음이 울리고"는 SFX(`shift_chime`)로 처리한다. C01 편성 `[0,0,0,1]`은 유지한다. | 기본값 |
 | D-14 | P04 성공 → piano 페이드 → `Stop()` → P04 침실 변화(네 악기 정렬, 숨소리) → 3초 전면 정적 → E01 대사 → 암전 3초 → T1. 기획서 §3 E01, 대본 P04·E01을 합친 순서다. | 확정 |
 | D-15 | 독백(`monologue`)은 이름표 없는 자막형으로 표시한다. | 기본값 |
-| D-17 | Git: `main` 브랜치, 원격 `origin` = `https://github.com/studysnack/wake_up_aizathoth.git`(PUBLIC). 첫 커밋 = Pre-production 문서 + 기존 프로젝트 파일. skillshare 동기화 스킬과 `.claude/settings.local.json`은 `.git/info/exclude`로 제외(AGENTS.md §9) | 사용자 요청 2026-12-19 · 확정 (Q-13 해결) |
 | D-16 | 수정 소유권: `.cs`·JSON·문서는 파일 도구, `.tscn`·노드·인스펙터·project 설정·임포트·`.tres`는 MCP `rql-mutate`, 실행은 `game-run`, 화면은 `screenshot-*` | 사용자 지시 · 확정 |
+| D-17 | Git: `main` 브랜치, 원격 `origin` = `https://github.com/studysnack/wake_up_aizathoth.git`(PUBLIC). 첫 커밋 = Pre-production 문서 + 기존 프로젝트 파일. skillshare 동기화 스킬과 `.claude/settings.local.json`은 `.git/info/exclude`로 제외(AGENTS.md §9) | 사용자 요청 2026-12-19 · 확정 (Q-13 해결) |
+| D-18 | 2트랙 분업: 트랙은 현재 브랜치의 접두어(`track-a/`, `track-b/`)로 식별한다. 각 트랙은 자기 브랜치에만 push하고 PR을 만들며, `main` 병합은 사용자가 한다. 단계 게이트(두 PR 병합 + 승인), 파일 소유권(MILESTONES §트랙 배치), `.uid` 규칙(AGENTS.md §10.5) | 사용자 요청 2026-12-19 · 확정 |
+| D-19 | 화면(물리 씬) 3개 = 메인 페이지(T0·T1) / 초반 스토리 컷신(C01·C02) / 인게임(D01~D03·P01~P04·E01). 장면 ID 12개는 논리 단위로 유지한다. 3개는 최소 단위이고 필요하면 더 나눠도 된다. 화면은 `IScreen` 계약으로 연결한다(ARCHITECTURE §1, §2) | 사용자 구상·허용 2026-12-19 · 확정(세부 묶음은 Q-17) |
+| D-20 | 외부 에셋(시작 배경 이미지, 리깅 캐릭터) 수령 계획: 원본은 `Art/Incoming/`(사용자, 수정 금지), 게임용은 고정 경로(`Art/Final/...`)에 둔다. 화면은 런타임 경로 로드로 불러오고 없으면 플레이스홀더를 쓴다. 리그는 `CharacterRig` 래퍼 + 상태 11개(ARCHITECTURE §10) | 사용자 예고 2026-12-19 · 확정 |
+| D-21 | 퍼즐 설명·참고 구현 파일(사용자 제공 예정)은 `docs/puzzles/`, `reference/puzzles/`에 둔다(`.gdignore`, `Compile Remove="reference/**"`로 빌드 제외, 깨진 `.cs` 넣고 빌드 성공 확인). M2는 이 파일 도착 + Q-18 확정 후 시작한다. 그래서 트랙 B의 1단계는 M4-a로 바꿨다. 같은 세팅에서 csproj `Compile Remove="tests/**;tools/**;reference/**"`와 `.gitignore`(tests bin/obj)를 미리 반영했다(`verify.sh`의 "M2에서 생성" 문구는 옛 계획 기준이고, 실제로는 M4-a가 테스트 프로젝트를 만든다) | 사용자 예고 2026-12-19 · 확정 |
 
 ## 4. 잔여 확인 사항 (사용자 답변 필요. 답이 오기 전에는 "기본값"으로 진행)
 
@@ -79,6 +120,10 @@
 | Q-06 | P02 실제 판(격자 크기, 벽, 조명 영역, 인형 초기 위치)이 기획서에 없다. D-07 교환 해석이 맞는가? | M2는 예시 테스트 + "placeholder" 임시 판으로 진행하고, 실제 판은 요청 | M2 |
 | Q-07 | P01에서 다른 종지기가 경로를 막는가? | 막지 않음(D-06) | M2 |
 | Q-08 | 퍼즐이 아닌 장면의 편성을 `game_manifest.json`에 `scene_music` 키로 **추가**해도 되는가? (§7.2 기존 키 불변) | 승인 전에는 `ArrangementRules` 상수로 둔다 | M1, M3 |
+| Q-15 | 리깅 캐릭터의 **형식**(Godot `Skeleton2D` 씬 / Spine / Live2D / DragonBones / 기타)과 **대상 인물**(아자토스만? 주인공도?)과 애니메이션 목록 | 형식을 모르는 동안은 `CharacterRig` 래퍼 + 플레이스홀더. Spine·Live2D는 엔진 바이너리·확장 추가가 필요하므로 도착 시 사용자 승인 | M4-b, 메인 페이지 |
+| Q-16 | 시작 배경 이미지에 아자토스·악기가 **그려져 있는가**(그렇다면 T1 눈 뜬 버전도 필요), 해상도, 메뉴를 둘 쪽(좌/우) | 배경에는 인물이 없고, 캐릭터는 리그로 위에 얹는다. 메뉴는 왼쪽 | M3 Title |
+| Q-17 | D01~D03 대화와 E01 엔딩을 "인게임" 화면 안에서 진행해도 되는가? (초반 컷신 = C01·C02만) | 그렇게 진행(D-19) | M3, M4-b |
+| Q-18 | 제공될 퍼즐 설명 파일이 기획서 §5(퍼즐 4종·검증판)를 **대체**하는가, **보완**하는가? 퍼즐 개수·순서·악기 대응이 바뀌는가? | 도착하면 차이표를 작성하고 답을 받을 때까지 M2 보류 | M2, 매니페스트 |
 | Q-09 | 기획서 §7.3 M3 기준 "P03 종료 후 복귀 시 오르간·피아노만 재생" = "P03 **도중** 타이틀·종료 후 이어하기 → `[0,0,1,1]`"로 해석해도 되는가? (P03 해결 후에는 organ이 멎으므로 P04는 `[0,0,0,1]`) | 이 해석으로 테스트 작성 | M3 |
 
 **기술·환경**
@@ -102,9 +147,29 @@ python3 -I tools/gen_placeholder_stems.py --check                           # M1
 ```
 MCP: `ping` → `script-build` → `game-run`(scene, seconds) → `rql-query`(`autoloads`, `settings`, `inputActions`, `console | where logType == "Error" | count`).
 
-## 6. 다음 작업: M1 (정본: `docs/MILESTONES.md` §M1. 충돌 시 정본 우선)
+## 6. 1단계 다음 작업 (정본: `docs/MILESTONES.md`. 충돌 시 정본 우선)
 
-- **시작 조건:** 사용자가 M1을 승인하고, MCP `ping`이 성공하고, `verify.sh`가 PASS일 것. Q-02와 Q-08에 답이 있으면 매니페스트에 반영한다.
+### 트랙 B 다음 작업: M4-a (`track-b/m4a-story-data`)
+
+- **시작 조건:** 사용자의 1단계 승인, `verify.sh` PASS. Godot 에디터와 MCP는 필요 없다(순수 C#과 JSON만 다룬다).
+- **열 스킬:** `godot-csharp`(C# 규약), `game-ui-ux`(대화·선택지 흐름 판단용, 필요할 때)
+- **입력:** `docs/script_v0.4.md` 원문 + 부록 A·B, ARCHITECTURE §5.2(dialogue.json 스키마), §6.1(테스트 프로젝트), §10.3(리그 상태 목록 → `rig:*` 큐), MILESTONES §M4의 Pass 1
+- **산출물:**
+  - `tests/Core.Tests/Core.Tests.csproj`: xUnit, `net10.0`, `Core/**/*.cs` 링크. `tests/.gdignore`는 이미 있다
+  - `Core/Story/*`: `DialogueModel`, `StoryCursor`
+  - `data/dialogue.json`: 부록 B 154행에서 구조 행과 `flow` 행을 뺀 전부
+  - 테스트 9개: `Dialogue_Contract_*` 3개, `Story_*` 6개
+- **Pass:**
+  1. `verify.sh` 5단계까지 PASS
+  2. `dotnet test --list-tests`에 MILESTONES §M4 Pass 1의 테스트 이름 9개가 모두 있다
+  3. Godot 파일(`.tscn`, `project.godot`)을 바꾸지 않았다
+- **Q-01·Q-02 기본값:** 그대로 진행한다. D01 자동 구간은 `scenes[].entries`의 `"auto": true`, C02 편성은 `cue`로 표시한다.
+- **끝나면:** 트랙 표의 B 행과 트랙 B 절을 "M4-a 완료 — PR #n 병합 대기"로 바꾸고, §7 세션 로그에 줄을 추가한다. 그다음 `track-b/m4a-story-data`를 push하고 PR을 만든 뒤 멈춘다(AGENTS.md §10.4).
+- **다음 단계 안내:** 2단계에서 B는 퍼즐 파일 도착 여부에 따라 M2 또는 M4-b를 한다(MILESTONES §트랙 배치).
+
+### 트랙 A 다음 작업: M1 (`track-a/m1-audio`)
+
+- **시작 조건:** 사용자가 1단계를 승인하고, MCP `ping`이 성공하고, `verify.sh`가 PASS일 것. Q-02와 Q-08에 답이 있으면 매니페스트에 반영한다.
 - **열 스킬:** `godot-csharp`, `godot-nodes-scenes` (+ `godot-signals-groups`, `godot-animation`, `godot-ui-control`)
 - **입력:** 기획서 §6, §7.2. ARCHITECTURE §4, §5.1, §7
 - **산출물:**
@@ -123,7 +188,7 @@ MCP: `ping` → `script-build` → `game-run`(scene, seconds) → `rql-query`(`a
   4. `MUSIC_POS` 단조 증가, 에러 0·경고 0
   5. `rql-query`로 Autoload, 해상도, 버스 확인
 - **중단:** 재생 중 `SetSyncStreamVolume`이 반영되지 않음(2가지 시도 후), WAV 샘플 수 불일치, 공통 중단 조건(AGENTS.md §7)
-- **끝나면:** 이 문서의 상태 줄을 "M1 완료 — 사용자 승인 대기 (M2 미착수)"로 바꾸고, §2·§3·§7을 갱신한 뒤 멈춘다.
+- **끝나면:** 트랙 표의 A 행과 트랙 A 절을 "M1 완료 — PR #n 병합 대기"로 바꾸고, §7 세션 로그에 줄을 추가한다. 그다음 `track-a/m1-audio`를 push하고 PR을 만든 뒤 멈춘다(AGENTS.md §10.4). 공통 §2·§3은 고치지 않는다.
 
 ## 7. 세션 로그 (추가만)
 
@@ -132,3 +197,4 @@ MCP: `ping` → `script-build` → `game-run`(scene, seconds) → `rql-query`(`a
 | 2026-12-19 | Claude Code (Opus 5.5) | skillshare: 이 프로젝트의 include를 39개에서 11개로 축소(godot 7, game-common 3, game-genres `puzzle`). 동기화는 사용자 승인 후 프로젝트 범위에서만 실행 | `.claude/skills` 33개(MCP 22개 보존), `.agents/skills` 11개. 전역 config의 `mcp:` 섹션이 skillshare 저장 과정에서 위치·서식만 바뀜(값 동일) — 사용자에게 보고함, 원복 여부 미정 |
 | 2026-12-19 | Claude Code (Opus 5.5) | Pre-production: 환경 진단(읽기 전용), MCP 읽기 1회, 원문 2종 보존, 하네스·아키텍처·마일스톤 문서, `verify.sh` + 기준선 | `verify.sh` PASS(exit 0). 코드·씬·에셋·테스트는 만들지 않음. 사용자 승인 대기 |
 | 2026-12-19 | Claude Code (Opus 5.5) | 사용자 요청: `git init`(main), 로컬 제외 설정, 첫 커밋, 원격 `origin` 연결 후 push | D-17. M1은 여전히 미착수(승인 대기) |
+| 2026-12-19 | Claude Code (Opus 5.5) · main | 사용자 요청: 2트랙 분업 세팅 + 화면 3개 구상, 에셋(배경·리그)·퍼즐 파일 수령 계획 반영(D-19~21, Q-15~18), 수령 폴더와 빌드 제외 설정. AGENTS.md §0·§4·§7·§9·§10, MILESTONES §트랙 배치, HANDOFF 트랙 표·트랙 절 추가 후 `main`에 커밋·push | D-18. 트랙 브랜치는 아직 없다(각 컴퓨터에서 처음 실행할 때 생성) |

@@ -11,7 +11,9 @@
 5. `docs/spec_v0.2.md` (기획서 원문), `docs/script_v0.4.md` (대본 원문, 장면·줄 ID 표) — 필요한 절만 읽는다
 
 세션을 시작하면 바로 아래를 확인한다.
-- [ ] `docs/HANDOFF.md`의 **상태 줄**과 **다음 작업**을 확인한다. 상태가 "사용자 승인 대기"이면 승인 없이 다음 마일스톤을 시작하지 않는다.
+- [ ] **트랙 확인 (§10):** `git branch --show-current`를 실행한다. 접두어가 `track-a/`이면 트랙 A, `track-b/`이면 트랙 B다. `main`이거나 다른 이름이면 **아무 작업도 하지 말고** 사용자에게 "이 컴퓨터는 어느 트랙인가요?"라고 묻는다.
+- [ ] `git fetch origin && git merge origin/main`으로 main의 최신 규칙과 병합된 작업을 받는다(충돌이 나면 멈추고 보고).
+- [ ] `docs/HANDOFF.md`의 **트랙 표**, **자기 트랙 절**, **다음 작업**을 확인한다. 상태가 "사용자 승인 대기"이면 승인 없이 다음 마일스톤을 시작하지 않는다.
 - [ ] `./scripts/verify.sh`를 실행해 시작 상태가 PASS인지 확인한다. FAIL이면 원인부터 HANDOFF에 기록한다.
 - [ ] Godot 작업이 필요하면 MCP `ping`으로 `ai-game-developer` 연결을 확인한다(§5).
 
@@ -25,6 +27,8 @@
 | 장르 | 탐험 없는 **순수 2D 퍼즐**. 정해진 순서대로 풀어 단일 엔딩까지 진행한다. |
 | 화면 | 1280×720 (16:9), 마우스 중심 + 키보드 보조, 데스크톱 전용 (Godot 4 C#은 웹 내보내기 불가) |
 | 장면 ID | `T0, C01, C02, D01, D02, D03, P01, P02, P03, P04, E01, T1` (이 철자로 통일) |
+| 화면(씬) | 메인 페이지(T0·T1) / 초반 스토리 컷신(C01·C02) / 인게임(D01~E01). 최소 단위이며 필요하면 더 나눠도 된다(ARCHITECTURE §1) |
+| 외부 입력(대기 중) | 시작 배경 이미지·리깅 캐릭터(`Art/Incoming/`, ARCHITECTURE §10), 퍼즐 설명·참고 구현(`docs/puzzles/`, `reference/puzzles/`, §11). 모두 에이전트 수정 금지, 도착 전에는 플레이스홀더 |
 | 음악 스템 | `0: bell`(P01) `1: box`(P02) `2: organ`(P03) `3: piano`(P04), 72 BPM, D minor, 24마디 80초 루프 |
 | 런타임 LLM | 사용하지 않는다 (`runtime_llm: false`) |
 
@@ -61,7 +65,7 @@
 
 - `./scripts/verify.sh` 1단계가 `addons/`(`*.import` 제외), MCP 설정 3개, csproj MCP 참조 줄, `verify.sh` 자신의 SHA-256을 `scripts/protected.sha256`과 비교한다.
 - `./scripts/verify.sh --init-baseline`(기준선 재생성)은 **사용자의 명시적 승인 후에만** 실행하고, 결정 로그에 남긴다. 예를 들어 사용자가 MCP 플러그인을 업데이트한 경우다.
-- 금지 명령: `skillshare sync`, `skillshare push`, `git push`(사용자가 명시적으로 요청한 경우는 예외, §9), force push, 원격 저장소 생성, 그리고 프로젝트 밖 설정(전역 skillshare 설정, `~/.claude` 등)의 변경.
+- 금지 명령: `skillshare sync`, `skillshare push`, `main`으로의 push·병합(§9, §10), force push, `git rebase`(공유된 브랜치), 원격 저장소 생성, 그리고 프로젝트 밖 설정(전역 skillshare 설정, `~/.claude` 등)의 변경.
 
 ## 5. 수정 소유권 분리 (도구 경로 고정)
 
@@ -90,8 +94,8 @@
 
 ## 7. 작업 루프와 마일스톤 완료 게이트
 
-1. HANDOFF의 다음 작업 확인 → 2. §8 매핑표의 스킬 열기 → 3. 구현(§5 도구 경로) → 4. `./scripts/verify.sh` → 5. MCP `script-build` + `game-run` → 6. `docs/MILESTONES.md`의 해당 Pass 조건을 **전부** 확인 → 7. HANDOFF 갱신 → 8. **멈추고 사용자에게 보고·승인 요청**
-- 마일스톤 하나가 끝나면 반드시 멈춘다. 다음 마일스톤과 커밋은 사용자 승인 뒤에만 한다.
+1. 트랙과 HANDOFF의 다음 작업 확인 → 2. ARCHITECTURE §8 매핑표의 스킬 열기 → 3. 구현(§5 도구 경로, 자기 트랙 소유 파일만) → 4. `./scripts/verify.sh` → 5. MCP `script-build` + `game-run` → 6. `docs/MILESTONES.md`의 해당 Pass 조건을 **전부** 확인 → 7. HANDOFF의 자기 트랙 절 갱신 → 8. 자기 브랜치에 커밋·push 후 PR 생성(§10.4) → 9. **멈추고 사용자에게 보고·승인 요청**
+- 마일스톤 하나가 끝나면 반드시 멈춘다. 다음 마일스톤은 사용자가 PR을 병합하고 승인한 뒤에만 시작한다.
 - **중단 조건 (즉시 멈추고 HANDOFF에 블로커 기록 후 보고):**
   - 같은 오류(같은 단계, 같은 메시지)가 **3회** 반복될 때
   - `verify.sh` 1단계(보호 구역)가 FAIL일 때
@@ -118,10 +122,45 @@
 ## 9. Git
 
 - 2026-12-19 git 저장소를 초기화했다(브랜치 `main`). 원격은 `origin` = `https://github.com/studysnack/wake_up_aizathoth.git`이고 **PUBLIC**이다. 비밀값(토큰, 키, 계정 정보)은 절대 커밋하지 않는다.
-- 커밋은 사용자 승인 뒤에만 한다. `git push`는 사용자가 그 세션에서 명시적으로 요청한 경우에만 한다. force push는 금지다.
-- 커밋을 허가받으면 마일스톤 단위로 커밋한다. 메시지는 `M1: …` 형식으로 쓰고, 도구가 요구하는 attribution 줄을 붙인다.
+- **자기 트랙 브랜치**(`track-a/…`, `track-b/…`)에서는 승인된 마일스톤 작업을 자유롭게 커밋하고, 세션을 끝낼 때 `git push -u origin <자기 브랜치>`로 올린다. 다른 트랙 브랜치에는 커밋하거나 push하지 않는다.
+- `main`에 직접 커밋, push, 병합하지 않는다. `main` 반영은 PR을 통해 **사용자가** 병합한다. 규칙 문서를 바꾸는 커밋은 사용자가 직접 요청한 경우에만 `main`에서 한다.
+- force push와 공유된 브랜치의 rebase는 금지다. main 반영은 `git merge origin/main`으로 한다.
+- 커밋 메시지는 `M1: …` 형식으로 쓰고, 도구가 요구하는 attribution 줄을 붙인다.
 - **저장소에 없는 것** (로컬 `.git/info/exclude`로 제외, 기계마다 다름):
   - skillshare가 동기화한 스킬(`.agents/skills/` 전체, `.claude/skills/`의 awesome-gamedev 11개, `.skillshare-manifest.json`)
   - `.claude/settings.local.json`
 
   새로 clone한 기계에서는 사용자가 skillshare로 스킬을 동기화해야 §6의 스킬이 생긴다. Godot MCP 스킬 22개(`.claude/skills/`)는 저장소에 포함되어 있다.
+
+## 10. 2트랙 분업 (컴퓨터 2대, 에이전트 2개)
+
+### 10.1 트랙 식별 = 현재 브랜치
+- 에이전트는 **현재 git 브랜치의 접두어**로 자기 역할을 안다. 사람 이름, 디스코드 아이디, 컴퓨터 이름은 쓰지 않는다(공개 저장소).
+- `track-a/…` → **트랙 A**, `track-b/…` → **트랙 B**. 그 밖의 브랜치(`main` 포함)에서는 작업하지 않고 사용자에게 트랙을 묻는다.
+- 사용자가 "이 컴퓨터는 트랙 X"라고 답하면 `git switch main && git pull --ff-only`를 실행한다. 그다음 `docs/MILESTONES.md` §트랙 배치에서 그 트랙의 **현재 단계 브랜치 이름**으로 `git switch -c <브랜치>`를 실행한다. 그 뒤로는 묻지 않는다.
+- 브랜치 이름 형식은 `track-<a|b>/<마일스톤>-<요약>`이다(예: `track-a/m1-audio`, `track-b/m2-core`). 단계가 바뀌면 새 브랜치를 만들되 접두어는 유지한다.
+
+### 10.2 파일 소유권
+- 단계마다 각 트랙이 수정할 수 있는 파일은 `docs/MILESTONES.md` §트랙 배치의 소유권 표에 있다. **표에 없는 파일이나 다른 트랙의 파일은 수정하지 않는다.**
+- 다른 트랙의 파일을 바꿔야 하면 HANDOFF의 자기 트랙 절 "다른 트랙에 요청"에 적는다. 그 변경 없이 진행할 수 없으면 멈추고 보고한다.
+- `project.godot`은 단계마다 소유 트랙이 한 곳뿐이다. 소유하지 않은 트랙의 Godot 에디터가 `project.godot`을 바꿔 놓았으면 커밋 전에 `git restore project.godot`으로 되돌린다.
+- `AGENTS.md`, `ARCHITECTURE.md`, `docs/MILESTONES.md`, `CLAUDE.md`, `scripts/*`는 트랙 작업 중에 수정하지 않는다. 바꿀 필요가 있으면 자기 트랙 절의 "문서 변경 제안"에 적는다. 사용자가 `main`에서 반영한다.
+
+### 10.3 `docs/HANDOFF.md` 공동 편집 규칙
+- 각 트랙은 **자기 트랙 절**(`## 트랙 A` 또는 `## 트랙 B`)과 **트랙 표의 자기 행**만 수정한다. 세션 로그에는 줄을 **추가만** 한다.
+- 새 결정은 자기 트랙 절의 결정 목록에 `D-A01`, `D-B01`처럼 트랙 접두어 번호로 적는다. 공통 결정 로그(`D-01~`)는 사용자 요청이 있을 때만 `main`에서 추가한다.
+- 병합 충돌이 HANDOFF에서만 났다면 두 트랙의 내용을 모두 살려서 합친다. 다른 파일에서 충돌이 나면 멈추고 보고한다.
+
+### 10.4 동기화와 PR
+1. 세션을 시작할 때 `git fetch origin && git merge origin/main`을 실행한다.
+2. 작업 중에는 자기 브랜치에 자주 커밋하고, 세션을 끝낼 때 `git push -u origin <자기 브랜치>`로 올린다.
+3. 마일스톤의 Pass 조건을 모두 충족하면 PR을 만든다: `gh pr create --base main --head <자기 브랜치> --title "M1: …"`. 본문에는 다음을 적는다.
+   - Pass 조건별 증거: `verify.sh` 결과 줄, `game-run` 요약, 테스트 수
+   - HANDOFF 트랙 절의 요약
+   PR을 만든 뒤 멈춘다. **병합은 사용자가 한다.**
+4. 다음 단계는 사용자가 **두 트랙의 PR을 모두 병합하고 승인한 뒤** 시작한다(단계 게이트). 시작할 때는 `git switch main && git pull --ff-only` 후 새 단계 브랜치를 만든다.
+
+### 10.5 `.uid` 규칙
+- Godot 에디터는 새 `.cs`·리소스 파일을 처음 볼 때 무작위 `.uid`를 만든다. 두 컴퓨터가 같은 파일의 `.uid`를 각자 만들면 충돌한다.
+- **파일을 만든 트랙이** 자기 에디터로 프로젝트를 한 번 열어 `.uid`를 생성하고, 같은 커밋에 넣는다.
+- 다른 트랙 파일의 `.uid`가 자기 에디터에서 새로 생겼으면 커밋하지 않고 지운다. 원 트랙의 `.uid`가 병합되어 올 때까지 기다린다.

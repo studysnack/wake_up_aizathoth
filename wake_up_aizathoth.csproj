@@ -14,4 +14,8 @@
   <ItemGroup>
     <EmbeddedResource Include="addons/godot_mcp/extensions.catalog.json" LogicalName="Godot-MCP.extensions.catalog.json" Condition="Exists('addons/godot_mcp/extensions.catalog.json')" />
   </ItemGroup>
+  <!-- 게임 어셈블리에서 제외: 테스트 프로젝트, 오프라인 도구, 사용자 제공 참고 구현 (ARCHITECTURE.md §2) -->
+  <ItemGroup>
+    <Compile Remove="tests/**;tools/**;reference/**" />
+  </ItemGroup>
 </Project>

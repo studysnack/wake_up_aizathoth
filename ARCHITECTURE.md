@@ -18,6 +18,17 @@ Autoload (project.godot, MCP로 등록. 등록 순서 = 아래 순서)
 2. MusicDirector (Scripts/Game/Autoload/MusicDirector.cs) 4스템 동기 재생, 개별 페이드, 3초 정적, 파형 신호
 ```
 
+**화면(물리 씬) 3개 ↔ 장면 ID 12개** (사용자 구상 2026-12-19, HANDOFF D-19)
+
+| 화면 | 씬 파일 | 담는 장면 ID | 구성 |
+|---|---|---|---|
+| 메인 페이지 | `Scenes/Title/Title.tscn` | T0, T1 | 시작 배경 이미지(`TitleBackground`), 캐릭터 슬롯(`CharacterSlot`, T0 잠듦 / T1 눈 뜸), 한쪽 세로 메뉴, 설정·제작진·퍼즐 다시 보기 |
+| 초반 스토리 컷신 | `Scenes/Story/OpeningCutscene.tscn` | C01, C02 | 자동 진행 컷신(독백 자막, 연출 컷), 일시정지·건너뛰기 |
+| 인게임 | `Scenes/InGame/InGame.tscn` | D01, D02, D03, P01~P04, E01 | 침실 무대(우주 배경, 떠 있는 네 악기, 아자토스 캐릭터) 위에 `DialogueLayer`(D01~D03, E01 대사), `PuzzleLayer`(P01~P04 판, 시작할 때 화면 전환 없이 끼움), 침실 변화 연출, E01의 컷 삽입(공장·도시·별)과 암전 |
+
+- `SceneRouter`는 장면 ID를 받아 **화면이 바뀔 때만** 씬을 교체한다. 같은 화면 안의 이동(D01→D02→…→P04→E01)은 `InGame` 내부 상태 전환이다. 따라서 캐릭터 리그와 무대가 장면 사이에 유지되고, 침실의 변화가 누적된다(기획서 §5 "소멸은 침실·음악·파형에 누적").
+- **`IScreen` 계약:** 세 화면(과 이후 나누는 씬)은 모두 `IScreen`을 구현한다. 메서드는 `Enter(string sceneId, RouteMode mode)`, 신호는 `Finished(string nextSceneId)`이다. `SceneRouter`는 이 계약만 안다. 화면 씬이 아직 없으면(다른 트랙 작업 전) `Scenes/Debug/StubScreen.tscn`(장면 ID 표시 + "다음" 버튼)으로 대체한다. 그래서 트랙끼리 서로의 파일을 기다리지 않는다.
+- **에셋 슬롯 원칙:** 화면은 외부 에셋을 **고정 경로에서 런타임에 불러온다**. `ResourceLoader.Exists(path)`가 거짓이면 플레이스홀더(도형·색)를 쓴다. 그래서 에셋이 도착하면 같은 경로에 넣기만 하면 되고 코드는 바꾸지 않는다. 경로와 요구 사항은 §10을 따른다.
 - **모드**는 `Story`(본편)와 `Practice`(엔딩 후 퍼즐 다시 보기) 두 가지다. `Practice`는 `progress.json`을 절대 쓰지 않는다(§5.3).
 - 화면 전환은 `SceneRouter.GoTo(string sceneId, RouteMode mode)` 하나로만 한다. 전환 중에는 `InputBlocker`를 켜고, 중복 호출은 무시하고 로그를 남긴다.
 - 결과 연출, 모달, 최종 정적 중에는 판 입력을 막는다(기획서 §4.1, §4.2, §6).
@@ -41,23 +52,32 @@ res://
 ├─ Scripts/Game/                 ── Godot 계층 (public partial class)
 │  ├─ Autoload/                  WakeUpAizathoth.Game           GameState, MusicDirector
 │  ├─ Main/                      WakeUpAizathoth.Game.Main      Main, SceneRouter, SaveStore(user:// 입출력)
-│  ├─ Story/                     WakeUpAizathoth.Game.Story     StoryPlayer, DialoguePanel, ChoiceList, HistoryPanel, BedroomInterlude
+│  ├─ Story/                     WakeUpAizathoth.Game.Story     StoryPlayer, OpeningCutscene, DialoguePanel, ChoiceList, HistoryPanel
+│  ├─ InGame/                    WakeUpAizathoth.Game.InGame    InGame(침실 무대·레이어 관리), BedroomStage(누적 변화), EndingSequence
+│  ├─ Characters/                WakeUpAizathoth.Game.Characters CharacterRig(리그 래퍼, §10.3), PlaceholderRig
 │  ├─ Puzzles/                   WakeUpAizathoth.Game.Puzzles   PuzzleShell, RecordsPanel, P01Clock, P02Masks, P03Eye, P04Roll
 │  ├─ UI/                        WakeUpAizathoth.Game.UI        TitleScreen, SettingsPanel, PauseMenu, ConfirmDialog, WaveformHud, CreditsPanel
 │  └─ Debug/                     WakeUpAizathoth.Game.Debug     MusicTestBench, ScenarioRunner (개발 전용 씬에서만 사용)
-├─ Scenes/                       Main.tscn, Title/, Story/, Puzzles/, UI/, Debug/   (.tscn은 MCP로만 수정)
+├─ Scenes/                       Main.tscn, Title/Title.tscn, Story/OpeningCutscene.tscn, InGame/InGame.tscn,
+│                                Characters/AzathothRig.tscn, Puzzles/, UI/, Debug/   (.tscn은 MCP로만 수정)
 ├─ data/                         game_manifest.json, dialogue.json                   (§5)
 ├─ Audio/Stems/                  bell.wav, box.wav, organ.wav, piano.wav (M1 임시 → M5 최종)
 ├─ Audio/Sfx/                    breath.wav, shift_chime.wav 등
-├─ Art/Placeholder/              도형·색·문양 플레이스홀더 (M2~M4), Art/Final/ (M5)
+├─ Art/Placeholder/              도형·색·문양 플레이스홀더 (M2~M4)
+├─ Art/Incoming/                 사용자가 넣는 원본 에셋 보관(가공 전, 에이전트 수정 금지) — §10
+├─ Art/Final/Backgrounds/        title_bg.png 등 (게임이 읽는 고정 경로) — §10.2
+├─ Art/Final/Characters/Azathoth/ 리그 원본에서 만든 게임용 파일 — §10.3
 ├─ Fonts/                        한글 글꼴 (M4, 라이선스 확인 후)
 ├─ tools/                        .gdignore + 오프라인 생성 스크립트 (M1 임시 WAV 생성기)
+├─ reference/puzzles/            .gdignore + 사용자가 제공할 퍼즐 "간단 구현" 파일 (읽기 전용 참고, 빌드 제외) — §11
+├─ docs/puzzles/                 사용자가 제공할 퍼즐 설명 파일 (원문 보존, 읽기 전용) — §11
 └─ tests/                        .gdignore
    └─ Core.Tests/                Core.Tests.csproj (xUnit, net10.0) — Core/**/*.cs를 링크 컴파일
 ```
 
 - `Core/`는 Godot 프로젝트 csproj에도 기본 glob으로 함께 컴파일된다. 같은 소스를 테스트 프로젝트가 링크해 Godot 없이 `dotnet test`로 검증한다(§6).
-- `tests/`와 `tools/`에는 `.gdignore`를 둬서 Godot 에디터가 스캔하지 않게 한다. Godot csproj에는 M2에서 `<Compile Remove="tests/**;tools/**" />`를 추가한다. 이 줄은 보호 구역(MCP 참조)이 아니며 MILESTONES M2에 명시되어 있다.
+- `tests/`, `tools/`, `reference/`, `Art/Incoming/`에는 `.gdignore`를 둬서 Godot 에디터가 스캔·임포트하지 않게 한다. Godot csproj에는 `<Compile Remove="tests/**;tools/**;reference/**" />`를 넣어 그 아래 `.cs`가 게임 어셈블리에 섞이지 않게 한다. 이 줄은 2026-12-19 분업 세팅 때 미리 넣었다. 보호 구역(MCP 참조 줄)은 아니다.
+- 씬 분할: §1의 화면 3개는 **최소 단위**다. 필요하면 더 나눠도 된다(사용자 허용). 예: 퍼즐 판마다 별도 `.tscn`, E01 컷 삽입을 별도 씬으로. 나눌 때는 `IScreen` 계약(§1)과 파일 소유권(MILESTONES §트랙 배치)을 지키고, 새 씬 경로를 HANDOFF의 자기 트랙 절에 적는다.
 
 ## 3. 장면 흐름과 상태 기계
 
@@ -148,7 +168,7 @@ T1 ─퍼즐 다시 보기→ Practice(P01~P04 중 선택, 입장 당시 편성)
   - `<Compile Include="../../Core/**/*.cs" Link="Core/%(RecursiveDir)%(Filename)%(Extension)" />`
   - 계약 테스트용 `data/*.json`, `docs/script_v0.4.md`는 `<None Include=… CopyToOutputDirectory="PreserveNewest" />`로 복사하거나 저장소 루트 상대 경로로 읽는다.
 - 테스트 프로젝트는 `.sln`에 **넣지 않는다**. Godot 에디터와 내보내기 빌드에 섞이지 않게 하기 위해서다. `verify.sh` 5단계가 `dotnet test tests/Core.Tests/Core.Tests.csproj`를 따로 실행한다.
-- Godot csproj에는 `<ItemGroup><Compile Remove="tests/**;tools/**" /></ItemGroup>`를 추가한다. `.gitignore`에는 `tests/**/bin/`, `tests/**/obj/`를 추가한다.
+- Godot csproj의 `<Compile Remove="tests/**;tools/**;reference/**" />`와 `.gitignore`의 `tests/**/bin/`, `tests/**/obj/`는 2026-12-19 분업 세팅 때 **이미 반영했다**. 테스트 프로젝트를 처음 만드는 트랙(1단계 트랙 B, M4-a)은 `tests/.gdignore`가 있는지만 확인한다.
 
 ### 6.2 코어 API 윤곽 (구현 시 이름 유지, 세부 시그니처는 자유)
 - 공통: 모든 퍼즐은 불변 상태 + `Apply(move) → Result(events)`로 동작한다. `UndoHistory<TState>`는 이동 직전의 전체 상태와 집계를 스냅숏으로 저장하고, 이력이 없으면 `CanUndo = false`다. `Restart()`는 초기 배치로 돌아간다.
@@ -157,7 +177,7 @@ T1 ─퍼즐 다시 보기→ Practice(P01~P04 중 선택, 입장 당시 편성)
 - P03 `FindObserverPuzzle`: `Photo.Take(board, pos, dir)`는 좌·중·우 3열 × 깊이 4칸에서 열마다 첫 석상만 담는다(판 밖은 바닥). `UniqueSolutionValidator.Count(board, photo)`가 1인 문제만 채택한다. `Guess(cell)` → `Correct` / `Wrong`(같은 사진 유지, 그 칸 재입력 차단) / `Failed`(누적 3오답) / `Solved`(5정답). `Retry()`는 0승 0실수로 돌아간다.
 - P04 `FoldScorePuzzle`: `FoldMath.Coord(i, w)`는 `r=(i-1)/w, c=(i-1)%w`, 짝수 행 `x=c`, 홀수 행 `x=w-1-c`다. 맨해튼 거리가 1이면 인접이다. `SetWidth(w)`는 무료이고 현재 박을 유지한다. `MoveTo(i)`는 접힌 판에서만, 인접하고 구멍이 아닐 때만 가능하며 `Moves += 1`이다.
 
-### 6.3 §5 검증판 → 필수 자동 테스트 (M2 Pass 조건, 이름 고정)
+### 6.3 §5 검증판 → 필수 자동 테스트 (M2 Pass 조건, 이름 고정 — 잠정: §11 퍼즐 파일 확정 시 재검토)
 
 | 테스트 이름 | 검증 내용 (기획서 §5) |
 |---|---|
@@ -213,3 +233,67 @@ T1 ─퍼즐 다시 보기→ Practice(P01~P04 중 선택, 입장 당시 편성)
 2. MCP `script-build` → `game-run`(대상 씬, 초 단위). 에러 0, 경고 0, 그리고 고정 접두어 로그(`docs/MILESTONES.md`)를 확인한다.
 3. 시나리오 자동 진행: `Scenes/Debug/ScenarioRunner.tscn`(M3~)이 `[Export]`로 지정한 시나리오를 실행하고 `ROUTE`, `MUSIC`, `INPUT_BLOCKED` 로그를 남긴다. 이 로그로 결정론적 판정을 한다.
 4. 스크린샷은 사람 검토용 증거로만 쓴다.
+
+## 10. 외부 제공 에셋 수령 계획 (시작 배경 이미지, 리깅 캐릭터)
+
+2026-12-19 기준 이미지 에셋은 아직 없다. 사용자가 **시작 배경 이미지**와 **리깅된 캐릭터**를 제공할 예정이다. 그 전까지 모든 화면은 §1의 "에셋 슬롯 원칙"대로 플레이스홀더로 동작하고, 도착하면 코드 변경 없이 교체되도록 만든다.
+
+### 10.1 수령 절차
+1. 사용자가 원본을 `Art/Incoming/<날짜>_<이름>/`에 넣어 `main`에 커밋한다(`.gdignore` 폴더라 Godot이 임포트하지 않는다). 에이전트는 이 폴더의 파일을 **수정·삭제하지 않는다.**
+2. 담당 트랙(MILESTONES §트랙 배치)이 원본을 확인하고 아래 수령 점검표를 HANDOFF 자기 절에 기록한다. 점검표에 빈칸이 있으면 사용자에게 묻는다.
+3. 게임용 파일을 §10.2·§10.3의 **고정 경로**에 만든다(복사·변환). 임포트 옵션은 MCP로 설정한다.
+4. 라이선스와 제작자 표기를 `docs/CREDITS.md`(최초 수령 시 생성)에 적는다. 제작진 화면이 이 파일을 근거로 한다.
+
+**수령 점검표:** 파일 형식, 픽셀 크기, 투명 여부, 원본 툴과 버전, 라이선스·제작자, 의도한 화면, (리그) 포함된 애니메이션 목록과 이름, 기준 해상도에서의 크기·피벗
+
+### 10.2 시작 배경 이미지 → 메인 페이지
+| 항목 | 값 |
+|---|---|
+| 게임 경로 | `res://Art/Final/Backgrounds/title_bg.png` (형식이 다르면 확장자만 바꾸고 HANDOFF에 기록) |
+| 권장 규격 | 16:9, 최소 1280×720, 권장 2560×1440. 비율이 다르면 `TextureRect`의 `StretchMode = KeepAspectCovered`로 채운다(잘림 허용) |
+| 사용처 | `Title.tscn`의 `TitleBackground`(`TextureRect`, 전체 화면, 최하단). T0·T1 공용이다. T1의 차이(아자토스가 눈을 뜸)는 캐릭터 슬롯이 표현한다 |
+| 레이아웃 제약 | 기획서 §4.1에 따라 세로 메뉴는 화면 한쪽에 둔다. 중앙의 아자토스와 네 악기를 가리지 않는다. 배경의 시각적 중심이 중앙이 아니면 메뉴 쪽을 HANDOFF에서 확정한다(Q-16) |
+| 플레이스홀더 | 짙은 남색 그라데이션 `ColorRect` + "BACKGROUND" 라벨 |
+| 담당 | 트랙 A (메인 페이지 소유, M3 이후 언제든) |
+
+### 10.3 리깅된 캐릭터 → `CharacterRig` 래퍼
+리그 형식(Godot `Skeleton2D`/`Bone2D`, Spine, Live2D, DragonBones 등)은 아직 모른다(Q-15). 형식에 따라 필요한 플러그인과 C# 연동 방식이 크게 다르다. 그래서 **게임 코드는 리그를 직접 부르지 않고 래퍼 하나만 거친다.**
+
+- `Scenes/Characters/AzathothRig.tscn` — 루트 `CharacterRig`(`Node2D`, `Scripts/Game/Characters/CharacterRig.cs`). 공개 API는 `Play(string state)`, `HasState(string state)`, 신호 `StateFinished(string state)`이다.
+- 실제 리그는 이 씬의 자식으로 들어간다. 래퍼가 아래 **상태 이름**을 리그의 애니메이션 이름에 매핑한다(매핑표는 래퍼의 `[Export] Godot.Collections.Dictionary<string, string>`).
+- 리그가 없으면 `PlaceholderRig`(도형 + `AnimationPlayer`)가 같은 상태 이름으로 동작한다. `Title.tscn`(트랙 A)과 `InGame.tscn`(트랙 B)은 `res://Scenes/Characters/AzathothRig.tscn`을 런타임에 불러오고, 없으면 플레이스홀더를 쓴다.
+- **형식별 영향 (Q-15 답에 따라):**
+  - `Skeleton2D`/`Bone2D`(Godot 씬): 추가 의존성이 없어 바로 통합할 수 있다.
+  - Spine: spine-godot의 C# 지원 에디터 빌드가 필요하다. 엔진 바이너리를 교체해야 하므로 사용자 승인 필요.
+  - Live2D: GDExtension(GDCubism 등)을 `Call()`로 연동하므로 사용자 승인 필요.
+  - 그 밖의 형식: 변환 경로를 제안하고 멈춘다.
+- 대본에서 뽑은 **필수 상태 이름**(아자토스 기준. 대본 줄 ID는 `docs/script_v0.4.md` 부록 B):
+
+| 상태 | 근거 (줄 ID) | 비고 |
+|---|---|---|
+| `sleep_idle` | T0, D01.001 ("대화 내내 눈을 감고 있다") | 기본 루프, 숨쉬기 |
+| `talk_sleepy` | D01~D03 아자토스 대사 | 눈 감은 채 말하기(입·고개) |
+| `yawn` | D02.013 | |
+| `finger_flick` | D03.001, E01.004 | 악기를 부르는 손짓(같은 동작) |
+| `pull_blanket` | D03.020 | |
+| `turn_over` | D03.026 | 돌아눕기 → P01 시작 |
+| `tap_small_bell` | P01.BEDROOM | |
+| `hand_out_beat` | E01.002 | 이불 밖으로 손, 박자 따라 까딱 → 종 차례에 멈춤 |
+| `breath_in` | P04.BEDROOM | 숨소리 SFX와 동기 |
+| `eyes_open` | E01.009 | 처음으로 눈 뜸(1회) |
+| `awake_gaze` | T1 | 눈 뜬 채 주인공이 있던 자리를 바라봄(루프) |
+
+- 제공 캐릭터가 아자토스가 아니거나(예: 주인공) 여러 명이면, 같은 방식으로 `<Name>Rig.tscn`을 추가한다. 상태 목록은 대본에서 다시 뽑아 이 표에 덧붙인다(Q-15).
+- `dialogue.json`의 `direction` 항목에 `"cue":"rig:yawn"`처럼 상태 이름을 붙인다. M4 계약 테스트가 모든 `rig:*` 큐가 위 상태 목록 안에 있는지 검사한다.
+- 담당: 트랙 B (`Scenes/Characters/`, `Scripts/Game/Characters/`, `Art/Final/Characters/`)
+
+## 11. 퍼즐 설명·참고 구현 파일 수령 계획
+
+사용자가 **어떤 퍼즐을 넣을지 설명한 파일**과 **간단히 구현한 파일**을 나중에 제공한다(2026-12-19 예고). 이 파일들은 기획서 §5(검증판 4종 포함)를 바꾸거나 보완할 수 있다.
+
+1. 설명 파일은 `docs/puzzles/`에 원문 그대로 보존한다(파일명 유지, 상단에 수령일 주석만 추가). 참고 구현은 `reference/puzzles/`에 원본 그대로 둔다(빌드 제외, Godot 스캔 제외). 에이전트는 둘 다 **수정하지 않는다.**
+2. 받은 쪽 트랙(기본은 트랙 B)이 기획서 §5·ARCHITECTURE §6과 **차이표**(퍼즐 종류, 규칙, 검증판, 집계, 악기·법칙 대응)를 HANDOFF에 작성한다. 이어서 사용자에게 우선순위를 확인한다(Q-18). **확인 전에는 M2 코어를 시작하지 않는다.**
+3. 참고 구현이 다른 언어나 엔진이면 로직만 `Core/Puzzles/`의 순수 C#으로 옮긴다. 참고 구현의 출력은 테스트의 **기대값 근거**로 쓸 수 있다. 근거로 쓸 때는 어떤 입력으로 얻었는지 테스트 주석에 남긴다.
+4. 확정되면 §6.2(API 윤곽)와 §6.3(필수 테스트 표)을 갱신한다. 이 문서는 트랙 작업 중 수정 금지이므로, 사용자가 `main`에서 반영하거나 반영을 요청한다. 퍼즐 개수·순서가 바뀌면 `game_manifest.json`의 `stages`, 대본의 악기 대응까지 영향을 주므로 사용자 확인이 필요하다.
+
+> 현재 §6.3의 필수 테스트 21개는 **기획서 v0.2 §5 기준 잠정안**이다. §11의 파일이 도착해 확정되면 바뀔 수 있다.
