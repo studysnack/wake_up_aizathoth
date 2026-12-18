@@ -78,7 +78,7 @@
    - `MUSIC_SELFTEST active=0`
    - `MUSIC_SELFTEST_DONE sequence=4,3,2,1,0 restarts=0 final_db=-80`
 4. `MUSIC_POS` 로그(소멸할 때마다 재생 위치 출력)가 단조 증가한다. 재시작이 없다는 뜻이다. 에러 0, 경고 0. **이 조건은 실제 오디오 드라이버로 실행해서 확인한다**(D-23): `/Applications/Godot_mono.app/Contents/MacOS/Godot --path . res://Scenes/Debug/MusicTestBench.tscn --quit-after 900` (또는 에디터 `PlayScene` + `rql-query gameLog`). headless `game-run`은 Dummy 드라이버라 위치가 움직이지 않으므로 조건 3에만 쓴다.
-5. MCP `rql-query`: `autoloads`에 `MusicDirector`, `settings`의 viewport 1280/720, aspect `keep`, `Music`·`SFX` 버스 존재
+5. MCP `rql-query`: `autoloads`에 `MusicDirector`, `settings`의 viewport 1280/720, aspect `keep`, `Music`·`SFX` 버스 존재 (M1 당시 기준. 해상도는 이후 D-26에 따라 M3에서 1920/1200으로 바뀐다)
 
 **중단 조건 (M1 고유)**
 - 재생 중 `SetSyncStreamVolume`이 반영되지 않을 때: 두 가지 방법(볼륨 재설정, 재생 위치 보존 확인)을 시도해도 안 되면 멈춘다. 대안(스템별 `AudioStreamPlayer` 4개 동시 시작)은 기획서 설계 변경이므로 사용자 승인이 필요하다.
@@ -128,7 +128,7 @@
 - `Scenes/Title/Title.tscn`(메인 페이지) + `TitleScreen`: `TitleBackground` 슬롯(시작 배경 이미지, ARCHITECTURE §10.2. 없으면 플레이스홀더), `CharacterSlot`(`res://Scenes/Characters/AzathothRig.tscn`을 런타임에 불러오고, 없으면 플레이스홀더. T0 `sleep_idle` / T1 `awake_gaze`). T0·T1 변형, 세로 메뉴: 게임 시작 / 이어하기(체크포인트가 있을 때만) / 설정 / 제작진 / 종료), `SettingsPanel`(전체·음악·효과음 슬라이더, 대사 속도, 전체 화면, 닫기), `PauseMenu`, `ConfirmDialog`, `CreditsPanel`, 연습 목록(엔딩 후)
 - `Scenes/Debug/StubScreen.tscn`: `OpeningCutscene`·`InGame` 씬(트랙 B)이 아직 없을 때 `SceneRouter`가 쓰는 `IScreen` 대체 화면. 장면 ID와 "다음" 버튼을 보여 주고, 퍼즐 장면이면 "완료" 버튼이 해당 퍼즐 완료 신호를 낸다
 - `Game/Debug/ScenarioRunner.cs` + `Scenes/Debug/ScenarioRunner.tscn`: `[Export] string Scenario`로 시나리오를 실행하고, 테스트 전용 `user://` 하위 폴더를 쓴다. 시나리오는 `Game/Debug/Scenarios/`의 파일 하나당 `IScenario` 하나다(트랙 B의 `FullAutoplay`가 나중에 파일을 추가할 수 있게)
-- MCP 설정: `run/main_scene`, Autoload `GameState`, Input Map `pause`·`advance`·`choice_1~3`(M4-b에서 쓸 액션까지 트랙 A가 미리 만든다)
+- MCP 설정: viewport **1920×1200**(D-26, 화면 배치도 이 기준), `run/main_scene`, Autoload `GameState`, Input Map `pause`·`advance`·`choice_1~3`(M4-b에서 쓸 액션까지 트랙 A가 미리 만든다)
 
 **결정론적 Pass 조건**
 1. `./scripts/verify.sh` PASS. 추가 테스트:

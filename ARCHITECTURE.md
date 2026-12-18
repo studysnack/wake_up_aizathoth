@@ -8,7 +8,7 @@
 Main.tscn (메인 씬, run/main_scene)
 └─ Main (Node, Main.cs)
    ├─ SceneRouter (Node, SceneRouter.cs)    장면 ID·모드 관리, 화면 교체, 전환 중 입력 차단
-   ├─ ScreenHost (Control, 1280×720 전체)    현재 화면 하나만 자식으로 둔다
+   ├─ ScreenHost (Control, 1920×1200 전체)    현재 화면 하나만 자식으로 둔다
    ├─ Hud (CanvasLayer 10)                   WaveformHud (악기 아이콘 4개 + 파형 4줄)
    ├─ Overlay (CanvasLayer 20)               PauseMenu, SettingsPanel, ConfirmDialog, RecordsPanel
    └─ InputBlocker (CanvasLayer 100 > Control, MouseFilter=Stop)  전환·결과 연출·최종 정적 중 전면 차단
@@ -210,8 +210,8 @@ T1 ─퍼즐 다시 보기→ Practice(P01~P04 중 선택, 입장 당시 편성)
 
 | 설정 | 값 | 시점 |
 |---|---|---|
-| `display/window/size/viewport_width/height` | 1280 / 720 (현재 기본값 1152×648) | M1 |
-| `display/window/stretch/mode` / `aspect` | `canvas_items` / `keep` (현재 `expand`. 16:9 고정 판 배치를 위해 `keep`) | M1 |
+| `display/window/size/viewport_width/height` | **1920 / 1200** (16:10, D-26. M1에서 1280×720으로 설정했던 것을 M3에서 변경) | M1 → M3 |
+| `display/window/stretch/mode` / `aspect` | `canvas_items` / `keep` (16:10 고정 판 배치, 다른 비율의 화면에서는 레터박스) | M1 |
 | Autoload | `GameState`, `MusicDirector` (§1 순서) | M1(MusicDirector), M3(GameState) |
 | `run/main_scene` | `res://Scenes/Main.tscn` | M3 |
 | Input Map | `advance` = Space · `choice_1/2/3` = 1/2/3(+키패드) · `pause` = Escape. 마우스 클릭은 각 Control의 `GuiInput`에서 처리 | M3(pause) / M4(advance, choice) |
@@ -251,7 +251,7 @@ T1 ─퍼즐 다시 보기→ Practice(P01~P04 중 선택, 입장 당시 편성)
 | 항목 | 값 |
 |---|---|
 | 게임 경로 | `res://Art/Final/Backgrounds/title_bg.png` (형식이 다르면 확장자만 바꾸고 HANDOFF에 기록) |
-| 권장 규격 | 16:9, 최소 1280×720, 권장 2560×1440. 비율이 다르면 `TextureRect`의 `StretchMode = KeepAspectCovered`로 채운다(잘림 허용) |
+| 권장 규격 | **16:10, 최소 1920×1200, 권장 2560×1600**(D-26). 비율이 다르면 `TextureRect`의 `StretchMode = KeepAspectCovered`로 채운다(잘림 허용) |
 | 사용처 | `Title.tscn`의 `TitleBackground`(`TextureRect`, 전체 화면, 최하단). T0·T1 공용이다. T1의 차이(아자토스가 눈을 뜸)는 캐릭터 슬롯이 표현한다 |
 | 레이아웃 제약 | 기획서 §4.1에 따라 세로 메뉴는 화면 한쪽에 둔다. 중앙의 아자토스와 네 악기를 가리지 않는다. 배경의 시각적 중심이 중앙이 아니면 메뉴 쪽을 HANDOFF에서 확정한다(Q-16) |
 | 플레이스홀더 | 짙은 남색 그라데이션 `ColorRect` + "BACKGROUND" 라벨 |

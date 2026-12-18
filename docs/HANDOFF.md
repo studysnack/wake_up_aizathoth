@@ -107,7 +107,7 @@
 
 | ID | 결정 | 근거 / 상태 |
 |---|---|---|
-| D-01 | Godot 4.8 .NET, C# / .NET 10, 순수 2D 퍼즐, 1280×720, `public partial class`, PascalCase, Unity API 금지 | 사용자 지시 2026-12-19 · 확정 |
+| D-01 | Godot 4.8 .NET, C# / .NET 10, 순수 2D 퍼즐, 1280×720, `public partial class`, PascalCase, Unity API 금지 (**해상도 부분 대체됨: D-26**) | 사용자 지시 2026-12-19 · 확정 |
 | D-02 | 기준 문서 우선순위: 대본 v0.4(대사·선택지·연기·연출 지시) > 기획서 v0.2(규칙·구조·계약) > 이 결정 로그 | 기획서 §2 · 확정 |
 | D-03 | 장면 ID 12개, 줄 ID는 `docs/script_v0.4.md` 부록 B(154행, 기계 생성) | 확정 |
 | D-04 | 폴더·네임스페이스는 ARCHITECTURE §2. `Core/`는 순수 C#. 테스트 프로젝트는 `tests/Core.Tests`(sln 제외). Godot csproj에는 M2에서 `Compile Remove="tests/**;tools/**"` 추가 | 확정 |
@@ -118,7 +118,7 @@
 | D-09 | 저장은 `user://progress.json` / `records.json` / `settings.json` 3파일로 분리하고 원자적으로 쓴다. Practice 모드는 progress를 쓰지 않는다. | ARCHITECTURE §5.3 · 확정 |
 | D-10 | `verify.sh` 범위(ARCHITECTURE §9)와 보호 기준선 `scripts/protected.sha256` 최초 생성(579항목). 이후 재생성은 사용자 승인 필요 | 사용자 지시(이번 턴 verify.sh 작성) · 확정 |
 | D-11 | 데스크톱 전용. Godot 4 C#은 웹 내보내기 불가(`godot-csharp` 스킬) → 기획서 §4.2의 "웹이면 종료 버튼 숨김" 분기는 적용하지 않는다. | 기본값 · Q-10 확인 대기 |
-| D-12 | 스트레치 `canvas_items` + aspect `keep`(16:9 고정, 레터박스) | 기본값 |
+| D-12 | 스트레치 `canvas_items` + aspect `keep`(16:9 고정, 레터박스) (**비율 대체됨: D-26 → 16:10**) | 기본값 |
 | D-13 | C01의 "교대음이 울리고"는 SFX(`shift_chime`)로 처리한다. C01 편성 `[0,0,0,1]`은 유지한다. | 기본값 |
 | D-14 | P04 성공 → piano 페이드 → `Stop()` → P04 침실 변화(네 악기 정렬, 숨소리) → 3초 전면 정적 → E01 대사 → 암전 3초 → T1. 기획서 §3 E01, 대본 P04·E01을 합친 순서다. | 확정 |
 | D-15 | 독백(`monologue`)은 이름표 없는 자막형으로 표시한다. | 기본값 |
@@ -132,6 +132,7 @@
 | D-23 | 음악 재생 위치처럼 **실제 오디오 믹싱이 필요한 검사**는 headless `game-run`이 아니라 실제 오디오 드라이버 실행(별도 창 CLI `--quit-after`, 또는 에디터 `PlayScene` + `gameLog`)으로 확인한다. headless는 Dummy 드라이버라 위치가 0에 머문다. M1 조건 4 문구를 이에 맞게 수정 | 2026-12-19 · 사용자 위임 |
 | D-24 | 사용자가 트랙 A PR 병합을 에이전트에게 위임했고, 트랙 B 1단계 PR 병합 전에 트랙 A의 2단계(M3) 착수를 지시했다. M3 가운데 `tests/Core.Tests/{Progress,Save,Manifest}*`는 테스트 프로젝트(트랙 B M4-a 소유)가 main에 병합된 뒤에 추가·실행한다 | 2026-12-19 · 사용자 지시 |
 | D-25 | **대사 음성 없음.** 대사·독백을 소리로 읽어 주지 않는다(성우·TTS·낭독 없음, 텍스트 전용). 음성 파일, `Voice` 버스, 음성 음량 설정, 립싱크를 만들지 않는다. 연기 지시는 화면 연출·리그 큐의 근거로만 쓴다. 반영: AGENTS.md §1, ARCHITECTURE §5.2. 영향: 트랙 B M4(StoryPlayer·DialoguePanel·CharacterRig) | 2026-12-19 · 사용자 지시 |
+| D-26 | **화면 16:10, 기준 해상도 1920×1200**(FHD 이상). 기획서 §2의 1280×720(16:9)과 D-01·D-12의 해당 부분을 대체한다. 스트레치는 `canvas_items` + `keep` 유지(다른 비율은 레터박스). 화면 배치 좌표는 1920×1200 기준. 시작 배경 이미지 규격: 16:10, 최소 1920×1200, 권장 2560×1600. `project.godot` 변경은 트랙 A가 M3에서 MCP로 한다(main에는 M3 PR로 반영). 트랙 B의 화면(OpeningCutscene, InGame, 퍼즐 뷰)도 이 기준으로 배치한다 | 2026-12-19 · 사용자 지시 |
 
 ## 4. 잔여 확인 사항 (사용자 답변 필요. 답이 오기 전에는 "기본값"으로 진행)
 
@@ -228,3 +229,4 @@ MCP: `ping` → `script-build` → `game-run`(scene, seconds) → `rql-query`(`a
 | 2026-12-19 | Claude Code (Opus 5.5) · track-a/m1-audio | M1: 스템 생성기·WAV 4개, 매니페스트, 버스·해상도·Autoload, MusicDirector, WaveformHud, MusicTestBench | Pass 1·2·3·5 통과. 4는 headless에서 불가하고 실제 오디오 실행 두 번에서 통과(문서 변경 제안). `Scripts/`↔`scripts/` 대소문자 충돌로 `Game/` 사용(D-A01) |
 | 2026-12-19 | Claude Code (Opus 5.5) · main | 사용자 위임: PR #1 병합, 문서의 `Scripts/Game/` → `Game/`(D-22), M1 조건 4를 실제 오디오 실행 기준으로 수정(D-23), 트랙 A M3 선착수 기록(D-24) | main에 커밋·push |
 | 2026-12-19 | Claude Code (Opus 5.5) · main | 사용자 지시: 대사 음성 없음(D-25)을 AGENTS §1·ARCHITECTURE §5.2·결정 로그에 반영, 모든 브랜치에 전달 | main 커밋·push, 트랙 브랜치에 반영 |
+| 2026-12-19 | Claude Code (Opus 5.5) · main | 사용자 지시: 화면 16:10, 1920×1200(FHD 이상)(D-26)을 AGENTS §1·ARCHITECTURE §1·§7·§10.2·MILESTONES에 반영, 모든 브랜치에 전달 | main 커밋·push, 트랙 브랜치에 반영. 실제 설정은 M3 PR |
