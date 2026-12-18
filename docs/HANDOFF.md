@@ -10,7 +10,7 @@
 
 | 트랙 | 브랜치 접두어 | 현재 단계 | 현재 브랜치 | 상태 | PR |
 |---|---|---|---|---|---|
-| A | `track-a/` | 1 (M1) | `track-a/m1-audio` (원격에 생성됨) | 승인 대기 | — |
+| A | `track-a/` | 1 (M1) | `track-a/m1-audio` | M1 완료 · PR 병합 | [#1](https://github.com/studysnack/wake_up_aizathoth/pull/1) |
 | B | `track-b/` | 1 (M4-a) | `track-b/m4a-story-data` (원격에 생성됨) | 승인 대기 | — |
 
 단계 배치와 파일 소유권: `docs/MILESTONES.md` §트랙 배치. 편집 규칙: AGENTS.md §10.3.
@@ -19,14 +19,37 @@
 
 ## 트랙 A
 
-- **상태:** 1단계 M1 승인 대기 (미착수)
-- **마지막 갱신:** 2026-12-19 · 세팅(Claude Code)
-- **다음 작업:** 아래 §6 "트랙 A 다음 작업: M1"
-- **완료:** —
-- **진행 중 / 블로커:** —
-- **다른 트랙에 요청:** —
-- **문서 변경 제안:** —
-- **트랙 결정 (D-A..):** —
+- **상태:** 1단계 M1 완료 · PR #1 병합(사용자 위임). Pass 조건 4는 실제 오디오 실행으로 확인, 루프 이음매는 사용자가 청취로 확인
+- **마지막 갱신:** 2026-12-19 · Claude Code (Claude Opus 5.5)
+- **다음 작업:** 사용자가 M1 PR을 병합하고 2단계(M3)를 승인할 때까지 대기. 승인 후 첫 행동: `git switch main && git pull --ff-only && git switch -c track-a/m3-router`
+- **완료 (M1):**
+  - 생성기 `tools/gen_placeholder_stems.py`(표준 라이브러리만, 결정론적: 두 번 생성해 SHA-256 동일) → `Audio/Stems/{bell,box,organ,piano}.wav`. 임포트 옵션 `edit/loop_mode=2`(Forward)
+  - `data/game_manifest.json` = 기획서 §7.2 코드 블록 그대로(Q-08 미승인이라 `scene_music` 없음)
+  - `default_bus_layout.tres`: `Master` ← `Music`, `SFX`. project 설정: viewport 1280×720, aspect `keep`, Autoload `MusicDirector`
+  - `Game/Autoload/MusicDirector.cs`: `ApplyArrangement`, `MuteStem`(0.6초 선형 Tween, 끝값 -80 dB, 중복 무시), `BeginFinalSilence`, 신호 `StemGainChanged`·`StemMuted`·`FinalSilenceStarted`·`FinalSilenceFinished`
+  - `Game/UI/WaveformHud.cs` + `Scenes/UI/WaveformHud.tscn`: 아이콘 4개(색+형태) + 파형 4줄, 높이 = 게인
+  - `Game/Debug/MusicTestBench.cs` + `Scenes/Debug/MusicTestBench.tscn`: 완료 버튼 4개, 중복 신호, 리셋, `AutoRunSelfTest`(기본 true)
+- **Pass 조건 증거 (M1):**
+  1. `./scripts/verify.sh` → `[verify] PASS` (exit 0, 빌드 경고 0)
+  2. `python3 -I tools/gen_placeholder_stems.py --check` → `STEMS_OK frames=1764000 rate=22050 count=4` (exit 0)
+  3. MCP `game-run`(MusicTestBench, 12초): `active=4 → 3 → DUPLICATE_IGNORED stem=0 → 2 → 1 → 0 → MUSIC_SELFTEST_DONE sequence=4,3,2,1,0 restarts=0 final_db=-80` 순서대로 출력
+  4. `MUSIC_POS` 단조 증가: **headless `game-run`에서는 불가**(블로커 1). 실제 오디오 실행 두 번에서 통과:
+     - 별도 창 CLI(`Godot --path . res://Scenes/Debug/MusicTestBench.tscn --quit-after 900`): `t=0.006 → 1.968 → 4.986 → 6.478 → 8.005`, `MUSIC_POS_MONOTONIC=true`, 에러 0, 경고 0
+     - 에디터 `PlayScene`: `t=0.006 → 2.328 → 5.370 → 6.885 → 8.400`, `MUSIC_POS_MONOTONIC=true`. 엔진 에러 1줄(`Condition "det == 0"`, `affine_invert`)은 에디터 내장 게임 창에서만 나오고 별도 창 실행에서는 0 → 우리 코드가 아님
+  5. `rql-query`: `autoloads` = `MusicDirector`(singleton), viewport 1280/720, aspect `keep`. 버스 `0:Master | 1:Music→Master | 2:SFX→Master`
+- **진행 중 / 블로커:**
+  1. **조건 4 측정 환경:** MCP `game-run`은 headless라 오디오 드라이버가 Dummy이고 믹싱을 하지 않는다. 그래서 `GetPlaybackPosition()`이 `0.006`에서 멈추고, 자체 검사가 `MUSIC_SELFTEST_FAIL ... monotonic=False`를 에러로 남긴다(정직한 실패. 테스트를 약화하지 않았다). 재현: `game-run scene=res://Scenes/Debug/MusicTestBench.tscn seconds=12`
+  2. ~~80초 루프 이음매 미확인~~ → **해결 (2026-12-19):** 에디터에서 4스템을 70초부터 재생해 80→0초 이음매를 사용자가 직접 들었다. "문제 없음"
+  3. 조건 4 판정과 PR 병합은 사용자가 에이전트에게 위임했다("pr는 너가 알아서 받아주면 돼"). 조건 4는 실제 오디오 실행 결과로 인정
+- **다른 트랙에 요청:**
+  - **(트랙 B, 긴급)** macOS는 폴더 이름의 대소문자를 구분하지 않아서, `Scripts/Game/...`에 만든 파일이 실제로는 보호 구역 `scripts/`(verify.sh 폴더) 안에 들어간다. 그래서 Godot이 `does not inherit from 'Node'` 에러와 대소문자 불일치 경고를 낸다. 트랙 A는 `Game/`(네임스페이스 `WakeUpAizathoth.Game`과 같은 이름)을 썼다(D-A01). 트랙 B도 `Scripts/Game/X` 대신 `Game/X`를 쓴다(예: `Game/Story/`, `Game/InGame/`, `Game/Characters/`, `Game/Puzzles/`)
+- **문서 변경 제안 (사용자가 `main`에서 반영):**
+  1. ARCHITECTURE §2와 MILESTONES 소유권 표·산출물 표의 `Scripts/Game/` → `Game/` (D-A01)
+  2. MILESTONES M1 Pass 조건 4: "같은 실행(game-run)에서" → "실제 오디오 드라이버 실행(별도 창 CLI `--quit-after 900` 또는 에디터 PlayScene)에서". headless `game-run`은 조건 3과 에러 확인에만 쓴다. 이후 마일스톤의 음악 위치 검사도 같은 규칙을 따른다
+- **트랙 결정 (D-A..):**
+  - **D-A01** 게임 스크립트 루트는 `Scripts/Game/`이 아니라 `Game/`이다. 이유: macOS(대소문자 구분 없는 APFS)에서 `Scripts/`와 보호 구역 `scripts/`가 같은 폴더가 된다. 에디터 `MoveResource`로 옮겨 `.uid`를 유지했고 씬 참조와 Autoload 경로를 갱신했다
+  - **D-A02** WAV 형식: 22,050 Hz 모노 16비트, 4/4 72 BPM에서 1박 = 18,375 프레임으로 정확히 나누어떨어진다. 스템마다 최대 진폭 0.25로 정규화해서 4개를 합쳐도 클리핑이 없다
+  - **D-A03** `MuteStem`은 이미 무음(게인 0)이거나 페이드 중인 스템이면 `MUSIC_DUPLICATE_IGNORED`를 남기고 무시한다. `ApplyArrangement`는 페이드를 취소하고 즉시 적용하며, 재생 중이면 위치를 리셋하지 않는다(`Play()` 재호출 없음)
 
 ## 트랙 B
 
@@ -198,3 +221,4 @@ MCP: `ping` → `script-build` → `game-run`(scene, seconds) → `rql-query`(`a
 | 2026-12-19 | Claude Code (Opus 5.5) | Pre-production: 환경 진단(읽기 전용), MCP 읽기 1회, 원문 2종 보존, 하네스·아키텍처·마일스톤 문서, `verify.sh` + 기준선 | `verify.sh` PASS(exit 0). 코드·씬·에셋·테스트는 만들지 않음. 사용자 승인 대기 |
 | 2026-12-19 | Claude Code (Opus 5.5) | 사용자 요청: `git init`(main), 로컬 제외 설정, 첫 커밋, 원격 `origin` 연결 후 push | D-17. M1은 여전히 미착수(승인 대기) |
 | 2026-12-19 | Claude Code (Opus 5.5) · main | 사용자 요청: 2트랙 분업 세팅 + 화면 3개 구상, 에셋(배경·리그)·퍼즐 파일 수령 계획 반영(D-19~21, Q-15~18), 수령 폴더와 빌드 제외 설정. AGENTS.md §0·§4·§7·§9·§10, MILESTONES §트랙 배치, HANDOFF 트랙 표·트랙 절 추가 후 `main`에 커밋·push | D-18. 트랙 브랜치는 아직 없다(각 컴퓨터에서 처음 실행할 때 생성) |
+| 2026-12-19 | Claude Code (Opus 5.5) · track-a/m1-audio | M1: 스템 생성기·WAV 4개, 매니페스트, 버스·해상도·Autoload, MusicDirector, WaveformHud, MusicTestBench | Pass 1·2·3·5 통과. 4는 headless에서 불가하고 실제 오디오 실행 두 번에서 통과(문서 변경 제안). `Scripts/`↔`scripts/` 대소문자 충돌로 `Game/` 사용(D-A01) |
