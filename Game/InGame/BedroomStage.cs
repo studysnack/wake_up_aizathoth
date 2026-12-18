@@ -5,14 +5,16 @@ using WakeUpAizathoth.Game.Debug;
 namespace WakeUpAizathoth.Game.InGame;
 
 /// <summary>
-/// 인게임 무대 배경 + 캐릭터 리그 슬롯.
-/// 최종 배경(bedroom_bg.png)이 오기 전에는 트랙 A가 검수한 인게임 시안 이미지(ingame_mockup.png)를 그대로 쓴다.
-/// 시안 이미지에는 아자토스가 이미 그려져 있으므로, 시안 표시 중에는 Rigby2D 리그가 겹치지 않게 숨기고(상태·테스트 계약 유지),
-/// 별도 배경(bedroom_bg.png)이 도착하면 Rigby2D 리그를 자동으로 표시한다.
+/// 인게임 무대 레이어 순서:
+/// 1) 책장 방 배경 (bedroom_bg.jpg)
+/// 2) 리깅된 아자토스 캐릭터 (AzathothRig.tscn / Rigby2D)
+/// 3) 앞쪽 나무 테이블 (bedroom_desk.jpg — 캐릭터보다 위 레이어!)
+/// 4) 퍼즐 진입 시 어둡게 덮기 (_dim)
 /// </summary>
 public partial class BedroomStage : Control
 {
-    public const string FinalBackgroundPath = "res://Art/Final/Backgrounds/bedroom_bg.png";
+    public const string BackgroundPath = "res://Art/Final/Backgrounds/bedroom_bg.jpg";
+    public const string DeskPath = "res://Art/Final/Backgrounds/bedroom_desk.jpg";
 
     public CharacterRig Rig { get; private set; }
     public int Stopped { get; set; }
@@ -35,13 +37,13 @@ public partial class BedroomStage : Control
         MouseFilter = MouseFilterEnum.Ignore;
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 
-        bool hasFinalBg = ResourceLoader.Exists(FinalBackgroundPath);
-        string bgPath = hasFinalBg ? FinalBackgroundPath : StubScreen.InGameBackgroundPath;
-
         var black = new ColorRect { Color = Colors.Black, MouseFilter = MouseFilterEnum.Ignore };
         AddChild(black);
         black.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 
+        // 1) 책장 방 배경 (맨 아래).
+        bool hasSeparatedBg = ResourceLoader.Exists(BackgroundPath);
+        string bgPath = hasSeparatedBg ? BackgroundPath : StubScreen.InGameBackgroundPath;
         var bg = new TextureRect
         {
             ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
@@ -55,14 +57,29 @@ public partial class BedroomStage : Control
         AddChild(bg);
         bg.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 
-        // 캐릭터 리그(Rigby2D): 별도 배경이 있을 때 표시, 시안(아자토스 포함)일 때는 겹치지 않게 숨김.
+        // 2) 리깅된 아자토스 캐릭터 (배경 위, 테이블 아래).
         Rig = GD.Load<PackedScene>("res://Scenes/Characters/AzathothRig.tscn").Instantiate<CharacterRig>();
         AddChild(Rig);
-        Rig.Position = new Vector2(1380, 560);
-        Rig.Scale = new Vector2(1.18f, 1.18f);
-        Rig.Visible = hasFinalBg;
+        Rig.Position = new Vector2(1250, 770);
+        Rig.Scale = new Vector2(1.52f, 1.52f);
+        Rig.Visible = hasSeparatedBg;
 
-        // 퍼즐 진입 시 배경을 어둡게 덮기(트랙 A StubScreen._dim 동일).
+        // 3) 앞쪽 나무 테이블 (캐릭터보다 위 레이어! 1280x207 → 1920x311, y=889~1200).
+        if (ResourceLoader.Exists(DeskPath))
+        {
+            var desk = new TextureRect
+            {
+                Texture = GD.Load<Texture2D>(DeskPath),
+                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                StretchMode = TextureRect.StretchModeEnum.Scale,
+                Position = new Vector2(0, 889),
+                Size = new Vector2(1920, 311),
+                MouseFilter = MouseFilterEnum.Ignore,
+            };
+            AddChild(desk);
+        }
+
+        // 4) 퍼즐 진입 시 배경·캐릭터·테이블 위를 어둡게 덮기(트랙 A StubScreen._dim 동일).
         _dim = new ColorRect
         {
             Color = new Color(0, 0, 0, 0.38f),
