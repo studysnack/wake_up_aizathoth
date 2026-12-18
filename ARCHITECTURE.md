@@ -14,8 +14,8 @@ Main.tscn (메인 씬, run/main_scene)
    └─ InputBlocker (CanvasLayer 100 > Control, MouseFilter=Stop)  전환·결과 연출·최종 정적 중 전면 차단
 
 Autoload (project.godot, MCP로 등록. 등록 순서 = 아래 순서)
-1. GameState     (Scripts/Game/Autoload/GameState.cs)   진행·설정·기록 상태 보유, SaveStore로 저장
-2. MusicDirector (Scripts/Game/Autoload/MusicDirector.cs) 4스템 동기 재생, 개별 페이드, 3초 정적, 파형 신호
+1. GameState     (Game/Autoload/GameState.cs)   진행·설정·기록 상태 보유, SaveStore로 저장
+2. MusicDirector (Game/Autoload/MusicDirector.cs) 4스템 동기 재생, 개별 페이드, 3초 정적, 파형 신호
 ```
 
 **화면(물리 씬) 3개 ↔ 장면 ID 12개** (사용자 구상 2026-12-19, HANDOFF D-19)
@@ -49,7 +49,7 @@ res://
 │  │  └─ P04FoldScore/           FoldBoard, FoldMath, FoldScorePuzzle, FoldSolver
 │  ├─ Progress/                  WakeUpAizathoth.Core.Progress  StoryOrder, ArrangementRules, ManifestModel, SaveModels
 │  └─ Story/                     WakeUpAizathoth.Core.Story     DialogueModel, StoryCursor(진행·선택지·읽음 상태)
-├─ Scripts/Game/                 ── Godot 계층 (public partial class)
+├─ Game/                        ── Godot 계층 (public partial class). `Scripts/`가 아니다: macOS에서 보호 구역 `scripts/`와 같은 폴더가 된다(D-22)
 │  ├─ Autoload/                  WakeUpAizathoth.Game           GameState, MusicDirector
 │  ├─ Main/                      WakeUpAizathoth.Game.Main      Main, SceneRouter, SaveStore(user:// 입출력)
 │  ├─ Story/                     WakeUpAizathoth.Game.Story     StoryPlayer, OpeningCutscene, DialoguePanel, ChoiceList, HistoryPanel
@@ -259,7 +259,7 @@ T1 ─퍼즐 다시 보기→ Practice(P01~P04 중 선택, 입장 당시 편성)
 ### 10.3 리깅된 캐릭터 → `CharacterRig` 래퍼
 리그 형식(Godot `Skeleton2D`/`Bone2D`, Spine, Live2D, DragonBones 등)은 아직 모른다(Q-15). 형식에 따라 필요한 플러그인과 C# 연동 방식이 크게 다르다. 그래서 **게임 코드는 리그를 직접 부르지 않고 래퍼 하나만 거친다.**
 
-- `Scenes/Characters/AzathothRig.tscn` — 루트 `CharacterRig`(`Node2D`, `Scripts/Game/Characters/CharacterRig.cs`). 공개 API는 `Play(string state)`, `HasState(string state)`, 신호 `StateFinished(string state)`이다.
+- `Scenes/Characters/AzathothRig.tscn` — 루트 `CharacterRig`(`Node2D`, `Game/Characters/CharacterRig.cs`). 공개 API는 `Play(string state)`, `HasState(string state)`, 신호 `StateFinished(string state)`이다.
 - 실제 리그는 이 씬의 자식으로 들어간다. 래퍼가 아래 **상태 이름**을 리그의 애니메이션 이름에 매핑한다(매핑표는 래퍼의 `[Export] Godot.Collections.Dictionary<string, string>`).
 - 리그가 없으면 `PlaceholderRig`(도형 + `AnimationPlayer`)가 같은 상태 이름으로 동작한다. `Title.tscn`(트랙 A)과 `InGame.tscn`(트랙 B)은 `res://Scenes/Characters/AzathothRig.tscn`을 런타임에 불러오고, 없으면 플레이스홀더를 쓴다.
 - **형식별 영향 (Q-15 답에 따라):**
@@ -285,7 +285,7 @@ T1 ─퍼즐 다시 보기→ Practice(P01~P04 중 선택, 입장 당시 편성)
 
 - 제공 캐릭터가 아자토스가 아니거나(예: 주인공) 여러 명이면, 같은 방식으로 `<Name>Rig.tscn`을 추가한다. 상태 목록은 대본에서 다시 뽑아 이 표에 덧붙인다(Q-15).
 - `dialogue.json`의 `direction` 항목에 `"cue":"rig:yawn"`처럼 상태 이름을 붙인다. M4 계약 테스트가 모든 `rig:*` 큐가 위 상태 목록 안에 있는지 검사한다.
-- 담당: 트랙 B (`Scenes/Characters/`, `Scripts/Game/Characters/`, `Art/Final/Characters/`)
+- 담당: 트랙 B (`Scenes/Characters/`, `Game/Characters/`, `Art/Final/Characters/`)
 
 ## 11. 퍼즐 설명·참고 구현 파일 수령 계획
 
