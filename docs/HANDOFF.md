@@ -10,7 +10,7 @@
 
 | 트랙 | 브랜치 접두어 | 현재 단계 | 현재 브랜치 | 상태 | PR |
 |---|---|---|---|---|---|
-| A | `track-a/` | 2 (M3) | `track-a/m3-router` | M3 완료 · PR 병합 (M1 #1, M3 #2) | [#2](https://github.com/studysnack/wake_up_aizathoth/pull/2) |
+| A | `track-a/` | 3 (M5-a 준비) | `track-a/m5a-prep` | M5-a 준비 완료 · PR 병합 (M1 #1, M3 #2, M5-a 준비 #3) | [#3](https://github.com/studysnack/wake_up_aizathoth/pull/3) |
 | B | `track-b/` | 1 (M4-a) | `track-b/m4a-story-data` (원격에 생성됨) | 승인 대기 | — |
 
 단계 배치와 파일 소유권: `docs/MILESTONES.md` §트랙 배치. 편집 규칙: AGENTS.md §10.3.
@@ -19,9 +19,27 @@
 
 ## 트랙 A
 
-- **상태:** 2단계 M3 완료 → PR 생성·병합(사용자 위임). M1은 PR #1로 병합됨
+- **상태:** 3단계 M5-a 준비 완료 → PR 생성·병합(사용자 위임). M1(PR #1)·M3(PR #2) 병합됨. 시작 배경 이미지는 미도착이라 건너뜀
 - **마지막 갱신:** 2026-12-19 · Claude Code (Claude Opus 5.5)
-- **다음 작업:** 3단계 M5 준비(`track-a/m5a-prep`: 내보내기 프리셋, 배경 통합). 시작 전 첫 행동: `git switch main && git pull --ff-only && git switch -c track-a/m5a-prep`. 테스트 프로젝트(트랙 B M4-a)가 main에 병합되면 `./scripts/verify.sh` 5단계에서 M3 테스트 17개가 함께 돌아가는지 확인한다
+- **다음 작업:** 4단계 M5-a(`track-a/m5a-release`)는 M2·M4-b 병합과 사용자 승인 뒤에 시작한다. 그 전에 `Art/Incoming/`에 시작 배경 이미지가 오면 `Art/Final/Backgrounds/title_bg.png`로 통합한다(ARCHITECTURE §10.2). 트랙 B의 `Core.Tests.csproj`가 main에 병합되면 `./scripts/verify.sh` 5단계에서 M3·M5 테스트 19개가 함께 도는지 확인한다
+- **완료 (M5-a 준비, `track-a/m5a-prep`):**
+  - `export_presets.cfg`: `macOS`(universal, zip, 서명 없음·임시 서명) · `Windows Desktop`(x86_64). `include_filter="data/*.json"`로 매니페스트 포함. 내보내기 템플릿 4.8.stable.mono를 공식 GitHub 릴리스에서 받아 SHA-512 대조 후 설치(사용자 요청)
+  - `MusicDirector`: 루프 경계 로그 `MUSIC_LOOP n=k drift_ms=x`(D-A10). `LoopCount` 조회 추가
+  - 음소거 파형: `Core/Progress/WaveformStyle.cs`(게인 0 → 점선 평선 + "정지" + 아이콘 반투명, 페이드 중은 실선) + `WaveformHud`가 그대로 그린다. 테스트 `tests/Core.Tests/WaveformTests.cs` 2개(`Waveform_MutedStemStyle`, `Waveform_GainOutOfRange_IsClamped`)
+  - 제목 D-27: 타이틀·제작진 = `TitleScreen.GameTitle` = "wake up aizathoth", `config/name` = "wake up aizathoth", 저장 폴더 고정 `use_custom_user_dir=true`, `custom_user_dir_name=wake_up_aizathoth`(macOS: `~/Library/Application Support/wake_up_aizathoth`), Windows 프리셋 제품 이름도 같은 제목
+  - `MusicTestBench`: 버튼 위치를 커진 HUD 아래(y=240)로 옮김. 버튼 연결을 C# `+=` 람다에서 `Connect(BaseButton.SignalName.Pressed, Callable.From(...))`로 바꿈(AGENTS §3, 해제 누락 제거). 오디오 드라이버가 `Dummy`(headless `game-run`)이면 재생 위치 검사를 `MUSIC_POS_MONOTONIC=skipped driver=Dummy`로 남기고 실패로 치지 않음(통과로도 치지 않음, D-23). 그래서 `game-run` 자체 테스트가 에러 0으로 끝난다
+  - **시작 화면을 사용자 시안(2026-12-19, 1280×800)대로 재배치(D-A12):** 캐릭터 슬롯 왼쪽 (0, 40) 1080×1160, 로고 슬롯 `Logo` 오른쪽 위 (640, 110) 1120×620, 메뉴 오른쪽 아래 (1020, 730)에 손글씨 메뉴 지그재그(들여쓰기 60/240/0/180/30/210), 연습 목록은 `PracticePanel`(어두운 패널) 안 (1040, 230). 임시 배경은 흰색→옅은 회색, 임시 캐릭터는 무채색. 메뉴 글자는 **영어 6개**(사용자 선택): `> START` / `> LOAD`(이어하기) / `> PUZZLES`(엔딩 후) / `> SETTING` / `> CREDITS` / `> EXIT`, 상자 없이 글자만, 마우스·키보드 포커스 시 빨간색
+  - 글꼴(사용자가 글자 이미지를 주지 않으므로 시안 느낌의 오픈 라이선스 글꼴을 찾아 배치): 로고 = **Permanent Marker**(Font Diner, Apache 2.0) 검은 글씨 + 빨간 외곽선 30px, 메뉴 = **나눔손글씨 펜 NanumPenScript**(NAVER, OFL 1.1, 한글 포함, `▷`가 없어 `>` 사용). 파일과 라이선스 원문은 `Scenes/Title/Fonts/`(google/fonts 공식 저장소에서 받음). 제작진 화면에 글꼴 크레딧 추가
+  - 로고 이미지 슬롯: `res://Art/Final/Backgrounds/title_logo.png`(투명 PNG)가 있으면 글꼴 로고 대신 그 이미지를 `Logo` 슬롯(1120×620)에 맞춰 그린다
+  - 파형 HUD 위치: 사용자 인게임 시안(오른쪽 위 = 메뉴 자리)에 맞춰 `Main.tscn` `Hud/WaveformHud`를 (1356, 24) → **(48, 32)**(왼쪽 위 = 퍼즐 영역 위쪽, 기획서 §4 "퍼즐 상단에 … 악기 아이콘과 파형")로 옮김(MCP)
+- **Pass 조건 증거 (M5-a 준비분, 기준 MILESTONES M5):**
+  - 조건 1: `./scripts/verify.sh` → `[verify] PASS`(빌드 경고 0). 임시 xUnit 프로젝트로 **테스트 19/19 통과**(M3 17 + Waveform 2)
+  - 조건 2: 실제 오디오 창 실행 860초(D-A10) → `MUSIC_LOOP` 10회 모두 출력, drift_ms = 1.8, 1.5, 3.1, 5.1, 6.2, 7.4, 7.5, 8.6, 9.7, **10.8**(최대) → n=1~10 모두 |x| ≤ 20, 에러·경고 0. 루프마다 약 1.1 ms씩 일정하게 늘어나는 것은 오디오 장치 시계와 시스템 시계의 속도 차(약 14 ppm)로 보인다. 이 속도면 약 18회(24분)에서 20 ms를 넘으므로 M5 플레이테스트에서 실제로 어긋남이 들리는지 확인한다
+  - M1 조건 4 재확인(실제 오디오, `--max-fps 60 --quit-after 900`): `MUSIC_POS t=0.006 → 1.974 → 4.986 → 6.502 → 8.034`, `MUSIC_POS_MONOTONIC=true`, `SELFTEST_DONE sequence=4,3,2,1,0 restarts=0 final_db=-80`
+  - 조건 3: `Waveform_MutedStemStyle` 통과 + 스크린샷(`--write-movie`, MusicTestBench에서 3스템 정지 시점: 점선 3줄 + "정지" 3개 + 실선 1줄)
+  - 조건 4: `full_autoplay`는 트랙 B M4-b 이후. 현재 ScenarioRunner `game-run` 25초 → `SCENARIO_DONE passed=4 failed=0`, 에러 0·경고 0. 메인 씬 `game-run` 3초 에러 0·경고 0
+  - 조건 5: `Godot --headless --path . --export-release "macOS" …/wake_up_aizathoth.zip` exit 0(135 MB), `--export-release "Windows Desktop" …/wake_up_aizathoth.exe` exit 0(.exe + .pck + .NET 데이터 폴더). 내보낸 macOS 앱을 실행하면 `SAVE loaded` → `MUSIC ready` → `ROUTE BOOT->T0` → `MUSIC arrangement=[1,1,1,1] scene=T0`, 에러 0. `--export-pack` 결과물에 tests·tools·docs·`Art/Incoming` 없음 확인. Windows 실행 파일은 Windows 기기가 없어 실행 확인 못 함
+  - 조건 6: 사람 플레이테스트는 M5-a 본 단계에서
 - **완료 (M3):**
   - `Core/Progress/`: `StoryOrder`(+`RouteMode`, `ScreenKind`), `ArrangementRules`(Q-08 승인 전이라 비퍼즐 장면 편성은 상수), `ManifestModel`, `SaveModels`(+`SaveCodec`), `ProgressRules`, `SaveFileStore`
   - `Game/Autoload/GameState.cs`(Autoload 1번), `Game/Main/{Main,SceneRouter,ScreenBase,SaveStore}.cs` + `Scenes/Main.tscn`(SceneRouter, ScreenHost, Hud 10 > WaveformHud, Overlay 20 > 패널 4개, InputBlocker 100 > Blocker·Fader)
@@ -54,12 +72,22 @@
   5. `rql-query`: `autoloads` = `MusicDirector`(singleton), viewport 1280/720, aspect `keep`. 버스 `0:Master | 1:Music→Master | 2:SFX→Master`
 - **진행 중 / 블로커:** 없음
 - **다른 트랙에 요청:**
+  - (트랙 B) **사용자 인게임 예상 화면(2026-12-19 제공, 1280×800 = 16:10)** — 1920×1200 기준으로 환산한 배치. 배경(책장 방)과 리깅 캐릭터는 나중에 사용자가 따로 제공하고, 그 전에는 플레이스홀더로 둔다:
+    - 캐릭터: 화면 가운데~오른쪽(몸통 약 x 1050~1760, 머리카락 끝은 x≈585까지), 책상 위 y 0~880
+    - **책상 = 대사 영역:** y 약 880~1200(아래 약 27%). 대사는 이 위에 **반투명 회색 창**으로 표시한다(이름·대사, 선택지는 그 위 — 기획서 §4)
+    - **왼쪽 = 퍼즐 영역:** x 0~약 1000, y 0~880. 퍼즐을 풀 때 배경을 약간 어둡게 하고 퍼즐 판을 이곳에 둔다. 파형 HUD(A 소유, `Main.tscn` Hud 레이어)는 이 영역 맨 위 (48, 32), 540×192에 있다 → 퍼즐 판·목표 줄은 그 아래(y ≥ 240)에 배치
+    - **오른쪽 위 = 메뉴:** x 약 1500~1900, y 0~100에 필요한 메뉴 버튼(일시정지·설정 등)
+    - 나머지 장면 예상 이미지는 사용자가 추가로 보낼 예정
+  - (트랙 B) 시작 화면 리그: 시안에서 캐릭터는 화면 왼쪽(타이틀 `CharacterSlot` (0, 40) 1080×1160)에 크게 들어가고 로고가 오른쪽 머리카락에 살짝 겹친다. `AzathothRig.tscn` 루트가 `Node2D`면 슬롯 가운데에 놓인다. 시작 화면 전용 글꼴(`Scenes/Title/Fonts/`)은 A 소유이고, 대사용 한글 글꼴(Q-12)은 B가 `Fonts/`에 따로 정한다(나눔손글씨 펜이 어울리면 같은 파일을 `Fonts/`에 복사해 써도 된다, OFL)
   - (트랙 B) 화면 루트는 `WakeUpAizathoth.Game.Main.ScreenBase`를 상속하고 `Enter(sceneId, mode)`를 구현한다. 장면이 끝나면 `Finish(nextSceneId)`. 경로는 `res://Scenes/Story/OpeningCutscene.tscn`, `res://Scenes/InGame/InGame.tscn`(있으면 StubScreen 대신 자동으로 쓰인다)
   - (트랙 B) 퍼즐 완료 시 `GameState.ReportPuzzleResult(stageId, metric, value)`로 기록하고, `MusicDirector.MuteStem(stage.Mute)` 후 0.6초 뒤 `Finish(stage.Next)`. 참고 구현은 `Game/Debug/StubScreen.cs`
   - (트랙 B) 화면 배치는 1920×1200 기준(D-26). 대사 진행 속도는 `GameState.Settings.TextSpeedCps`
   - (트랙 B) `Scenes/Characters/AzathothRig.tscn`의 루트는 `Play(string)`, `HasState(string)`을 가져야 한다. 타이틀이 이름으로 호출한다(`sleep_idle`, `awake_gaze`)
-- **문서 변경 제안:** ARCHITECTURE §1에 `ScreenBase`(D-A06)를 명시. MILESTONES M3 Pass 1에 "정식 테스트 프로젝트 병합 전에는 임시 프로젝트로 실행" 단서 추가
+- **문서 변경 제안:** ARCHITECTURE §1에 `ScreenBase`(D-A06)를 명시. MILESTONES M3 Pass 1에 "정식 테스트 프로젝트 병합 전에는 임시 프로젝트로 실행" 단서 추가. MILESTONES M5 Pass 2의 "MCP `game-run` 820초"를 "실제 오디오 창 실행 820초 이상"으로 고침(D-23·D-A10: `game-run`은 headless·최대 60초). ARCHITECTURE §10.2에 로고 슬롯 `Art/Final/Backgrounds/title_logo.png`와 시작 화면 글꼴 위치 `Scenes/Title/Fonts/`를 추가. 기획서 §4 "타이틀은 중앙의 아자토스"를 사용자 시안(캐릭터 왼쪽)으로 해석 갱신(D-A12)
 - **트랙 결정 (D-A..):**
+  - **D-A10** 루프 밀림 측정: 오디오 시각 = `GetPlaybackPosition() + GetTimeSinceLastMix() - GetOutputLatency()`. 재생 위치가 루프 길이 절반 넘게 되돌아가면 경계로 센다. drift = (벽시계 − (n×80초 + 오디오 시각)) − 기준값. 기준값은 재생 1초 지점의 차이(시작 지연은 상수라 뺀다). headless `game-run`은 Dummy 드라이버라 재생 위치가 멈추고 최대 60초라서, M1(D-23)처럼 **실제 오디오 창 실행**(`Godot --path . res://Scenes/Debug/MusicTestBench.tscn --max-fps 60 --quit-after 51600`, 약 860초)으로 잰다. `--max-fps 60`이 없으면 120 Hz 화면에서 프레임 수 기준 종료가 일찍 와서 4회에서 끝난다
+  - **D-A12** 시작 화면 배치는 사용자 시안을 따른다(기획서 §4 "아자토스를 가리지 않도록 한쪽에 세로 메뉴"와 일치: 캐릭터 왼쪽, 메뉴 오른쪽). 기획서의 "중앙의 아자토스"보다 사용자 시안이 새롭다. T1도 같은 구도. 시작 화면 전용 글꼴은 `Scenes/Title/Fonts/`에 둔다(공용 `Fonts/`는 트랙 B 소유이고 대사 글꼴 Q-12용)
+  - **D-A11** 게임 제목(D-27) 표시 문자열은 `TitleScreen.GameTitle` 한 곳에서 읽는다. 저장 폴더는 `custom_user_dir_name=wake_up_aizathoth`로 고정해 표시 이름이 바뀌어도 세이브 위치가 바뀌지 않게 했다
   - **D-A01** 게임 스크립트 루트는 `Scripts/Game/`이 아니라 `Game/`이다. 이유: macOS(대소문자 구분 없는 APFS)에서 `Scripts/`와 보호 구역 `scripts/`가 같은 폴더가 된다. 에디터 `MoveResource`로 옮겨 `.uid`를 유지했고 씬 참조와 Autoload 경로를 갱신했다
   - **D-A02** WAV 형식: 22,050 Hz 모노 16비트, 4/4 72 BPM에서 1박 = 18,375 프레임으로 정확히 나누어떨어진다. 스템마다 최대 진폭 0.25로 정규화해서 4개를 합쳐도 클리핑이 없다
   - **D-A03** `MuteStem`은 이미 무음(게인 0)이거나 페이드 중인 스템이면 `MUSIC_DUPLICATE_IGNORED`를 남기고 무시한다. `ApplyArrangement`는 페이드를 취소하고 즉시 적용하며, 재생 중이면 위치를 리셋하지 않는다(`Play()` 재호출 없음)
@@ -283,3 +311,4 @@ MCP: `ping` → `script-build` → `game-run`(scene, seconds) → `rql-query`(`a
 | 2026-12-19 | Claude Code (Opus 5.5) · main | 사용자 지시: 트랙 B 절 맨 위에 트랙 A의 전달 사항(D-22~26, 화면·퍼즐·리그 계약, 테스트 프로젝트 주의, Git) 기록, 트랙 B 브랜치에 전달 | main 커밋·push |
 | 2026-12-19 | Claude Code (Opus 5.5) · main | 사용자 지시: 게임 제목을 `wake_up_aizathoth`로 확정(D-27), AGENTS §1의 가제 표기 제거, 모든 브랜치에 전달 | main 커밋·push, 트랙 브랜치에 반영 |
 | 2026-12-19 | Claude Code (Opus 5.5) · main | 사용자 지시: 제목에 `_`를 넣지 않음 → D-27을 "wake up aizathoth"로 고침, 모든 브랜치에 전달 | main 커밋·push, 트랙 브랜치에 반영 |
+| 2026-12-19 | Claude Code (Opus 5.5) · track-a/m5a-prep | M5-a 준비: 내보내기 프리셋(macOS·Windows, 템플릿 설치, release exit 0), 루프 경계 로그(10회 최대 10.8 ms), 음소거 파형(점선+"정지", 테스트 2개), 제목 D-27 반영, 파형 HUD 왼쪽 위, 시작 화면 시안 반영(손글씨 로고·영어 메뉴, 오픈 라이선스 글꼴) | verify PASS, 테스트 19/19, ScenarioRunner 4/4·에러 0, PR #3 |
