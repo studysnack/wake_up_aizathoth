@@ -112,7 +112,7 @@
 - 확인 방법: `/Applications/Godot_mono.app/Contents/MacOS/Godot --path . res://Scenes/Debug/ScenarioRunner.tscn --max-fps 60 --quit-after 3600` → `SCENARIO_DONE passed=5 failed=0`, 그다음 `~/Library/Application Support/wake_up_aizathoth/scenarios/` 의 PNG를 눈으로 본다
 - **이어서 할 일**
   1. `./scripts/verify.sh` PASS → MCP `script-build` → `game-run` ScenarioRunner 60초(5/5, 에러 0) → `gh pr create --base main --head track-a/m5a-prep` → 병합(트랙 A PR 병합은 사용자가 위임함)
-  2. 설정 '전체 화면' 스위치 그림은 창 실행 화면으로 확인 완료(끔 = 회색 알약 + 왼쪽 원). 퍼즐 목록 설명 두 줄은 아직 눈으로 안 봄(`practice_after_ending/practice_list.png`)
+  2. 설정 '전체 화면' 스위치 그림은 창 실행 화면으로 확인 완료(끔 = 회색 알약 + 왼쪽 원). 퍼즐 목록 설명 두 줄도 확인 완료
   3. 남은 개선 후보(겹친 창의 두 겹 어둡게는 해결: 맨 위 창만 덮음, `OverlayPanel.SetDimVisible`): 시작 화면 START 등 메뉴 글자에 키보드 포커스 표시 확인, 컷신(C01·C02) 장면 전환 페이드
   4. 사용자 미답 질문: 문서 수정안 3가지 main 반영 여부, Q-01~Q-18, BGM 새 악기 4개 이름(정해지면 대본·기획서 새 버전 필요 — 악기 이름이 대본에 나옴)
 
