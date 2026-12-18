@@ -63,7 +63,7 @@ public partial class HistoryPanel : ColorRect
     {
         if (speaker.Length > 0)
         {
-            Color color = speaker == "아자토스" ? DialoguePanel.AzathothName : DialoguePanel.ProtagonistName;
+            Color color = speaker == "아이자토스" ? DialoguePanel.AzathothName : DialoguePanel.ProtagonistName;
             _log.PushColor(color);
             _log.AddText(speaker + "   ");
             _log.Pop();
