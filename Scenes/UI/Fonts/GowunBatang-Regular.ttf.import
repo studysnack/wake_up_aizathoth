@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://cw0wqkno6ew25"
-path="res://.godot/imported/CormorantSC-Light.ttf-fea6f5e6372e0ef42dc269eb2efbe3f6.fontdata"
+uid="uid://4ojrydw4c1ng"
+path="res://.godot/imported/GowunBatang-Regular.ttf-ed55924dd0344002862dde1dca0e89b6.fontdata"
 
 [deps]
 
-source_file="res://Scenes/Title/Fonts/CormorantSC-Light.ttf"
-dest_files=["res://.godot/imported/CormorantSC-Light.ttf-fea6f5e6372e0ef42dc269eb2efbe3f6.fontdata"]
+source_file="res://Scenes/UI/Fonts/GowunBatang-Regular.ttf"
+dest_files=["res://.godot/imported/GowunBatang-Regular.ttf-ed55924dd0344002862dde1dca0e89b6.fontdata"]
 
 [params]
 

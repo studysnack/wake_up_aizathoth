@@ -15,29 +15,37 @@ public partial class SettingsPanel : OverlayPanel
     private HSlider _music;
     private HSlider _sfx;
     private HSlider _textSpeed;
+    private Label _masterValue;
+    private Label _musicValue;
+    private Label _sfxValue;
     private Label _textSpeedValue;
     private CheckButton _fullscreen;
     private bool _dirty;
 
-    protected override float PanelWidth => 560.0f;
+    protected override float PanelWidth => 620.0f;
 
     protected override void BuildContent(VBoxContainer content)
     {
-        content.AddChild(UiKit.MakeLabel("설정", 28));
-        _master = AddSlider(content, "전체 음량", 0, 1, 0.05, v => Change(s => s.Master = v));
-        _music = AddSlider(content, "음악", 0, 1, 0.05, v => Change(s => s.Music = v));
-        _sfx = AddSlider(content, "효과음", 0, 1, 0.05, v => Change(s => s.Sfx = v));
-        _textSpeed = AddSlider(content, "대사 속도", SettingsData.MinTextSpeed, SettingsData.MaxTextSpeed, 5, v => Change(s => s.TextSpeedCps = (int)Math.Round(v)));
-        _textSpeedValue = UiKit.MakeLabel("", 16, UiKit.MutedText);
-        content.AddChild(_textSpeedValue);
+        content.AddChild(UiKit.MakeHeading("설정", "SETTINGS"));
+        content.AddChild(Section("소리"));
+        (_master, _masterValue) = AddSlider(content, "전체 음량", 0, 1, 0.05, v => Change(s => s.Master = v));
+        (_music, _musicValue) = AddSlider(content, "음악", 0, 1, 0.05, v => Change(s => s.Music = v));
+        (_sfx, _sfxValue) = AddSlider(content, "효과음", 0, 1, 0.05, v => Change(s => s.Sfx = v));
+        content.AddChild(UiKit.Spacer(6));
+        content.AddChild(Section("대사"));
+        (_textSpeed, _textSpeedValue) = AddSlider(content, "대사 속도", SettingsData.MinTextSpeed, SettingsData.MaxTextSpeed, 5, v => Change(s => s.TextSpeedCps = (int)Math.Round(v)));
+        content.AddChild(UiKit.Spacer(6));
+        content.AddChild(Section("화면"));
 
         _fullscreen = new CheckButton { Text = "전체 화면" };
-        _fullscreen.AddThemeFontSizeOverride("font_size", UiKit.Font(20));
         _fullscreen.Connect(BaseButton.SignalName.Toggled, Callable.From<bool>(on =>
         {
             Shell.State.UpdateSettings(s => s.Fullscreen = on, save: true);
         }));
         content.AddChild(_fullscreen);
+        content.AddChild(UiKit.Spacer(10));
+        content.AddChild(UiKit.Divider());
+        content.AddChild(UiKit.Spacer(4));
         content.AddChild(UiKit.MakeButton("닫기", Close));
     }
 
@@ -49,7 +57,7 @@ public partial class SettingsPanel : OverlayPanel
         _sfx.SetValueNoSignal(s.Sfx);
         _textSpeed.SetValueNoSignal(s.TextSpeedCps);
         _fullscreen.SetPressedNoSignal(s.Fullscreen);
-        UpdateTextSpeedLabel();
+        UpdateValueLabels();
         _dirty = false;
     }
 
@@ -66,33 +74,51 @@ public partial class SettingsPanel : OverlayPanel
     {
         Shell.State.UpdateSettings(change, save: false);
         _dirty = true;
-        UpdateTextSpeedLabel();
+        UpdateValueLabels();
     }
 
-    private void UpdateTextSpeedLabel()
+    private void UpdateValueLabels()
     {
-        _textSpeedValue.Text = $"초당 {Shell.State.Settings.TextSpeedCps}자";
+        SettingsData s = Shell.State.Settings;
+        _masterValue.Text = Percent(s.Master);
+        _musicValue.Text = Percent(s.Music);
+        _sfxValue.Text = Percent(s.Sfx);
+        _textSpeedValue.Text = $"초당 {s.TextSpeedCps}자";
     }
 
-    private static HSlider AddSlider(VBoxContainer content, string label, double min, double max, double step, Action<double> onChanged)
+    private static string Percent(double value) => $"{Math.Round(value * 100)}%";
+
+    private static Label Section(string text)
+    {
+        Label label = UiKit.MakeLabel(text, 14, UiKit.MutedText);
+        return label;
+    }
+
+    private static (HSlider Slider, Label Value) AddSlider(VBoxContainer content, string label, double min, double max, double step, Action<double> onChanged)
     {
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", (int)UiKit.Px(16));
-        Label name = UiKit.MakeLabel(label, 20);
-        name.CustomMinimumSize = UiKit.Px(140, 0);
+        Label name = UiKit.MakeLabel(label, 19);
+        name.CustomMinimumSize = UiKit.Px(120, 0);
+        name.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         row.AddChild(name);
         var slider = new HSlider
         {
             MinValue = min,
             MaxValue = max,
             Step = step,
-            CustomMinimumSize = UiKit.Px(300, 32),
+            CustomMinimumSize = UiKit.Px(260, 32),
             SizeFlagsHorizontal = SizeFlags.ExpandFill,
             FocusMode = FocusModeEnum.All,
         };
         slider.Connect(Godot.Range.SignalName.ValueChanged, Callable.From(onChanged));
         row.AddChild(slider);
+        Label value = UiKit.MakeLabel("", 16, UiKit.MutedText);
+        value.CustomMinimumSize = UiKit.Px(96, 0);
+        value.HorizontalAlignment = HorizontalAlignment.Right;
+        value.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        row.AddChild(value);
         content.AddChild(row);
-        return slider;
+        return (slider, value);
     }
 }
