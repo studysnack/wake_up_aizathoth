@@ -88,6 +88,9 @@ public partial class MusicDirector : Node
             _sync.SetSyncStream(i, stream);
             _gains[i] = 1.0f;
             _sync.SetSyncStreamVolume(i, 0.0f);
+
+            // _sync가 참조를 가지므로 C# 래퍼는 바로 놓는다(종료 시 GC 타이밍에 따른 "resources still in use" 방지).
+            stream.Dispose();
         }
 
         _player = new AudioStreamPlayer { Name = "StemPlayer", Stream = _sync, Bus = MusicBus };
@@ -95,9 +98,26 @@ public partial class MusicDirector : Node
         GD.Print($"MUSIC ready stems={string.Join(",", StemNames)} length={_sync.GetLength():F3}");
     }
 
+    public override void _ExitTree()
+    {
+        for (int i = 0; i < StemCount; i++)
+        {
+            KillFade(i);
+        }
+
+        if (_player != null)
+        {
+            _player.Stop();
+            _player.Stream = null;
+        }
+
+        _sync?.Dispose();
+        _sync = null;
+    }
+
     public float GetGain(int stem) => IsValidStem(stem) ? _gains[stem] : 0.0f;
 
-    public float GetStemDb(int stem) => IsValidStem(stem) ? _sync.GetSyncStreamVolume(stem) : SilentDb;
+    public float GetStemDb(int stem) => IsValidStem(stem) && _sync != null ? _sync.GetSyncStreamVolume(stem) : SilentDb;
 
     public bool IsFading(int stem) => IsValidStem(stem) && _fades[stem] != null && _fades[stem].IsValid() && _fades[stem].IsRunning();
 
