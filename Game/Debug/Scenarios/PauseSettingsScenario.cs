@@ -28,9 +28,12 @@ public sealed class PauseSettingsScenario : IScenario
         await Shot(context, "title");
         ScenarioContext.Press(title.StartButton);
         context.Check(context.Shell.HasOpenOverlay, "start with a checkpoint should ask for confirmation");
+        Control confirmFocus = context.Runner.GetViewport().GuiGetFocusOwner();
+        context.Check(confirmFocus is Button { Text: "취소" }, $"confirm dialog should focus cancel by default, was {confirmFocus}");
         await Shot(context, "confirm");
         await PressEscape(context);
         context.Check(!context.Shell.HasOpenOverlay, "Esc should cancel the confirmation");
+        context.Check(context.Runner.GetViewport().GuiGetFocusOwner() != null, "closing confirmation should restore focus to title");
         context.Check(context.Router.CurrentSceneId == "T0" && context.State.Progress.CheckpointId == "D02", "cancel should keep T0 and the checkpoint");
 
         ScenarioContext.Press(title.ContinueButton);
@@ -47,6 +50,7 @@ public sealed class PauseSettingsScenario : IScenario
         await Shot(context, "settings");
         await PressEscape(context);
         context.Check(context.Shell.HasOpenOverlay && context.Runner.GetTree().Paused, "first Esc should close only settings");
+        context.Check(context.Runner.GetViewport().GuiGetFocusOwner() != null, "closing settings should restore focus to pause menu");
         await PressEscape(context);
         context.Check(!context.Shell.HasOpenOverlay && !context.Runner.GetTree().Paused, "second Esc should close pause and resume");
 
@@ -56,6 +60,12 @@ public sealed class PauseSettingsScenario : IScenario
         context.Check(Mathf.Abs(musicDb - Mathf.LinearToDb(0.5f)) < 0.01f, $"Music bus should be {Mathf.LinearToDb(0.5f):F2} dB, was {musicDb:F2}");
         string settingsJson = FileAccess.GetFileAsString(context.State.UserPathOf(SaveFileStore.SettingsFile));
         context.Check(settingsJson.Contains("\"music\": 0.5"), "settings.json should contain the new music volume");
+
+        // 화질(16:10 FHD·QHD·4K): 즉시 적용 + 저장.
+        context.State.UpdateSettings(s => s.Resolution = SettingsData.ResolutionQhd, save: true);
+        settingsJson = FileAccess.GetFileAsString(context.State.UserPathOf(SaveFileStore.SettingsFile));
+        context.Check(settingsJson.Contains("\"resolution\": \"QHD\""), "settings.json should contain the new resolution");
+        context.State.UpdateSettings(s => s.Resolution = SettingsData.ResolutionFhd, save: true);
 
         context.Shell.OpenPause();
         context.Shell.ReturnToTitle();

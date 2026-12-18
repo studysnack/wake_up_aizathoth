@@ -17,6 +17,8 @@ public partial class GameState : Node
     [Signal] public delegate void SettingsChangedEventHandler();
 
     private SaveStore _store;
+    private string _appliedResolution;
+    private bool? _appliedFullscreen;
 
     public ProgressData Progress { get; private set; } = ProgressData.Defaults();
 
@@ -92,6 +94,11 @@ public partial class GameState : Node
         next.Music = Math.Clamp(next.Music, 0.0, 1.0);
         next.Sfx = Math.Clamp(next.Sfx, 0.0, 1.0);
         next.TextSpeedCps = Math.Clamp(next.TextSpeedCps, SettingsData.MinTextSpeed, SettingsData.MaxTextSpeed);
+        if (!SettingsData.IsValidResolution(next.Resolution))
+        {
+            next.Resolution = SettingsData.ResolutionFhd;
+        }
+
         Settings = next;
         ApplySettings();
         if (save)
@@ -130,13 +137,42 @@ public partial class GameState : Node
             DisplayServer.WindowMode wanted = Settings.Fullscreen ? DisplayServer.WindowMode.Fullscreen : DisplayServer.WindowMode.Windowed;
             DisplayServer.WindowMode current = DisplayServer.WindowGetMode();
             bool isFull = current == DisplayServer.WindowMode.Fullscreen || current == DisplayServer.WindowMode.ExclusiveFullscreen;
+            bool modeChanged = isFull != Settings.Fullscreen || _appliedFullscreen != Settings.Fullscreen;
             if (isFull != Settings.Fullscreen)
             {
                 DisplayServer.WindowSetMode(wanted);
             }
+
+            bool resolutionChanged = _appliedResolution != Settings.Resolution;
+            if (!Settings.Fullscreen && (resolutionChanged || modeChanged))
+            {
+                ApplyWindowResolution(SettingsData.FindResolution(Settings.Resolution));
+            }
+
+            _appliedFullscreen = Settings.Fullscreen;
+            _appliedResolution = Settings.Resolution;
         }
 
         EmitSignal(SignalName.SettingsChanged);
+    }
+
+    private static void ApplyWindowResolution(ResolutionPreset preset)
+    {
+        var target = new Vector2I(preset.Width, preset.Height);
+        if (DisplayServer.WindowGetSize() == target)
+        {
+            return;
+        }
+
+        DisplayServer.WindowSetSize(target);
+        int screen = DisplayServer.WindowGetCurrentScreen();
+        Rect2I usable = DisplayServer.ScreenGetUsableRect(screen);
+        if (usable.Size.X > 0 && usable.Size.Y > 0)
+        {
+            int x = usable.Position.X + Math.Max(0, (usable.Size.X - target.X) / 2);
+            int y = usable.Position.Y + Math.Max(0, (usable.Size.Y - target.Y) / 2);
+            DisplayServer.WindowSetPosition(new Vector2I(x, y));
+        }
     }
 
     private static void SetBusVolume(string bus, double linear)
