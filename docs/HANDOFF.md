@@ -4,7 +4,7 @@
 > 마지막 갱신(공통): 2026-12-19 · Claude Code (Claude Opus 5.5)
 > 다음 행동: `git branch --show-current`로 자기 트랙을 확인한다(AGENTS.md §10.1). 사용자의 1단계 승인 없이는 아무것도 시작하지 않는다. 승인을 받으면 아래 자기 트랙 절의 "다음 작업"부터 진행한다.
 
-읽는 순서: `AGENTS.md` → **이 문서** → `ARCHITECTURE.md` → `docs/MILESTONES.md` → `docs/spec_v0.3.md`, `docs/script_v0.5.md` (원문 `v0.2`·`v0.4` 보존)
+읽는 순서: `AGENTS.md` → **이 문서** → `ARCHITECTURE.md` → `docs/MILESTONES.md` → `docs/spec_v1.0.md`, `docs/script_v0.6.md` (원문 `v0.2`·`v0.4` 보존)
 
 ## 트랙 표 (각 트랙은 자기 행만 수정)
 
@@ -115,7 +115,7 @@
 - **이어서 할 일**
   1. D-A19 통합 PR 생성·병합 후, M2 퍼즐 자료(`docs/puzzles/`, `reference/puzzles/`) 및 최종 에셋(`Art/Incoming/`, 최종 4스템 BGM) 도착 대기
   2. **보류 아이디어 (M2 실제 퍼즐 적용 시 재제안):** 현재 퍼즐 영역 `900×580`(`x=60~960, y=260~840`)이 실제 퍼즐(특히 P03 사진+평면도)에서 좁으면 아래 방안 중 선택 제안 — A안(추천): 책상 위까지 확장 + `WaveformHud` 슬림화(`1100×980`, `x=48~1148, y=176~1156`, 아이자토스 얼굴 노출 유지) / B안: 중앙 집중(`1440×940`) / C안: 파형 HUD 이동 + 좌측 풀하이트(`1100×1104`)
-  3. 사용자 미답 질문: 문서 수정안 main 반영 여부, Q-01~Q-18, BGM 새 악기 4개 이름(정해지면 대본·기획서 새 버전 필요 — 악기 이름이 대본에 나옴)
+  3. 사용자 미답 질문: Q-01~Q-18 (BGM 새 악기 4개 이름은 `spec_v1.0.md` D-29로 **확정됨**: 태엽 종시계 · 회전식 오르골 · 오카리나 · 클래식 기타)
 
 ## 트랙 B
 
@@ -255,8 +255,8 @@
 | ID | 결정 | 근거 / 상태 |
 |---|---|---|
 | D-01 | Godot 4.8 .NET, C# / .NET 10, 순수 2D 퍼즐, 1280×720, `public partial class`, PascalCase, Unity API 금지 (**해상도 부분 대체됨: D-26**) | 사용자 지시 2026-12-19 · 확정 |
-| D-02 | 기준 문서 우선순위: 대본 v0.5(v0.4 원문 보존, D-28) > 기획서 v0.3(v0.2 원문 보존, D-28) > 이 결정 로그 | 기획서 §2 · 확정 |
-| D-03 | 장면 ID 12개, 줄 ID는 `docs/script_v0.5.md` 부록 B(154행, 기계 생성; v0.4 보존) | 확정 |
+| D-02 | 기준 문서 우선순위: 대본 v0.6(`v0.4` 원문 + D-28 아이자토스 + `spec_v1.0` §5.1·§6.2, D-29) > 기획서 v1.0(`v0.2` 원문 보존, D-29) > 이 결정 로그 (단, D-25~D-28 고정값 우선) | 기획서 §2 · 확정 |
+| D-03 | 장면 ID 12개(`story_order` 불변), 줄 ID는 `docs/script_v0.6.md` 부록 B(181행: 기존 154행 + `P01~P04.OUTRO` 27행; `v0.4` 보존, 코드/JSON 반영은 차기 플랜) | 확정 |
 | D-04 | 폴더·네임스페이스는 ARCHITECTURE §2. `Core/`는 순수 C#. 테스트 프로젝트는 `tests/Core.Tests`(sln 제외). Godot csproj에는 M2에서 `Compile Remove="tests/**;tools/**"` 추가 | 확정 |
 | D-05 | 기획서 §5 검증판 4종을 사전 분석(프로젝트 밖 임시 스크립트): **모두 문서 주장과 일치** — P01 유일해 8,2,6,0 / 8 다음 6은 동률 · P03 유일해 (2,4) 북향 · P04 유일해 w3→6, w5→15, w4→18 | 2026-12-19 · 확정 |
 | D-06 | P01 기본값: 경로를 막는 것은 벽뿐이다(다른 종지기는 막지 않음). 검증판 결과는 두 해석에서 같다. | 기본값 · Q-07 확인 대기 |
@@ -267,7 +267,7 @@
 | D-11 | 데스크톱 전용. Godot 4 C#은 웹 내보내기 불가(`godot-csharp` 스킬) → 기획서 §4.2의 "웹이면 종료 버튼 숨김" 분기는 적용하지 않는다. | 기본값 · Q-10 확인 대기 |
 | D-12 | 스트레치 `canvas_items` + aspect `keep`(16:9 고정, 레터박스) (**비율 대체됨: D-26 → 16:10**) | 기본값 |
 | D-13 | C01의 "교대음이 울리고"는 SFX(`shift_chime`)로 처리한다. C01 편성 `[0,0,0,1]`은 유지한다. | 기본값 |
-| D-14 | P04 성공 → piano 페이드 → `Stop()` → P04 침실 변화(네 악기 정렬, 숨소리) → 3초 전면 정적 → E01 대사 → 암전 3초 → T1. 기획서 §3 E01, 대본 P04·E01을 합친 순서다. | 확정 |
+| D-14 | P04 성공 → 기타(`piano.wav`) 유지한 채 `P04.OUTRO` 진행 → 마지막 대사 완료 후 기타 0.6초 감쇠·`Stop()` → 숨소리 → 3초 전면 정적(`P04.OUTRO` 마지막 지문과 `E01.001` 동일 이벤트, 중복 금지) → E01 대사(`……조용하구나.` 1회 출력, 클릭) → 암전 3초 → T1 (`spec_v1.0.md` §5.1·§6.3·§7.4 반영, D-29로 개정) | 확정 |
 | D-15 | 독백(`monologue`)은 이름표 없는 자막형으로 표시한다. | 기본값 |
 | D-16 | 수정 소유권: `.cs`·JSON·문서는 파일 도구, `.tscn`·노드·인스펙터·project 설정·임포트·`.tres`는 MCP `rql-mutate`, 실행은 `game-run`, 화면은 `screenshot-*` | 사용자 지시 · 확정 |
 | D-17 | Git: `main` 브랜치, 원격 `origin` = `https://github.com/studysnack/wake_up_aizathoth.git`(PUBLIC). 첫 커밋 = Pre-production 문서 + 기존 프로젝트 파일. skillshare 동기화 스킬과 `.claude/settings.local.json`은 `.git/info/exclude`로 제외(AGENTS.md §9) | 사용자 요청 2026-12-19 · 확정 (Q-13 해결) |
@@ -282,6 +282,7 @@
 | D-26 | **화면 16:10, 기준 해상도 1920×1200**(FHD 이상). 기획서 §2의 1280×720(16:9)과 D-01·D-12의 해당 부분을 대체한다. 스트레치는 `canvas_items` + `keep` 유지(다른 비율은 레터박스). 화면 배치 좌표는 1920×1200 기준. 시작 배경 이미지 규격: 16:10, 최소 1920×1200, 권장 2560×1600. `project.godot` 변경은 트랙 A가 M3에서 MCP로 한다(main에는 M3 PR로 반영). 트랙 B의 화면(OpeningCutscene, InGame, 퍼즐 뷰)도 이 기준으로 배치한다 | 2026-12-19 · 사용자 지시 |
 | D-27 | **게임 제목 = wake up aizathoth**(폴더 이름 `wake_up_aizathoth`에서 `_`를 공백으로 바꾼 것, **제목에 `_` 금지**). 플레이어가 보는 곳(타이틀 화면, 제작진, `project.godot`의 `config/name` = 창 제목·앱 이름, 내보내기 제품 이름)에 이 제목을 쓴다. 폴더·파일 이름·코드 식별자·저장 폴더(`custom_user_dir_name`)는 `wake_up_aizathoth`를 유지한다. 기획서·대본 원문에 있는 「신이 잠든 사이」는 옛 가제로 보고 게임 화면·새 문서에 쓰지 않는다(원문 파일은 수정 금지라 그대로 둔다). 트랙 B 화면에 제목을 표시할 일이 있으면 이 값을 쓴다 | 2026-12-19 · 사용자 지시 |
 | D-28 | **캐릭터 이름 = 아이자토스**(옛 표기 「아자토스」 대체). 원문 보존 규칙(AGENTS §2.5)에 따라 `docs/spec_v0.2.md`·`docs/script_v0.4.md`는 그대로 보존하고, 이름을 반영한 새 버전 `docs/spec_v0.3.md`·`docs/script_v0.5.md`를 생성했다. 인게임 대사·화자 표기(`data/dialogue.json`), `HistoryPanel`, `ScriptLines`, `BedroomStage`, `DialogueContractTests`, `AGENTS.md`, `ARCHITECTURE.md`, `docs/MILESTONES.md`, `docs/HANDOFF.md`를 모두 `아이자토스`로 통일했다. 코드·파일 내부 식별자(`azathoth`, `AzathothRig`)는 D-27과 동일하게 유지한다 | 2026-12-19 · 사용자 지시 |
+| D-29 | **최종 게임 기획서 v1.0 (`game_design_final_v1.0.md`) 반영:** (1) 네 악기 최종 표시명 확정 — `0: bell.wav`(태엽 종시계, P01), `1: box.wav`(회전식 오르골, P02), `2: organ.wav`(오카리나, P03), `3: piano.wav`(클래식 기타, P04). 리소스 파일명·인덱스·루프 길이(80초)는 그대로 호환 유지. (2) `§5.1` 본편 퍼즐 성공 후 침실 대화 4장면(`P01.OUTRO`~`P04.OUTRO`) 추가 및 `§7.4` 전환 계약(별도 장면 ID·저장 스키마 추가 없음, 성공 시 다음 장면 체크포인트 저장·OUTRO 도중 종료 시 다음 장면 복귀, 재도전 모드 OUTRO 생략). (3) 본편 P04는 `P04.OUTRO` 마지막 대사 완료까지 기타를 유지한 뒤 마지막 지문에서 감쇠·`Stop()`·숨소리·3초 정적(`E01.001`과 동일 이벤트, 중복 실행 금지; `……조용하구나.`는 E01 첫 대사로 1회만 출력). (4) `§6.2` 악기 지문(`C01.001`, `C02.004`, `P03.BREAK`, `P04.BREAK`, `E01.001`) 반영. `docs/spec_v1.0.md`·`docs/script_v0.6.md` 신규 생성(원문 `v0.2`·`v0.4` 및 현행 테스트 기준 `v0.5` 보존), `AGENTS.md`·`CLAUDE.md`·`ARCHITECTURE.md`·`docs/MILESTONES.md`·`docs/HANDOFF.md` 갱신. D-25~D-28 고정값(1920×1200, `wake up aizathoth`, `아이자토스`, 대사 음성 없음)은 그대로 유지. `data/dialogue.json`과 C# 코드 반영은 차기 플랜에서 수행 | 2026-12-19 · 사용자 지시 |
 
 ## 4. 잔여 확인 사항 (사용자 답변 필요. 답이 오기 전에는 "기본값"으로 진행)
 
@@ -301,7 +302,7 @@
 | Q-16 | 시작 배경 이미지에 아이자토스·악기가 **그려져 있는가**(그렇다면 T1 눈 뜬 버전도 필요), 해상도, 메뉴를 둘 쪽(좌/우) | 배경에는 인물이 없고, 캐릭터는 리그로 위에 얹는다. 메뉴는 왼쪽 | M3 Title |
 | Q-17 | D01~D03 대화와 E01 엔딩을 "인게임" 화면 안에서 진행해도 되는가? (초반 컷신 = C01·C02만) | 그렇게 진행(D-19) | M3, M4-b |
 | Q-18 | 제공될 퍼즐 설명 파일이 기획서 §5(퍼즐 4종·검증판)를 **대체**하는가, **보완**하는가? 퍼즐 개수·순서·악기 대응이 바뀌는가? | 도착하면 차이표를 작성하고 답을 받을 때까지 M2 보류 | M2, 매니페스트 |
-| Q-09 | 기획서 §7.3 M3 기준 "P03 종료 후 복귀 시 오르간·피아노만 재생" = "P03 **도중** 타이틀·종료 후 이어하기 → `[0,0,1,1]`"로 해석해도 되는가? (P03 해결 후에는 organ이 멎으므로 P04는 `[0,0,0,1]`) | 이 해석으로 테스트 작성 | M3 |
+| Q-09 | 기획서 §7.3 M3 기준 "P03 도중 종료 후 복귀 시 오카리나·기타 재생, P03 해결 후 P04에서는 기타만 재생" (`[0,0,1,1]` / `[0,0,0,1]`) — **`spec_v1.0.md` §7.3으로 확정됨** | 확정 | M3 |
 
 **기술·환경**
 
@@ -411,3 +412,4 @@ MCP: `ping` → `script-build` → `game-run`(scene, seconds) → `rql-query`(`a
 | 2026-12-19 | Antigravity (Gemini Neon) · track-a/m5a-prep | 사용자 요청: 메인 페이지 새 시안 구도 적용(`TitleScreen.cs`, `Title.tscn`: 순수 흰 배경, `CanvasGroup` 42% 반투명 클로즈업 Rigby2D `Scale=2.8, Pos=(387,1157)`, 로고 `670,130~1730,680`, 메뉴 `1160,730~1740,1140`) | verify PASS(587보호·29/29), `game-run` Main 3초 에러 0·경고 0, 1920×1200 렌더 시안 일치 확인 |
 | 2026-12-19 | Antigravity (Gemini Neon) · track-a/m5a-prep | 사용자 요청(D-28): 캐릭터 이름 `아자토스` → `아이자토스` 통일(`docs/script_v0.5.md`·`docs/spec_v0.3.md` 신규 생성 및 `v0.4`·`v0.2` 원문 보존, `data/dialogue.json`, `HistoryPanel`, `ScriptLines`, `BedroomStage`, `PreviewStoryScenario`, `Core.Tests`, `AGENTS.md`, `ARCHITECTURE.md`, `MILESTONES.md`, `HANDOFF.md`) | verify PASS(587보호·29/29·경고 0), `script-build` 0 warnings, `StoryViewsTest` 1/1, CLI `ScenarioRunner` 5/5 |
 | 2026-12-19 | Antigravity (Gemini Neon) · main | 사용자 지시(단일 `main` 작업): 기존 병합 브랜치 7개 정리 후, `InGame.cs` 퍼즐 임시 화면의 `"침실 변화 미리 보기"`(같은 퍼즐로 복귀)를 `"다음으로 (이 악기 멈추기)"`로 교체해 `P01→P02→P03→P04→E01→T1` 진행·스템 소멸 연동, `FullAutoplayStoryViews`에 4개 퍼즐 버튼 진행 검증 추가 | verify PASS(587보호·29/29·경고 0), CLI `ScenarioRunner` 5/5(`P01→P02→P03→P04→E01→T1` 전 구간 통과) |
+| 2026-12-19 | Antigravity (Gemini Neon) · main | 사용자 지시(D-29): 최종 기획서 `game_design_final_v1.0.md` 기준으로 프로젝트 문서 전면 갱신(`docs/spec_v1.0.md`·`docs/script_v0.6.md` 신규 생성, `AGENTS.md`·`CLAUDE.md`·`ARCHITECTURE.md`·`docs/MILESTONES.md`·`docs/HANDOFF.md` 갱신; 원문 `v0.2`·`v0.4` 및 현행 테스트 기준 `v0.5` 보존, D-25~D-28 고정값 유지) | verify PASS(587보호·29/29·경고 0), 차기 통합 플랜(퍼즐+v1.0 대사/OUTRO) 대기 |
