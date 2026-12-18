@@ -1,12 +1,20 @@
-using WakeUpAizathoth.Game.Story;
+using Godot;
 
 namespace WakeUpAizathoth.Game.InGame;
 
-public partial class EndingSequence : FilmBackdrop
+/// <summary>엔딩 암전 오버레이(E01.012). 트랙 B의 임시 도형 삽화(FilmBackdrop) 대신 순수 검은 암전만 표시한다.</summary>
+public partial class EndingSequence : ColorRect
 {
+    public override void _Ready()
+    {
+        Color = Colors.Black;
+        MouseFilter = MouseFilterEnum.Ignore;
+        SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        Hide();
+    }
+
     public void ShowCut(string id)
     {
-        FrameId = id;
-        Visible = id is "E01.007" or "E01.008" or "E01.010" or "E01.011" or "E01.012";
+        Visible = id == "E01.012";
     }
 }

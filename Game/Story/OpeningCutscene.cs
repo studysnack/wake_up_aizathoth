@@ -5,10 +5,10 @@ using WakeUpAizathoth.Game.UI;
 
 namespace WakeUpAizathoth.Game.Story;
 
+/// <summary>초반 컷신(C01·C02). 트랙 A StubScreen 검은 화면 + 중앙 독백 + 단일 상단 띠 디자인 적용.</summary>
 public partial class OpeningCutscene : ScreenBase
 {
     public StoryPlayer Player { get; } = new();
-    private readonly FilmBackdrop _film = new();
     private Button _pause;
     private Control _question;
     private bool _paused;
@@ -19,12 +19,18 @@ public partial class OpeningCutscene : ScreenBase
         MouseFilter = MouseFilterEnum.Ignore;
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         Theme = UiKit.Dark;
-        AddChild(_film);
+
+        var black = new ColorRect { Color = Colors.Black, MouseFilter = MouseFilterEnum.Ignore };
+        AddChild(black);
+        black.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+
         AddChild(Player);
         Player.SceneDone += OnDone;
-        Player.Presented += OnPresented;
-        _pause = DialoguePanel.ActionButton(this, "일시정지", new(1560, 24), new(154, 54), TogglePause);
-        DialoguePanel.ActionButton(this, "건너뛰기", new(1726, 24), new(154, 54), AskSkip);
+
+        (_, HBoxContainer bar) = DialoguePanel.CreateTopRightStrip(this);
+        _pause = DialoguePanel.AddStripButton(bar, "일시정지", TogglePause);
+        DialoguePanel.AddStripButton(bar, "건너뛰기", AskSkip);
+
         BuildSkipConfirm();
         if (Shell == null) Enter("C01", RouteMode.Story);
     }
@@ -63,7 +69,6 @@ public partial class OpeningCutscene : ScreenBase
     public override void _ExitTree()
     {
         Player.SceneDone -= OnDone;
-        Player.Presented -= OnPresented;
     }
 
     public override void Enter(string sceneId, RouteMode mode)
@@ -71,7 +76,6 @@ public partial class OpeningCutscene : ScreenBase
         Player.StartScene(sceneId);
     }
 
-    private void OnPresented(string id, string cue) => _film.FrameId = id;
     private void OnDone(string id)
     {
         if (Shell == null && id == "C02") Enter(id, RouteMode.Story);
@@ -91,11 +95,13 @@ public partial class OpeningCutscene : ScreenBase
         Player.Frozen = true;
         _question.Show();
     }
+
     private void Cancel()
     {
         _question.Hide();
         Player.Frozen = _paused;
     }
+
     public void Skip()
     {
         if (!_question.Visible) return;
