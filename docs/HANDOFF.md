@@ -11,7 +11,7 @@
 | 트랙 | 브랜치 접두어 | 현재 단계 | 현재 브랜치 | 상태 | PR |
 |---|---|---|---|---|---|
 | A | `track-a/` | 3 (M5-a 준비) | `track-a/m5a-prep` | M5-a 준비 완료 + 미리보기 · PR 병합 (M1 #1, M3 #2, #3, #5) | [#5](https://github.com/studysnack/wake_up_aizathoth/pull/5) |
-| B | `track-b/` | 1 (M4-a) | `track-b/m4a-story-data` | M4-a 완료 · PR 병합 대기 | [#4](https://github.com/studysnack/wake_up_aizathoth/pull/4) |
+| B | `track-b/` | 2 (M4-b) | `track-b/m4b-story-views` | M4-a(#4)·M4-b PR 병합 진행 · M2 자료 대기 | [#4](https://github.com/studysnack/wake_up_aizathoth/pull/4) (M4-a) |
 
 단계 배치와 파일 소유권: `docs/MILESTONES.md` §트랙 배치. 편집 규칙: AGENTS.md §10.3.
 
@@ -147,20 +147,63 @@
 > - `project.godot`은 트랙 A 소유다. B의 에디터가 바꿔 놓았으면 커밋 전에 `git restore project.godot`
 > - 트랙 A 파일의 `.uid`는 이미 커밋되어 있다. B 에디터에서 A 파일의 새 `.uid`가 생기면 커밋하지 말고 지운다
 
-- **상태:** 1단계 M4-a 구현·검증 완료. PR #4 병합 대기. 트랙 B 후속 화면 작업은 별도 브랜치에서 진행한다.
-- **마지막 갱신:** 2026-12-19 · Codex (GPT-6)
-- **다음 작업:** 사용자 지시로 M4-b 화면을 별도 브랜치에서 진행한다. 퍼즐 자료 도착 전까지 M2는 보류한다.
+- **상태:** M4-a [PR #4](https://github.com/studysnack/wake_up_aizathoth/pull/4) 병합 완료(`b7e145a`). M4-b는 main PR #8까지 동기화·검증 완료 후 사용자 승인으로 PR 생성·병합 진행. M2는 퍼즐 자료 도착까지 보류.
+- **마지막 갱신:** 2026-12-19 · Antigravity (Gemini Neon, 트랙 B 인수인계)
+- **다음 작업:** A의 미리보기·오디오 수정 후 아래 재현 명령으로 전체 시나리오와 종료 로그를 확인한다. 사용자 지시로 퍼즐 자료 도착 전까지 M2 보류. docs/puzzles/와 reference/puzzles/에 자료 도착 후 Q-18 차이표를 확인하고, M2 연동 후 full_autoplay로 M4 Pass 2~4를 다시 검증한다.
 - **완료:**
   - `data/dialogue.json`에 대본 부록 B 154행을 반영했다. 11개 장면에 본문 121개(퍼즐 메모 8개 포함), 선택지 묶음 2개와 옵션 6개를 담았다. 분기 6개는 `branches`, 경로 지시는 `then`으로 표현했다.
   - `Core/Story/DialogueModel.cs`와 `StoryCursor.cs`로 대본 로딩, 진행, 읽은 대사·독백 기록, 선택지 복귀·재선택과 고장 기록 활성화를 구현했다. Godot에서 두 파일의 `.uid`를 생성했다.
   - `tests/Core.Tests/Core.Tests.csproj`는 net10.0에서 `Core/**/*.cs`를 링크한다. SDK 10.0.405 기본 템플릿의 xunit 2.9.3, xunit.runner.visualstudio 3.1.4, Microsoft.NET.Test.Sdk 17.14.1, coverlet.collector 6.0.4를 사용한다.
   - `./scripts/verify.sh` → `[verify] PASS` (exit 0). 보호 579개, JSON 2개, 빌드 경고 0개. `dotnet test tests/Core.Tests/Core.Tests.csproj --list-tests`와 M4 Pass 1의 9개 이름 일치. 계약 3개·진행 6개 통과, 실패 0개, 건너뜀 0개.
   - `.tscn`, `project.godot` 변경 없음. M4-a는 순수 C#·JSON 범위로 `game-run` 미실행.
-- **진행 중 / 블로커:** 개발 블로커 없음. 이 클론에는 `godot-csharp` 스킬이 없어 AGENTS.md §3과 ARCHITECTURE §5.2·§6.1에 따랐다. 스킬 동기화는 하지 않았다.
-- **다른 트랙에 요청:** —
+  - M4-b에 OpeningCutscene·InGame·AzathothRig 씬을 추가했다. 컷신 일시정지·건너뛰기 확인, 대사 표시·기록, 선택지 복귀, 임시 리그 11동작, 침실 변화 미리 보기, 엔딩을 연결했다. 글꼴은 Noto Sans KR(OFL 1.1, Fonts/OFL.txt), 효과음은 임시 WAV 2개다.
+  - `./scripts/verify.sh` PASS. 보호 579개, JSON 2개, 빌드 경고 0개, xUnit 28/28(M4-a 9, M3 17, 파형 2). MCP script-build 경고 0개. 새 화면 3개 단독 실행과 `Scenes/Story/StoryViewsTest.tscn` 단독 game-run(60초) 오류·경고 0개.
+  - `story_views`는 START → C01 건너뛰기 확인·Esc 취소·재확인 → D01을 검사한다. 다시 C01→C02→D01을 거쳐 음악 버스 복원, 첫 입력 문장 완성·다음 입력 기록, 기록창 입력 차단·Esc, D01·D02 ②→③→① 읽음 개수와 복귀, P01 체크포인트·편성을 검사한다. 테스트에서만 E01로 이동해 정적 중 진행·일시정지 차단(INPUT_BLOCKED 2회), 자동 암전, T1 무음·ending_seen=true를 확인했다. 창 실행 시 `-- --capture-story`로 `user://scenarios/story_views/`에 PNG를 기록한다.
+  - 리그의 11개 상태, 테스트용 AnimationPlayer의 다른 클립명 매핑 및 eyes_open 완료 신호→awake_gaze 전환을 확인했다. 실제 리그 도착 시 CharacterRig의 RigPlayer와 AnimationMap을 지정한다. 실제 에셋 검증은 남아 있다.
+  - Mac 교차 검증(Godot 4.8 .NET, SDK 10.0.405). `main` 310c934, 트랙 A d6b2d4d, 트랙 B 267fa85에 A의 `Main.cs`·`OverlayPanel.cs`를 조합한 임시 사본에서 각각 `./scripts/verify.sh` PASS, 빌드 경고 0개, xUnit 28/28.
+  - 창 실행에서 main과 A 모두 시나리오 5/5 통과. A에서 설정창 배경이 두 번 어두워지는 현상이 해소됐다. 두 버전 모두 종료 시 오디오 4개가 남았다. A+B 사본의 headless 검사는 5/6 통과로 `story_views`는 성공하고 `preview_story`만 C01에서 멈췄다. A 변경은 B 브랜치에 병합하지 않았다.
+- **진행 중 / 블로커:** P01~P04에는 스토리용 판정 로직이 없다. 침실 미리 보기는 클리어·기록을 만들지 않는다. 연습 모드는 M3 대체 화면을 유지한다. `full_autoplay`와 P04 해결 직후의 정적 검증, M5-b는 대기 중이다. 이 클론에는 godot-csharp·godot-animation 스킬이 없어 프로젝트 지침을 적용했다.
+- **다른 트랙에 요청:** 사용자 지시로 B 소유 파일만 수정했다. 아래 두 변경은 트랙 A에 요청한다.
+
+### 트랙 A 전달 사항 · 2026-12-19
+
+1. **미리보기 테스트 연동** — `track-b/m4b-story-views`에서 `Godot --headless --path . --fixed-fps 60 --quit-after 6600 res://Scenes/Debug/ScenarioRunner.tscn` 실행. 5/6 통과, `preview_story`만 C01에서 멈춘다. `PreviewStoryScenario.Current`는 StubScreen만 인식한다. B가 제공하는 `FullAutoplayStoryViews.RunPreviewFromOpening`은 실제 화면에서 C01→C02→D01→D02→D03→P01과 선택지 복귀·읽음·편성을 검사한다.
+   - **B와 통합한 소스**에서 `PreviewStoryScenario.Run`의 `WaitScene("C01")` 성공 직후, 2.5초 대기 **앞**에 아래 분기를 추가한다. 시작 버튼·대본 검사와 기존 StubScreen 경로는 유지한다. B 클래스가 없는 main에는 단독으로 적용하지 않는다. 두 경로를 모두 돌릴 때는 MCP 60초 제한 때문에 위 CLI에서 SCENARIO_DONE까지 확인한다.
+
+   ```csharp
+   if (!context.Router.IsStub)
+   {
+       context.Check(await FullAutoplayStoryViews.RunPreviewFromOpening(context),
+           "story screens should reach P01 from the opening");
+       return;
+   }
+   ```
+
+2. **종료 시 4스템 해제** — PR #4 병합 버전에서 `Godot --headless --path . --fixed-fps 60 --quit-after 160 res://Scenes/Main.tscn`으로도 WAV 4개와 ObjectDB 10개 잔류를 재현했다. `MusicDirector._ExitTree`에는 이미 Stop과 Dispose가 있다. 별도 B 진단에서는 Stop 뒤 6프레임 대기로는 잔류했고, 두 번의 실제 믹스를 확인하고 종료하면 Dummy 드라이버에서 3/3 오류·경고가 없었다(133~149 ms).
+   - **제안** — MusicDirector에 종료 전용 비동기 정리를 두고, 명시적 게임 종료 및 ScenarioRunner 종료 전에 호출한다. Stop 뒤 아래처럼 프레임을 양보하고, 제한 시간 초과는 로그로 남긴다. _ExitTree는 마지막 정리용으로 유지한다. 강제 종료는 정리 루틴을 거치지 않을 수 있으므로 정상 종료와 구분해 검증한다. 아래는 진단에서 쓴 대기 로직이며 제품 코드에는 미적용이다.
+
+   ```csharp
+   _player.Stop();
+   double start = Time.GetTicksUsec() / 1e6;
+   double lastMix = start;
+   int mixes = 0;
+   while (mixes < 2 && Time.GetTicksUsec() / 1e6 - start < 1.0)
+   {
+       await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+       double stamp = Time.GetTicksUsec() / 1e6 - AudioServer.GetTimeSinceLastMix();
+       if (stamp <= lastMix + 0.001) continue;
+       lastMix = stamp;
+       mixes++;
+   }
+   if (mixes < 2) GD.PushWarning("Audio shutdown timed out");
+   ```
+
+- M2 연동 시 PracticeAfterEndingScenario의 StubScreen 의존도 조정이 필요하다. 제작진에 Noto Sans KR(OFL 1.1) 표기를 부탁한다.
 - **문서 변경 제안:** —
 - **트랙 결정 (D-B..):**
   - **D-B01** Q-01·Q-02 기본값을 적용했다. D01.001~014는 자동 진행하고 CH1에서 멈춘다. C02.001의 `music:silence`는 음악만 끄고, C02.004의 `music:arrangement`에서 bell 네 음으로 시작하는 전체 편성을 적용한다.
+  - **D-B04** 실제 Godot AnimationPlayer를 지정한 경우에만 AnimationMap에서 재생할 클립을 찾고 완료 신호는 게임 상태 이름으로 전달한다. 미지정 시 기존 도형 리그를 쓴다.
+  - **D-B03** M2 자료 도착 전에는 P01에서 실제 퍼즐 진행을 멈춘다. 침실 변화 미리 보기에는 정답·기록 저장·다음 퍼즐 이동이 없다. 테스트 전용 story_views의 P01→E01 직접 이동은 full_autoplay 결과로 세지 않는다.
   - **D-B02** D03.025를 넘기면 고장 기록을 열 수 있다. D03.026의 `rig:turn_over`는 자동 연출이며 완료 후 P01로 넘긴다. 퍼즐 메모는 대화로 진행하지 않는다. T1.001은 `ending` 모드의 마지막 지시로 보존했다.
 
 ---
@@ -344,6 +387,10 @@ MCP: `ping` → `script-build` → `game-run`(scene, seconds) → `rql-query`(`a
 | 2026-12-19 | Codex (GPT-6) · track-b/m4a-story-data | GitHub 인증 완료, 트랙 A M5-a 준비분 반영 | M4-a 9개, M3 17개, 파형 2개를 포함한 통합 검증 |
 | 2026-12-19 | Codex (GPT-6) · track-b/m4a-story-data | M4-a 검증 사본에서 [verify] PASS, 28개 통과. 브랜치 푸시 후 [PR #4](https://github.com/studysnack/wake_up_aizathoth/pull/4) 생성 | main 병합 대기. M2는 사용자 지시로 퍼즐 자료 도착까지 보류 |
 | 2026-12-19 | Claude Code (Opus 5.5) · track-a/m5a-prep | UI 공통 디자인(UiKit 테마, 고운바탕, 오버레이·퍼즐 목록·미리보기 재디자인), 오버레이 겹침·포커스 버그 수정, 시나리오 화면 저장. 토큰 소진으로 정리 | verify PASS, 창 실행 ScenarioRunner 5/5, PR #7 병합 |
+| 2026-12-19 | Codex (GPT-6) · track-b/m4b-story-views | M4-a #4에 main #5·#6 반영. M4-b 전용 브랜치에서 컷신·대화·침실·리그·엔딩 구현 | verify PASS 28/28, story_views 통과. 전체 5/6(preview_story 연동 요청). M2 자료 대기, M4-b PR 보류 |
+| 2026-12-19 | Codex (GPT-6) · track-b/m4b-story-views | 사용자 승인으로 PR #4 병합, #7 동기화. 실제 화면 미리보기·대화 기록·리그 매핑 검증 및 A 수정안 전달 | verify PASS 28/28, story_views 단독 오류·경고 0. 전체 5/6(preview_story). M2·M5-b 보류 |
+| 2026-12-19 | Codex (GPT-6) · track-b/m4b-story-views | Mac에서 main·트랙 A·A+B 임시 사본 교차 검증 | 각 verify PASS 28/28. 시나리오 5/5·5/5·5/6. A의 설정창 배경 수정 확인, 기존 미리보기·오디오 이슈 유지 |
 | 2026-12-19 | Antigravity (Gemini Neon) · track-a/m5a-prep | 사용자 요청(D-A16): 인게임 오른쪽 위 띠의 `미리보기 · {sceneId}` 배지 제거(`StubScreen`), 타이틀 `PUZZLES` 버튼·`PracticePanel`(`TitleScreen`, `Title.tscn` MCP) 및 `PracticeAfterEndingScenario` 제거 | verify PASS(28/28, 경고 0), `script-build` 0 warnings, `game-run` ScenarioRunner 4/4·Main 3초 에러 0·경고 0 |
 | 2026-12-19 | Antigravity (Gemini Neon) · track-a/m5a-prep | 사용자 요청(D-A17): 16:10 화질 설정(FHD 1920×1200 / QHD 2560×1600 / 4K 3840×2400) 추가(`SaveModels`, `GameState`, `SettingsPanel`, 단위 테스트·시나리오 검증) | verify PASS(29/29, 경고 0), `script-build` 0 warnings, `game-run` ScenarioRunner 4/4·Main 3초 에러 0·경고 0 |
 | 2026-12-19 | Antigravity (Gemini Neon) · track-a/m5a-prep | 사용자 요청(D-A18): 설정 `전체 화면` 좌측 정렬 수정 + UI/UX 전수 점검·수정(모달 포커스 복구·트랩, 확인창 취소 기본 포커스, 바깥 클릭 닫기, 메뉴 순환, 힌트 통일) | verify PASS(29/29, 경고 0), `script-build` 0 warnings, `game-run` ScenarioRunner 4/4(포커스 검사 3건 포함) 에러 0·경고 0 |
+| 2026-12-19 | Antigravity (Gemini Neon) · track-b/m4b-story-views | 트랙 B 인수인계: main PR #8 동기화·검증 후 사용자 승인으로 M4-b PR 생성·병합(M2는 퍼즐 자료 대기 보류) | verify PASS(29/29, 경고 0), `script-build` 0 warnings, `game-run` StoryViewsTest 60초 1/1 에러 0·경고 0 |

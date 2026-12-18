@@ -1,0 +1,187 @@
+using System.Linq;
+using System.Threading.Tasks;
+using Godot;
+using WakeUpAizathoth.Core.Progress;
+using WakeUpAizathoth.Game.Characters;
+using WakeUpAizathoth.Game.Story;
+using WakeUpAizathoth.Game.UI;
+using PlayScreen = WakeUpAizathoth.Game.InGame.InGame;
+
+namespace WakeUpAizathoth.Game.Debug.Scenarios;
+
+/// <summary>M2 전의 화면 통합 검사. 퍼즐을 풀지 않으므로 full_autoplay와 구분한다.</summary>
+public sealed class FullAutoplayStoryViews : IScenario
+{
+    public string Name => "story_views";
+    public void Prepare(SaveFileStore files) { }
+
+    public async Task Run(ScenarioContext c)
+    {
+        CheckMappedRig(c);
+        var title = (TitleScreen)c.Router.CurrentScreen;
+        ScenarioContext.Press(title.StartButton);
+        if (!await c.WaitScene("C01")) return;
+        var intro = (OpeningCutscene)c.Router.CurrentScreen;
+        intro.AskSkip();
+        c.Check(intro.Player.Frozen, "skip confirmation pauses playback");
+        Press(c, "pause");
+        c.Check(!intro.Player.Frozen && !c.Shell.HasOpenOverlay, "Esc cancels only the skip confirmation");
+        intro.AskSkip();
+        intro.Skip();
+        if (!await c.WaitScene("D01")) return;
+
+        c.Router.StartNewGame();
+        if (!await c.WaitScene("C01") || !await RunPreviewFromOpening(c)) return;
+        var screen = (PlayScreen)c.Router.CurrentScreen;
+        var player = screen.Player;
+        GD.Print("STORY_VIEWS jump P01->E01 (M2 pending)");
+        c.Router.GoTo("E01", RouteMode.Story);
+        if (!await c.WaitScene("E01")) return;
+        c.Check(player.InSilence && c.Music.ActiveCount == 0 && !c.Music.IsPlaying, "silence started");
+        Press(c, "advance");
+        Press(c, "pause");
+        await c.Frame();
+        c.Check(player.BlockedInputs >= 2 && player.EntryId == "E01.001" && !c.Shell.HasOpenOverlay,
+            "silence blocks advance and pause");
+        int blackout = 0;
+        for (int i = 0; i < 1500 && !c.Router.IsTransitioning; i++)
+        {
+            if (player.EntryId == "E01.012") blackout++;
+            if (player.EntryId == "E01.008") await Capture(c, "E01");
+            if (player.EntryId == "E01.010")
+                c.Check(screen.Stage.Rig.State is "eyes_open" or "awake_gaze", "awake pose after E01.009");
+            if (!player.InSilence && blackout == 0) player.Advance();
+            await c.Frame();
+        }
+        c.Check(blackout > 0, "ending blackout");
+        if (!await c.WaitScene("T1")) return;
+        c.Check(c.Music.ActiveCount == 0 && c.State.Progress.EndingSeen && !c.State.HasContinue, "ending saved");
+        await Capture(c, "T1");
+    }
+
+    // A의 미리보기 검사에서도 C01 진입 후 이 경로를 호출할 수 있다.
+    public static async Task<bool> RunPreviewFromOpening(ScenarioContext c)
+    {
+        var intro = (OpeningCutscene)c.Router.CurrentScreen;
+        c.Check(intro.Player.EntryId == "C01.001", "opening starts on photograph");
+        int bus = AudioServer.GetBusIndex("Music");
+        bool wasMuted = AudioServer.IsBusMute(bus);
+        foreach (string scene in new[] { "C01", "C02" })
+        {
+            await Capture(c, scene);
+            if (scene == "C02") c.Check(AudioServer.IsBusMute(bus), "C02 starts muted");
+            for (int i = 0; i < 1200 && !c.Router.IsTransitioning; i++)
+            {
+                intro.Player.Advance();
+                await c.Frame();
+            }
+            if (!await c.WaitScene(StoryOrder.Next(scene))) return false;
+        }
+        c.Check(AudioServer.IsBusMute(bus) == wasMuted, "intro restores prior mute");
+        var screen = (PlayScreen)c.Router.CurrentScreen;
+        var player = screen.Player;
+        CheckRig(c, screen.Stage.Rig);
+        foreach (string scene in new[] { "D01", "D02", "D03" })
+        {
+            int choice = 0;
+            bool checkedHistory = false;
+            for (int i = 0; i < 1800 && !c.Router.IsTransitioning; i++)
+            {
+                if (player.Choosing)
+                {
+                    if (choice == 0) await Capture(c, scene);
+                    if (choice == 3) break;
+                    c.Check(player.ReadOptionCount == choice, $"{scene} read options after {choice} branches");
+                    int keyNumber = choice++ switch { 0 => 2, 1 => 3, _ => 1 };
+                    Press(c, $"choice_{keyNumber}");
+                    c.Check(!player.Choosing, $"choice {keyNumber} consumed in {scene}");
+                }
+                else if (!checkedHistory && player.Revealing)
+                {
+                    checkedHistory = true;
+                    string entry = player.EntryId;
+                    int count = player.HistoryCount;
+                    Press(c, "advance");
+                    c.Check(player.EntryId == entry && !player.Revealing && player.HistoryCount == count,
+                        "first press reveals only the current line");
+                    ScenarioContext.Press(player.HistoryButton);
+                    Press(c, "advance");
+                    c.Check(player.HistoryOpen && player.EntryId == entry && player.HistoryCount == count,
+                        "history blocks advance and contains only completed lines");
+                    if (scene == "D02") await Capture(c, "History");
+                    Press(c, "pause");
+                    c.Check(!player.HistoryOpen && !c.Shell.HasOpenOverlay, "Esc closes history before pause");
+                    if (scene == "D01") await Capture(c, "Dialogue");
+                    Press(c, "advance");
+                    c.Check(player.EntryId != entry && player.HistoryCount == count + 1,
+                        "second press advances and records exactly one line");
+                }
+                else player.Advance();
+                await c.Frame();
+            }
+            c.Check(checkedHistory, $"history tested in {scene}");
+            c.Check(choice == (scene == "D03" ? 0 : 3), $"branch count in {scene}: {choice}");
+            if (!await c.WaitScene(StoryOrder.Next(scene))) return false;
+        }
+        c.Check(c.State.Progress.CheckpointId == "P01", "puzzle checkpoint");
+        c.Check(c.MaskText() == "[1,1,1,1]", "P01 arrangement");
+        await Capture(c, "P01");
+        return true;
+    }
+
+    private static void Press(ScenarioContext c, string action)
+    {
+        using var key = new InputEventAction { Action = action, Pressed = true };
+        c.Runner.GetViewport().PushInput(key);
+        key.Pressed = false;
+        c.Runner.GetViewport().PushInput(key);
+    }
+
+    private static void CheckRig(ScenarioContext c, CharacterRig rig)
+    {
+        foreach (string state in CharacterRig.States)
+            c.Check(rig.HasState(state), $"rig missing {state}");
+        c.Check(!rig.HasState("unknown"), "rig rejects unknown states");
+    }
+
+    // 별도 플레이어에서 리그의 클립 이름과 게임의 상태 이름이 다른 경우도 검사한다.
+    private static void CheckMappedRig(ScenarioContext c)
+    {
+        var player = new AnimationPlayer();
+        var library = new AnimationLibrary();
+        foreach (string clip in new[] { "rest", "open", "look" })
+            library.AddAnimation(clip, new Animation { Length = 0.1f });
+        player.AddAnimationLibrary("", library);
+        var rig = new CharacterRig { RigPlayer = player, Visible = false };
+        rig.AnimationMap["sleep_idle"] = "rest";
+        rig.AnimationMap["eyes_open"] = "open";
+        rig.AnimationMap["awake_gaze"] = "look";
+        rig.AddChild(player);
+        c.Runner.AddChild(rig);
+        string finished = null;
+        void OnFinished(string state) => finished = state;
+        rig.StateFinished += OnFinished;
+        try
+        {
+            c.Check(player.CurrentAnimation == "rest" && !rig.HasState("yawn"), "mapped rig missing clip");
+            rig.Play("eyes_open");
+            c.Check(player.CurrentAnimation == "open", "mapped rig opens eyes");
+            player.Advance(0.2);
+            c.Check(finished == "eyes_open" && player.CurrentAnimation == "look",
+                "rig reports game state and holds gaze");
+        }
+        finally
+        {
+            rig.StateFinished -= OnFinished;
+            rig.QueueFree();
+        }
+    }
+
+    private static async Task Capture(ScenarioContext c, string scene)
+    {
+        if (DisplayServer.GetName() == "headless" || !OS.GetCmdlineUserArgs().Contains("--capture-story")) return;
+        await c.Runner.ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        using var image = c.Runner.GetViewport().GetTexture().GetImage();
+        c.Check(image.SavePng(c.State.UserPathOf(scene + ".png")) == Error.Ok, "capture " + scene);
+    }
+}

@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://cm10ctfhxooyd"]
+
+[ext_resource type="Script" uid="uid://clto7f0123luc" path="res://Game/Story/OpeningCutscene.cs" id="1_hdas4"]
+
+[node name="OpeningCutscene" type="Control" unique_id=448709373]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_hdas4")
