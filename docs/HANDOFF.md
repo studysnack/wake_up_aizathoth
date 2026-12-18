@@ -10,7 +10,7 @@
 
 | 트랙 | 브랜치 접두어 | 현재 단계 | 현재 브랜치 | 상태 | PR |
 |---|---|---|---|---|---|
-| A | `track-a/` | 3 (M5-a 준비) | `track-a/m5a-prep` | M5-a 준비 완료 + 미리보기 · PR 병합 (M1 #1, M3 #2, #3, #4) | [#4](https://github.com/studysnack/wake_up_aizathoth/pull/4) |
+| A | `track-a/` | 3 (M5-a 준비) | `track-a/m5a-prep` | M5-a 준비 완료 + 미리보기 · PR 병합 (M1 #1, M3 #2, #3, #5) | [#5](https://github.com/studysnack/wake_up_aizathoth/pull/5) |
 | B | `track-b/` | 1 (M4-a) | `track-b/m4a-story-data` (원격에 생성됨) | 승인 대기 | — |
 
 단계 배치와 파일 소유권: `docs/MILESTONES.md` §트랙 배치. 편집 규칙: AGENTS.md §10.3.
@@ -316,4 +316,4 @@ MCP: `ping` → `script-build` → `game-run`(scene, seconds) → `rql-query`(`a
 | 2026-12-19 | Claude Code (Opus 5.5) · main | 사용자 지시: 게임 제목을 `wake_up_aizathoth`로 확정(D-27), AGENTS §1의 가제 표기 제거, 모든 브랜치에 전달 | main 커밋·push, 트랙 브랜치에 반영 |
 | 2026-12-19 | Claude Code (Opus 5.5) · main | 사용자 지시: 제목에 `_`를 넣지 않음 → D-27을 "wake up aizathoth"로 고침, 모든 브랜치에 전달 | main 커밋·push, 트랙 브랜치에 반영 |
 | 2026-12-19 | Claude Code (Opus 5.5) · track-a/m5a-prep | M5-a 준비: 내보내기 프리셋(macOS·Windows, 템플릿 설치, release exit 0), 루프 경계 로그(10회 최대 10.8 ms), 음소거 파형(점선+"정지", 테스트 2개), 제목 D-27 반영, 파형 HUD 왼쪽 위, 시작 화면 시안 반영(손글씨 로고·영어 메뉴, 오픈 라이선스 글꼴) | verify PASS, 테스트 19/19, ScenarioRunner 4/4·에러 0, PR #3 |
-| 2026-12-19 | Claude Code (Opus 5.5) · track-a/m5a-prep | 사용자 요청: 초반 스토리·인게임 미리보기(StubScreen, 대본 원문, 시안 배경, 선택지·복귀), 시작 화면 로고 글꼴을 나눔손글씨 붓 + 시안 대소문자로 교체 | verify PASS, ScenarioRunner 5/5(`preview_story` 추가)·에러 0, 창 실행 스크린샷 확인, PR #4 |
+| 2026-12-19 | Claude Code (Opus 5.5) · track-a/m5a-prep | 사용자 요청: 초반 스토리·인게임 미리보기(StubScreen, 대본 원문, 시안 배경, 선택지·복귀), 시작 화면 로고 글꼴을 나눔손글씨 붓 + 시안 대소문자로 교체 | verify PASS, ScenarioRunner 5/5(`preview_story` 추가)·에러 0, 창 실행 스크린샷 확인, PR #5 |
