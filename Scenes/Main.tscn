@@ -1,0 +1,95 @@
+[gd_scene format=3 uid="uid://c6v70p0aby528"]
+
+[ext_resource type="Script" uid="uid://bwttor675uqus" path="res://Game/Main/Main.cs" id="1_jw32o"]
+[ext_resource type="Script" uid="uid://c7beq148yqmar" path="res://Game/Main/SceneRouter.cs" id="2_50glp"]
+[ext_resource type="PackedScene" uid="uid://ddupewc16f8mt" path="res://Scenes/UI/WaveformHud.tscn" id="3_vy5pj"]
+[ext_resource type="Script" uid="uid://n0hwbxaybly2" path="res://Game/UI/SettingsPanel.cs" id="4_bmxlf"]
+[ext_resource type="Script" uid="uid://dwrdgqf3no5q1" path="res://Game/UI/CreditsPanel.cs" id="5_4kpch"]
+[ext_resource type="Script" uid="uid://dpwlhyerp0v5y" path="res://Game/UI/PauseMenu.cs" id="6_grg3l"]
+[ext_resource type="Script" uid="uid://bdbhfsdilhuq1" path="res://Game/UI/ConfirmDialog.cs" id="7_frkhe"]
+
+[node name="Main" type="Node" unique_id=1379718406]
+script = ExtResource("1_jw32o")
+
+[node name="SceneRouter" type="Node" parent="." unique_id=2093618393]
+script = ExtResource("2_50glp")
+
+[node name="ScreenHost" type="Control" parent="." unique_id=485211663]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+
+[node name="Hud" type="CanvasLayer" parent="." unique_id=811495330]
+layer = 10
+
+[node name="WaveformHud" parent="Hud" unique_id=89717868 instance=ExtResource("3_vy5pj")]
+offset_left = 1356.0
+offset_top = 24.0
+offset_right = 1896.0
+offset_bottom = 216.0
+
+[node name="Overlay" type="CanvasLayer" parent="." unique_id=1221704824]
+layer = 20
+
+[node name="SettingsPanel" type="Control" parent="Overlay" unique_id=1493555604]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("4_bmxlf")
+
+[node name="CreditsPanel" type="Control" parent="Overlay" unique_id=2070255859]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("5_4kpch")
+
+[node name="PauseMenu" type="Control" parent="Overlay" unique_id=254899305]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("6_grg3l")
+
+[node name="ConfirmDialog" type="Control" parent="Overlay" unique_id=1602688962]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("7_frkhe")
+
+[node name="InputBlocker" type="CanvasLayer" parent="." unique_id=1304502492]
+layer = 100
+
+[node name="Blocker" type="Control" parent="InputBlocker" unique_id=235679089]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Fader" type="ColorRect" parent="InputBlocker" unique_id=1400740180]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0)
