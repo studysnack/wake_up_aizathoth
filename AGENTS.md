@@ -1,4 +1,4 @@
-# AGENTS.md — wake_up_aizathoth (가제: 신이 잠든 사이)
+# AGENTS.md — wake_up_aizathoth
 
 이 파일은 Claude Code, Codex, Antigravity(agy) 등 **모든 에이전트의 공용 진입점**이다. 채팅 기록은 다음 세션에 남지 않는다. 프로젝트의 사실, 결정, 진행 상태는 모두 아래 문서에 있다.
 
@@ -21,7 +21,7 @@
 
 | 항목 | 값 |
 |---|---|
-| 제목 | 폴더 이름과 같은 `wake_up_aizathoth` (가제 「신이 잠든 사이」) |
+| 제목 | **wake up aizathoth** (폴더 이름 `wake_up_aizathoth`에서 `_`를 공백으로 바꾼 것. 제목에 `_`를 넣지 않는다). 타이틀 화면·제작진·창 제목(`config/name`)·앱 이름 모두 이 제목을 쓴다. 폴더·파일 이름·코드 식별자·저장 폴더는 `wake_up_aizathoth` 그대로다. 기획서·대본 원문의 「신이 잠든 사이」는 옛 가제이며 게임 화면에 쓰지 않는다(D-27) |
 | 엔진 | **Godot 4.8 .NET** (`/Applications/Godot_mono.app`, 버전 4.8) |
 | 언어 / 런타임 | **C# / .NET 10** (`TargetFramework net10.0`, `Godot.NET.Sdk/4.8.0`). GDScript는 쓰지 않는다. |
 | 장르 | 탐험 없는 **순수 2D 퍼즐**. 정해진 순서대로 풀어 단일 엔딩까지 진행한다. |
