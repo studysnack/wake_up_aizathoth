@@ -11,7 +11,7 @@
 | 트랙 | 브랜치 접두어 | 현재 단계 | 현재 브랜치 | 상태 | PR |
 |---|---|---|---|---|---|
 | A | `track-a/` | 3 (M5-a 준비) | `track-a/m5a-prep` | M5-a 준비 완료 + 미리보기 · PR 병합 (M1 #1, M3 #2, #3, #5) | [#5](https://github.com/studysnack/wake_up_aizathoth/pull/5) |
-| B | `track-b/` | 1 (M4-a) | `track-b/m4a-story-data` | M4-a 완료 · PR 병합 대기 | [#4](https://github.com/studysnack/wake_up_aizathoth/pull/4) |
+| B | `track-b/` | 2 (M4-b) | `track-b/m4b-story-views` | M4-a 병합 대기 · M4-b 화면 검증 중 · M2 자료 대기 | [#4](https://github.com/studysnack/wake_up_aizathoth/pull/4) (M4-a) |
 
 단계 배치와 파일 소유권: `docs/MILESTONES.md` §트랙 배치. 편집 규칙: AGENTS.md §10.3.
 
@@ -134,20 +134,26 @@
 > - `project.godot`은 트랙 A 소유다. B의 에디터가 바꿔 놓았으면 커밋 전에 `git restore project.godot`
 > - 트랙 A 파일의 `.uid`는 이미 커밋되어 있다. B 에디터에서 A 파일의 새 `.uid`가 생기면 커밋하지 말고 지운다
 
-- **상태:** 1단계 M4-a 구현·검증 완료. PR #4 병합 대기. 트랙 B 후속 화면 작업은 별도 브랜치에서 진행한다.
+- **상태:** M4-a [PR #4](https://github.com/studysnack/wake_up_aizathoth/pull/4)는 main의 #6까지 반영하고 병합 대기 중. 사용자 요청으로 별도 브랜치에서 M4-b 화면을 진행했다. M4 전체 Pass 전이다.
 - **마지막 갱신:** 2026-12-19 · Codex (GPT-6)
-- **다음 작업:** 사용자 지시로 M4-b 화면을 별도 브랜치에서 진행한다. 퍼즐 자료 도착 전까지 M2는 보류한다.
+- **다음 작업:** 트랙 A와 미리보기 테스트 연동을 조정한다. 사용자 지시로 퍼즐 자료 도착 전까지 M2 보류. docs/puzzles/와 reference/puzzles/에 자료 도착 후 Q-18 차이표를 확인하고, M2 연동 후 full_autoplay로 M4 Pass 2~4를 다시 검증한다.
 - **완료:**
   - `data/dialogue.json`에 대본 부록 B 154행을 반영했다. 11개 장면에 본문 121개(퍼즐 메모 8개 포함), 선택지 묶음 2개와 옵션 6개를 담았다. 분기 6개는 `branches`, 경로 지시는 `then`으로 표현했다.
   - `Core/Story/DialogueModel.cs`와 `StoryCursor.cs`로 대본 로딩, 진행, 읽은 대사·독백 기록, 선택지 복귀·재선택과 고장 기록 활성화를 구현했다. Godot에서 두 파일의 `.uid`를 생성했다.
   - `tests/Core.Tests/Core.Tests.csproj`는 net10.0에서 `Core/**/*.cs`를 링크한다. SDK 10.0.405 기본 템플릿의 xunit 2.9.3, xunit.runner.visualstudio 3.1.4, Microsoft.NET.Test.Sdk 17.14.1, coverlet.collector 6.0.4를 사용한다.
   - `./scripts/verify.sh` → `[verify] PASS` (exit 0). 보호 579개, JSON 2개, 빌드 경고 0개. `dotnet test tests/Core.Tests/Core.Tests.csproj --list-tests`와 M4 Pass 1의 9개 이름 일치. 계약 3개·진행 6개 통과, 실패 0개, 건너뜀 0개.
   - `.tscn`, `project.godot` 변경 없음. M4-a는 순수 C#·JSON 범위로 `game-run` 미실행.
-- **진행 중 / 블로커:** 개발 블로커 없음. 이 클론에는 `godot-csharp` 스킬이 없어 AGENTS.md §3과 ARCHITECTURE §5.2·§6.1에 따랐다. 스킬 동기화는 하지 않았다.
-- **다른 트랙에 요청:** —
+  - M4-b에 OpeningCutscene·InGame·AzathothRig 씬을 추가했다. 컷신 일시정지·건너뛰기 확인, 대사 표시·기록, 선택지 복귀, 임시 리그 11동작, 침실 변화 미리 보기, 엔딩을 연결했다. 글꼴은 Noto Sans KR(OFL 1.1, Fonts/OFL.txt), 효과음은 임시 WAV 2개다.
+  - `./scripts/verify.sh` PASS. 보호 579개, JSON 2개, 빌드 경고 0개, xUnit 28/28(M4-a 9, M3 17, 파형 2). MCP script-build 경고 0개. 새 화면 3개 단독 실행과 `Scenes/Story/StoryViewsTest.tscn` 단독 game-run(60초) 오류·경고 0개.
+  - `story_views`에서는 건너뛰기와 D01·D02의 ②→③→① 키 입력, D03→P01 체크포인트를 검증했다. M2를 거치지 않고 테스트에서 E01로 이동해 정적 3초 설정, INPUT_BLOCKED 1회, 자동 암전, E01→T1, ending_seen=true와 무음을 확인했다. `-- --capture-story` 창 실행은 C01→C02→D01도 거쳐 `user://scenarios/story_views/`에 PNG를 남긴다.
+- **진행 중 / 블로커:** P01~P04에는 스토리용 판정 로직이 없다. 침실 미리 보기는 클리어·기록을 만들지 않는다. 연습 모드는 M3 대체 화면을 유지한다. `full_autoplay`와 P04 해결 직후의 정적 검증, M5-b는 대기 중이다. 이 클론에는 godot-csharp·godot-animation 스킬이 없어 프로젝트 지침을 적용했다.
+- **다른 트랙에 요청:**
+  - #5 기준 M4-a에서 ScenarioRunner 5/5. M4-b에서 MCP `game-run(scene="res://Scenes/Debug/ScenarioRunner.tscn", seconds=60)` 결과 5/6으로 `preview_story`만 C01에서 실패한다. PreviewStoryScenario.Current가 StubScreen 전용이라 새 OpeningCutscene에 입력을 보내지 못한다. 트랙 A에서 미리보기 전용 대체 화면을 명시적으로 실행하거나 실제 화면도 조작하도록 지원해 달라. M2 연결 시 PracticeAfterEndingScenario의 StubScreen 의존도 조정이 필요하다.
+  - M4-a의 별도 headless 실행 종료 시 동기 재생 중인 Audio/Stems WAV 4개가 남았다. MusicDirector 종료 처리를 확인해 달라. 제작진에 Noto Sans KR 표기를 부탁한다.
 - **문서 변경 제안:** —
 - **트랙 결정 (D-B..):**
   - **D-B01** Q-01·Q-02 기본값을 적용했다. D01.001~014는 자동 진행하고 CH1에서 멈춘다. C02.001의 `music:silence`는 음악만 끄고, C02.004의 `music:arrangement`에서 bell 네 음으로 시작하는 전체 편성을 적용한다.
+  - **D-B03** M2 자료 도착 전에는 P01에서 실제 퍼즐 진행을 멈춘다. 침실 변화 미리 보기에는 정답·기록 저장·다음 퍼즐 이동이 없다. 테스트 전용 story_views의 P01→E01 직접 이동은 full_autoplay 결과로 세지 않는다.
   - **D-B02** D03.025를 넘기면 고장 기록을 열 수 있다. D03.026의 `rig:turn_over`는 자동 연출이며 완료 후 P01로 넘긴다. 퍼즐 메모는 대화로 진행하지 않는다. T1.001은 `ending` 모드의 마지막 지시로 보존했다.
 
 ---
@@ -330,3 +336,4 @@ MCP: `ping` → `script-build` → `game-run`(scene, seconds) → `rql-query`(`a
 | 2026-12-19 | Codex (GPT-6) · track-b/m4a-story-data | M4-a 커밋·푸시 승인. M3와 트랙 A 전달 사항 반영 | [verify] PASS, M4-a 9개 + M3 17개 통과. 로컬 커밋 완료. GitHub 인증 후 PR 게시 예정 |
 | 2026-12-19 | Codex (GPT-6) · track-b/m4a-story-data | GitHub 인증 완료, 트랙 A M5-a 준비분 반영 | M4-a 9개, M3 17개, 파형 2개를 포함한 통합 검증 |
 | 2026-12-19 | Codex (GPT-6) · track-b/m4a-story-data | M4-a 검증 사본에서 [verify] PASS, 28개 통과. 브랜치 푸시 후 [PR #4](https://github.com/studysnack/wake_up_aizathoth/pull/4) 생성 | main 병합 대기. M2는 사용자 지시로 퍼즐 자료 도착까지 보류 |
+| 2026-12-19 | Codex (GPT-6) · track-b/m4b-story-views | M4-a #4에 main #5·#6 반영. M4-b 전용 브랜치에서 컷신·대화·침실·리그·엔딩 구현 | verify PASS 28/28, story_views 통과. 전체 5/6(preview_story 연동 요청). M2 자료 대기, M4-b PR 보류 |
