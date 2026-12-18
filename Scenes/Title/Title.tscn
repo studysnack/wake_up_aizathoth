@@ -40,14 +40,3 @@ offset_left = 1140.0
 offset_top = 600.0
 offset_right = 1780.0
 offset_bottom = 1080.0
-
-[node name="PracticePanel" type="PanelContainer" parent="." unique_id=1797564988]
-visible = false
-layout_mode = 0
-offset_left = 1140.0
-offset_top = 160.0
-offset_right = 1140.0
-offset_bottom = 160.0
-
-[node name="PracticeList" type="VBoxContainer" parent="PracticePanel" unique_id=1697443922]
-layout_mode = 2
