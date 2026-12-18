@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "ai-game-developer": {
+      "serverUrl": "http://localhost:24603/mcp"
+    }
+  }
+}
