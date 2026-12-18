@@ -8,6 +8,10 @@ public partial class ConfirmDialog : OverlayPanel
 {
     protected override float PanelWidth => 640.0f;
 
+    protected override Control InitialFocus => _cancel;
+
+    protected override bool DismissOnDimClick => false;
+
     private Label _message;
     private Button _confirm;
     private Button _cancel;

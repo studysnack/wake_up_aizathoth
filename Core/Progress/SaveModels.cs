@@ -100,12 +100,28 @@ public sealed class RecordsData
     }
 }
 
+/// <summary>16:10 고정 화질(해상도) 프리셋 (D-26, D-A17).</summary>
+public readonly record struct ResolutionPreset(string Key, int Width, int Height)
+{
+    public string SizeText => $"{Width}×{Height}";
+}
+
 /// <summary>user://settings.json. 설정 창이 즉시 적용하고 저장한다.</summary>
 public sealed class SettingsData
 {
     public const int CurrentSchema = 1;
     public const int MinTextSpeed = 10;
     public const int MaxTextSpeed = 120;
+    public const string ResolutionFhd = "FHD";
+    public const string ResolutionQhd = "QHD";
+    public const string Resolution4K = "4K";
+
+    public static readonly ResolutionPreset[] Resolutions =
+    {
+        new(ResolutionFhd, 1920, 1200),
+        new(ResolutionQhd, 2560, 1600),
+        new(Resolution4K, 3840, 2400),
+    };
 
     [JsonPropertyName("schema_version")] public int SchemaVersion { get; set; } = CurrentSchema;
     [JsonPropertyName("master")] public double Master { get; set; } = 1.0;
@@ -113,15 +129,21 @@ public sealed class SettingsData
     [JsonPropertyName("sfx")] public double Sfx { get; set; } = 0.8;
     [JsonPropertyName("text_speed_cps")] public int TextSpeedCps { get; set; } = 40;
     [JsonPropertyName("fullscreen")] public bool Fullscreen { get; set; }
+    [JsonPropertyName("resolution")] public string Resolution { get; set; } = ResolutionFhd;
 
     public static SettingsData Defaults() => new();
+
+    public static bool IsValidResolution(string key) => !string.IsNullOrEmpty(key) && Resolutions.Any(r => r.Key == key);
+
+    public static ResolutionPreset FindResolution(string key) => Resolutions.FirstOrDefault(r => r.Key == key, Resolutions[0]);
 
     public SettingsData Clone() => (SettingsData)MemberwiseClone();
 
     public bool IsValid() =>
         SchemaVersion == CurrentSchema
         && InUnit(Master) && InUnit(Music) && InUnit(Sfx)
-        && TextSpeedCps >= MinTextSpeed && TextSpeedCps <= MaxTextSpeed;
+        && TextSpeedCps >= MinTextSpeed && TextSpeedCps <= MaxTextSpeed
+        && IsValidResolution(Resolution);
 
     private static bool InUnit(double value) => value >= 0.0 && value <= 1.0;
 }

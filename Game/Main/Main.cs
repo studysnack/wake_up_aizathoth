@@ -13,6 +13,7 @@ namespace WakeUpAizathoth.Game.Main;
 public partial class Main : Node
 {
     private readonly List<OverlayPanel> _open = new();
+    private Control _focusBeforeOverlay;
     private CanvasLayer _hud;
     private SettingsPanel _settings;
     private CreditsPanel _credits;
@@ -108,10 +109,16 @@ public partial class Main : Node
     {
         _open.Remove(panel);
         UpdatePause();
+        RestoreFocusAfterClose();
     }
 
     private void Show(OverlayPanel panel)
     {
+        if (_open.Count == 0)
+        {
+            _focusBeforeOverlay = GetViewport().GuiGetFocusOwner();
+        }
+
         _open.Remove(panel);
         _open.Add(panel);
         // 스택 맨 위 창이 화면에서도 맨 위에 그려지게 한다(일시정지 위에 설정 등).
@@ -120,10 +127,38 @@ public partial class Main : Node
         UpdatePause();
     }
 
+    private void RestoreFocusAfterClose()
+    {
+        if (_open.Count > 0)
+        {
+            _open[^1].Focus();
+            return;
+        }
+
+        Control previous = _focusBeforeOverlay;
+        _focusBeforeOverlay = null;
+        if (previous != null && GodotObject.IsInstanceValid(previous) && previous.IsVisibleInTree() && previous.FocusMode != Control.FocusModeEnum.None)
+        {
+            previous.GrabFocus();
+            return;
+        }
+
+        if (Router.CurrentScreen is Node screen)
+        {
+            UiKit.FocusFirstButton(screen);
+        }
+    }
+
     /// <summary>게임 화면(타이틀 제외)에서 창이 열려 있으면 트리를 멈춘다. 오버레이·라우터·음악은 Always로 계속 동작.</summary>
     private void UpdatePause()
     {
         GetTree().Paused = _open.Count > 0 && !StoryOrder.IsTitle(Router.CurrentSceneId);
+
+        // 창이 겹치면 맨 위 창만 화면을 어둡게 덮는다(두 겹으로 너무 어두워지지 않게).
+        for (int i = 0; i < _open.Count; i++)
+        {
+            _open[i].SetDimVisible(i == _open.Count - 1);
+        }
     }
 
     private void StartAtTitle() => Router.GoToTitle(RouteMode.Story);

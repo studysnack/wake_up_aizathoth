@@ -18,7 +18,7 @@ public class SaveTests
             RecordsData records = RecordsData.Defaults();
             records.TryImprove("P02", "swaps", 7);
             records.TryImprove("P03_hell", "misses", 1);
-            var settings = new SettingsData { Master = 0.5, Music = 0.25, Sfx = 0.0, TextSpeedCps = 60, Fullscreen = true };
+            var settings = new SettingsData { Master = 0.5, Music = 0.25, Sfx = 0.0, TextSpeedCps = 60, Fullscreen = true, Resolution = SettingsData.ResolutionQhd };
 
             store.SaveProgress(progress);
             store.SaveRecords(records);
@@ -146,5 +146,39 @@ public class SaveTests
         Assert.False(records.TryImprove("P04", "moves", 12));
         Assert.True(records.TryImprove("P04", "moves", 5));
         Assert.Equal(5, records.GetBest("P04", "moves"));
+    }
+
+    [Fact]
+    public void Save_Settings_ResolutionsAre16By10_AndRejectInvalid()
+    {
+        Assert.Equal(3, SettingsData.Resolutions.Length);
+        Assert.Equal((1920, 1200), (SettingsData.FindResolution("FHD").Width, SettingsData.FindResolution("FHD").Height));
+        Assert.Equal((2560, 1600), (SettingsData.FindResolution("QHD").Width, SettingsData.FindResolution("QHD").Height));
+        Assert.Equal((3840, 2400), (SettingsData.FindResolution("4K").Width, SettingsData.FindResolution("4K").Height));
+        foreach (ResolutionPreset preset in SettingsData.Resolutions)
+        {
+            Assert.Equal(preset.Height * 16, preset.Width * 10);
+        }
+
+        string dir = ProgressTestPaths.NewTempDir();
+        try
+        {
+            var store = new SaveFileStore(dir);
+            // 기존 settings.json(resolution 키 없음)은 경고 없이 FHD 기본값으로 읽힌다.
+            File.WriteAllText(store.PathOf(SaveFileStore.SettingsFile), "{\"schema_version\":1,\"master\":1.0,\"music\":0.8,\"sfx\":0.8,\"text_speed_cps\":40,\"fullscreen\":false}");
+            LoadResult<SettingsData> legacy = store.LoadSettings();
+            Assert.Null(legacy.Warning);
+            Assert.Equal(SettingsData.ResolutionFhd, legacy.Data.Resolution);
+
+            // 허용되지 않은 화질 키는 경고 + 기본값(FHD) 폴백.
+            File.WriteAllText(store.PathOf(SaveFileStore.SettingsFile), "{\"schema_version\":1,\"master\":1.0,\"music\":0.8,\"sfx\":0.8,\"text_speed_cps\":40,\"fullscreen\":false,\"resolution\":\"8K\"}");
+            LoadResult<SettingsData> invalid = store.LoadSettings();
+            Assert.NotNull(invalid.Warning);
+            Assert.Equal(SettingsData.ResolutionFhd, invalid.Data.Resolution);
+        }
+        finally
+        {
+            Directory.Delete(dir, true);
+        }
     }
 }
