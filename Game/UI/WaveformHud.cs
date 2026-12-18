@@ -29,7 +29,7 @@ public partial class WaveformHud : Control
     {
         if (CustomMinimumSize == Vector2.Zero)
         {
-            CustomMinimumSize = new Vector2(360, 128);
+            CustomMinimumSize = new Vector2(540, 192);
         }
 
         _music = GetNodeOrNull<MusicDirector>("/root/MusicDirector");
@@ -64,7 +64,7 @@ public partial class WaveformHud : Control
     public override void _Draw()
     {
         float rowHeight = Size.Y / _gains.Length;
-        float iconSize = Mathf.Min(rowHeight * 0.6f, 24.0f);
+        float iconSize = Mathf.Min(rowHeight * 0.6f, 36.0f);
         float waveLeft = iconSize * 2.0f;
         float waveWidth = Mathf.Max(Size.X - waveLeft - 8.0f, 8.0f);
 
@@ -86,7 +86,7 @@ public partial class WaveformHud : Control
             }
 
             Color waveColor = _gains[i] > 0.0f ? color : color.Darkened(0.6f);
-            DrawPolyline(line, waveColor, 2.0f, true);
+            DrawPolyline(line, waveColor, 3.0f, true);
         }
     }
 
