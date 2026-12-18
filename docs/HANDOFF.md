@@ -131,6 +131,7 @@
 | D-22 | 게임 스크립트(Godot 계층) 루트는 `Game/`이다(`Scripts/Game/` 대체). macOS APFS는 대소문자를 구분하지 않아 `Scripts/`가 보호 구역 `scripts/`와 같은 폴더가 되고, Godot이 대소문자 불일치 경고와 "does not inherit from 'Node'" 에러를 낸다. 네임스페이스(`WakeUpAizathoth.Game.*`)는 그대로. 트랙 A 결정 D-A01을 공통 결정으로 승격 | 2026-12-19 · 사용자 위임 |
 | D-23 | 음악 재생 위치처럼 **실제 오디오 믹싱이 필요한 검사**는 headless `game-run`이 아니라 실제 오디오 드라이버 실행(별도 창 CLI `--quit-after`, 또는 에디터 `PlayScene` + `gameLog`)으로 확인한다. headless는 Dummy 드라이버라 위치가 0에 머문다. M1 조건 4 문구를 이에 맞게 수정 | 2026-12-19 · 사용자 위임 |
 | D-24 | 사용자가 트랙 A PR 병합을 에이전트에게 위임했고, 트랙 B 1단계 PR 병합 전에 트랙 A의 2단계(M3) 착수를 지시했다. M3 가운데 `tests/Core.Tests/{Progress,Save,Manifest}*`는 테스트 프로젝트(트랙 B M4-a 소유)가 main에 병합된 뒤에 추가·실행한다 | 2026-12-19 · 사용자 지시 |
+| D-25 | **대사 음성 없음.** 대사·독백을 소리로 읽어 주지 않는다(성우·TTS·낭독 없음, 텍스트 전용). 음성 파일, `Voice` 버스, 음성 음량 설정, 립싱크를 만들지 않는다. 연기 지시는 화면 연출·리그 큐의 근거로만 쓴다. 반영: AGENTS.md §1, ARCHITECTURE §5.2. 영향: 트랙 B M4(StoryPlayer·DialoguePanel·CharacterRig) | 2026-12-19 · 사용자 지시 |
 
 ## 4. 잔여 확인 사항 (사용자 답변 필요. 답이 오기 전에는 "기본값"으로 진행)
 
@@ -226,3 +227,4 @@ MCP: `ping` → `script-build` → `game-run`(scene, seconds) → `rql-query`(`a
 | 2026-12-19 | Claude Code (Opus 5.5) · main | 사용자 요청: 2트랙 분업 세팅 + 화면 3개 구상, 에셋(배경·리그)·퍼즐 파일 수령 계획 반영(D-19~21, Q-15~18), 수령 폴더와 빌드 제외 설정. AGENTS.md §0·§4·§7·§9·§10, MILESTONES §트랙 배치, HANDOFF 트랙 표·트랙 절 추가 후 `main`에 커밋·push | D-18. 트랙 브랜치는 아직 없다(각 컴퓨터에서 처음 실행할 때 생성) |
 | 2026-12-19 | Claude Code (Opus 5.5) · track-a/m1-audio | M1: 스템 생성기·WAV 4개, 매니페스트, 버스·해상도·Autoload, MusicDirector, WaveformHud, MusicTestBench | Pass 1·2·3·5 통과. 4는 headless에서 불가하고 실제 오디오 실행 두 번에서 통과(문서 변경 제안). `Scripts/`↔`scripts/` 대소문자 충돌로 `Game/` 사용(D-A01) |
 | 2026-12-19 | Claude Code (Opus 5.5) · main | 사용자 위임: PR #1 병합, 문서의 `Scripts/Game/` → `Game/`(D-22), M1 조건 4를 실제 오디오 실행 기준으로 수정(D-23), 트랙 A M3 선착수 기록(D-24) | main에 커밋·push |
+| 2026-12-19 | Claude Code (Opus 5.5) · main | 사용자 지시: 대사 음성 없음(D-25)을 AGENTS §1·ARCHITECTURE §5.2·결정 로그에 반영, 모든 브랜치에 전달 | main 커밋·push, 트랙 브랜치에 반영 |
