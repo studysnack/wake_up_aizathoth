@@ -11,7 +11,7 @@
 | 트랙 | 브랜치 접두어 | 현재 단계 | 현재 브랜치 | 상태 | PR |
 |---|---|---|---|---|---|
 | A | `track-a/` | 3 (M5-a 준비) | `track-a/m5a-prep` | M5-a 준비 완료 + 미리보기 · PR 병합 (M1 #1, M3 #2, #3, #5) | [#5](https://github.com/studysnack/wake_up_aizathoth/pull/5) |
-| B | `track-b/` | 2 (M4-b) | `track-b/m4b-story-views` | M4-a 병합 완료 · M4-b 독립 검증 통과 · M2 자료 대기 | [#4](https://github.com/studysnack/wake_up_aizathoth/pull/4) (M4-a) |
+| B | `track-b/` | 2 (M4-b) | `track-b/m4b-story-views` | M4-a(#4)·M4-b PR 병합 진행 · M2 자료 대기 | [#4](https://github.com/studysnack/wake_up_aizathoth/pull/4) (M4-a) |
 
 단계 배치와 파일 소유권: `docs/MILESTONES.md` §트랙 배치. 편집 규칙: AGENTS.md §10.3.
 
@@ -147,8 +147,8 @@
 > - `project.godot`은 트랙 A 소유다. B의 에디터가 바꿔 놓았으면 커밋 전에 `git restore project.godot`
 > - 트랙 A 파일의 `.uid`는 이미 커밋되어 있다. B 에디터에서 A 파일의 새 `.uid`가 생기면 커밋하지 말고 지운다
 
-- **상태:** M4-a [PR #4](https://github.com/studysnack/wake_up_aizathoth/pull/4)는 사용자 승인으로 main에 병합했다(`b7e145a`). M4-b는 main #7까지 동기화했다. M4 전체 Pass 전이다.
-- **마지막 갱신:** 2026-12-19 · Codex (GPT-6)
+- **상태:** M4-a [PR #4](https://github.com/studysnack/wake_up_aizathoth/pull/4) 병합 완료(`b7e145a`). M4-b는 main PR #8까지 동기화·검증 완료 후 사용자 승인으로 PR 생성·병합 진행. M2는 퍼즐 자료 도착까지 보류.
+- **마지막 갱신:** 2026-12-19 · Antigravity (Gemini Neon, 트랙 B 인수인계)
 - **다음 작업:** A의 미리보기·오디오 수정 후 아래 재현 명령으로 전체 시나리오와 종료 로그를 확인한다. 사용자 지시로 퍼즐 자료 도착 전까지 M2 보류. docs/puzzles/와 reference/puzzles/에 자료 도착 후 Q-18 차이표를 확인하고, M2 연동 후 full_autoplay로 M4 Pass 2~4를 다시 검증한다.
 - **완료:**
   - `data/dialogue.json`에 대본 부록 B 154행을 반영했다. 11개 장면에 본문 121개(퍼즐 메모 8개 포함), 선택지 묶음 2개와 옵션 6개를 담았다. 분기 6개는 `branches`, 경로 지시는 `then`으로 표현했다.
@@ -393,3 +393,4 @@ MCP: `ping` → `script-build` → `game-run`(scene, seconds) → `rql-query`(`a
 | 2026-12-19 | Antigravity (Gemini Neon) · track-a/m5a-prep | 사용자 요청(D-A16): 인게임 오른쪽 위 띠의 `미리보기 · {sceneId}` 배지 제거(`StubScreen`), 타이틀 `PUZZLES` 버튼·`PracticePanel`(`TitleScreen`, `Title.tscn` MCP) 및 `PracticeAfterEndingScenario` 제거 | verify PASS(28/28, 경고 0), `script-build` 0 warnings, `game-run` ScenarioRunner 4/4·Main 3초 에러 0·경고 0 |
 | 2026-12-19 | Antigravity (Gemini Neon) · track-a/m5a-prep | 사용자 요청(D-A17): 16:10 화질 설정(FHD 1920×1200 / QHD 2560×1600 / 4K 3840×2400) 추가(`SaveModels`, `GameState`, `SettingsPanel`, 단위 테스트·시나리오 검증) | verify PASS(29/29, 경고 0), `script-build` 0 warnings, `game-run` ScenarioRunner 4/4·Main 3초 에러 0·경고 0 |
 | 2026-12-19 | Antigravity (Gemini Neon) · track-a/m5a-prep | 사용자 요청(D-A18): 설정 `전체 화면` 좌측 정렬 수정 + UI/UX 전수 점검·수정(모달 포커스 복구·트랩, 확인창 취소 기본 포커스, 바깥 클릭 닫기, 메뉴 순환, 힌트 통일) | verify PASS(29/29, 경고 0), `script-build` 0 warnings, `game-run` ScenarioRunner 4/4(포커스 검사 3건 포함) 에러 0·경고 0 |
+| 2026-12-19 | Antigravity (Gemini Neon) · track-b/m4b-story-views | 트랙 B 인수인계: main PR #8 동기화·검증 후 사용자 승인으로 M4-b PR 생성·병합(M2는 퍼즐 자료 대기 보류) | verify PASS(29/29, 경고 0), `script-build` 0 warnings, `game-run` StoryViewsTest 60초 1/1 에러 0·경고 0 |
