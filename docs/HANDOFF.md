@@ -113,7 +113,7 @@
 - **이어서 할 일**
   1. `./scripts/verify.sh` PASS → MCP `script-build` → `game-run` ScenarioRunner 60초(5/5, 에러 0) → `gh pr create --base main --head track-a/m5a-prep` → 병합(트랙 A PR 병합은 사용자가 위임함)
   2. 마지막 수정(설정 '전체 화면' 스위치 그림, 퍼즐 목록 설명 두 줄)은 화면으로 아직 못 봤다. 위 확인 방법으로 `pause_settings/settings.png`, `practice_after_ending/practice_list.png`를 본다
-  3. 남은 개선 후보: 일시정지 위에 설정을 열면 어둡게 덮는 판이 두 겹이라 너무 어두움(위 창만 덮게), 시작 화면 START 등 메뉴 글자에 키보드 포커스 표시 확인, 컷신(C01·C02) 장면 전환 페이드
+  3. 남은 개선 후보(겹친 창의 두 겹 어둡게는 해결: 맨 위 창만 덮음, `OverlayPanel.SetDimVisible`): 시작 화면 START 등 메뉴 글자에 키보드 포커스 표시 확인, 컷신(C01·C02) 장면 전환 페이드
   4. 사용자 미답 질문: 문서 수정안 3가지 main 반영 여부, Q-01~Q-18, BGM 새 악기 4개 이름(정해지면 대본·기획서 새 버전 필요 — 악기 이름이 대본에 나옴)
 
 ## 트랙 B
