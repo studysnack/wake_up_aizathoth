@@ -15,6 +15,7 @@ public partial class InGame : StubScreen
     private readonly Control _practice = new();
     private readonly Control _puzzles = new();
     private MusicDirector _music;
+    private PanelContainer _topStrip;
     private Button _preview, _records, _pause;
     private Label _stageText;
     private string _id;
@@ -59,13 +60,17 @@ public partial class InGame : StubScreen
         _preview = UiKit.MakeButton("침실 변화 미리 보기", Preview, 360);
         column.AddChild(_preview);
 
-        _records = DialoguePanel.ActionButton(this, "고장 기록", new(1560, 24), new(154, 54), ToggleRecords);
+        // 트랙 A StubScreen.BuildTopRight와 동일한 단일 반투명 어두운 띠.
+        (_topStrip, HBoxContainer bar) = DialoguePanel.CreateTopRightStrip(this);
+        Player.MountHistoryButton(bar);
+        _records = DialoguePanel.AddStripButton(bar, "고장 기록", ToggleRecords);
         _records.Hide();
         if (Shell != null)
         {
-            _pause = DialoguePanel.ActionButton(this, "일시정지", new(1726, 24), new(154, 54), Shell.OpenPause);
+            _pause = DialoguePanel.AddStripButton(bar, "일시정지", Shell.OpenPause);
             Player.HistoryVisibilityChanged += OnHistoryVisibilityChanged;
         }
+        UpdateTopStripVisibility();
         _puzzles.Hide();
         AddChild(_practice);
         _practice.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -110,13 +115,16 @@ public partial class InGame : StubScreen
             _puzzles.Show();
             _records.Show();
             _preview.Show();
-            _stageText.Text = $"{sceneId}   ·   퍼즐 준비 중";
+            string title = TitleScreen.PuzzleTitles.TryGetValue(sceneId, out string name) ? name : sceneId;
+            _stageText.Text = $"{sceneId} · {title}";
             _records.Text = "고장 기록";
+            Player.HistoryButton.Hide();
         }
         else
         {
             Player.StartScene(sceneId);
         }
+        UpdateTopStripVisibility();
     }
 
     // 미리보기 화면에만 있는 키보드 단축키는 연습 모드에서만 위임한다.
@@ -132,8 +140,9 @@ public partial class InGame : StubScreen
 
     private void OnHistoryVisibilityChanged()
     {
-        if (Player.Visible && _id is ("D01" or "D02" or "D03"))
+        if (Player.Visible && _id is ("D01" or "D02" or "D03") && _pause != null)
             _pause.Visible = !Player.HistoryOpen;
+        UpdateTopStripVisibility();
     }
 
     private void OnDone(string next)
@@ -150,6 +159,14 @@ public partial class InGame : StubScreen
         _records.Visible = id == "D03.026";
         _records.Disabled = _records.Visible;
         _ending.ShowCut(id);
+        UpdateTopStripVisibility();
+    }
+
+    private void UpdateTopStripVisibility()
+    {
+        if (_topStrip == null) return;
+        bool any = Player.HistoryButton.Visible || _records.Visible || (_pause != null && _pause.Visible);
+        _topStrip.Visible = any && !_practice.Visible && !Player.HistoryOpen;
     }
 
     private void ToggleRecords()
@@ -157,7 +174,8 @@ public partial class InGame : StubScreen
         bool open = _preview.Visible;
         _preview.Visible = !open;
         _records.Text = open ? "닫기" : "고장 기록";
-        _stageText.Text = open ? "아직 열람할 고장 기록이 없습니다." : $"{_id}   ·   퍼즐 준비 중";
+        string title = TitleScreen.PuzzleTitles.TryGetValue(_id, out string name) ? name : _id;
+        _stageText.Text = open ? "아직 열람할 고장 기록이 없습니다." : $"{_id} · {title}";
     }
 
     // 미리 보기는 퍼즐 완료나 최고 기록으로 보고하지 않는다.
@@ -183,6 +201,7 @@ public partial class InGame : StubScreen
         _showingResult = true;
         _records.Hide();
         _preview.Hide();
+        UpdateTopStripVisibility();
         _stageText.Text = "";
         if (!previewOnly) _music.MuteStem(Stage.Stopped);
         _remaining = MusicDirector.FadeSeconds + .05;

@@ -15,6 +15,7 @@ public partial class StoryPlayer : Control
     private readonly ChoiceList _choices = new();
     private readonly HistoryPanel _history = new();
     private readonly AudioStreamPlayer _sfx = new() { Bus = "SFX" };
+    private PanelContainer _ownStrip;
     private GameState _state;
     private MusicDirector _music;
     private DialogueModel _model;
@@ -56,10 +57,22 @@ public partial class StoryPlayer : Control
         AddChild(_panel);
         AddChild(_choices);
         AddChild(_sfx);
-        HistoryButton = DialoguePanel.ActionButton(this, "대화 기록", new(1560, 24), new(154, 54), _history.Show);
+        (_ownStrip, HBoxContainer bar) = DialoguePanel.CreateTopRightStrip(this);
+        HistoryButton = DialoguePanel.AddStripButton(bar, "대화 기록", _history.Show);
         AddChild(_history);
         _history.VisibilityChanged += OnHistoryVisibilityChanged;
         Hide();
+    }
+
+    /// <summary>부모 화면(InGame)이 단일 상단 띠를 소유할 때 대화 기록 버튼을 그 띠 안으로 옮긴다.</summary>
+    public void MountHistoryButton(HBoxContainer bar)
+    {
+        if (HistoryButton.GetParent() != bar)
+        {
+            HistoryButton.Reparent(bar, false);
+            bar.MoveChild(HistoryButton, 0);
+        }
+        _ownStrip.Visible = false;
     }
 
     private void OnHistoryVisibilityChanged() => EmitSignal(SignalName.HistoryVisibilityChanged);
@@ -93,6 +106,7 @@ public partial class StoryPlayer : Control
     {
         _cursor = new StoryCursor(_model,id);
         _history.Hide();
+        _panel.ClearOpening();
         _silence = false;
         _running = true;
         BlockedInputs = 0;
@@ -103,20 +117,31 @@ public partial class StoryPlayer : Control
     private void Present()
     {
         DialogueEntry entry = _cursor.Current;
-        HistoryButton.Visible = _cursor.Scene.Mode == "dialogue" && !_cursor.RecordsEnabled;
+        bool cutscene = _cursor.Scene.Mode == "cutscene";
+        bool showHistory = _cursor.Scene.Mode == "dialogue" && !_cursor.RecordsEnabled;
+        HistoryButton.Visible = showHistory;
+        if (HistoryButton.GetParent()?.GetParent() == _ownStrip) _ownStrip.Visible = showHistory;
         _choices.Hide();
         _panel.Hide();
         _wait = 1.35;
-        switch (entry.Type)
+        if (cutscene)
         {
-            case "line":
-            case "monologue":
-                _panel.Present(entry, Speaker(entry), _cursor.IsAutomatic);
-                _wait = 1.1 + entry.Text.Length * .045;
-                break;
-            case "choice":
-                _choices.Present(_cursor, Choose);
-                break;
+            _panel.PresentOpening(entry);
+            _wait = entry.Type == "direction" ? 2.2 : 1.1 + entry.Text.Length * .045;
+        }
+        else
+        {
+            switch (entry.Type)
+            {
+                case "line":
+                case "monologue":
+                    _panel.Present(entry, Speaker(entry), _cursor.IsAutomatic);
+                    _wait = 1.1 + entry.Text.Length * .045;
+                    break;
+                case "choice":
+                    _choices.Present(_cursor, Choose);
+                    break;
+            }
         }
         switch (entry.Cue)
         {
