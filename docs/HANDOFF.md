@@ -11,7 +11,7 @@
 | 트랙 | 브랜치 접두어 | 현재 단계 | 현재 브랜치 | 상태 | PR |
 |---|---|---|---|---|---|
 | A | `track-a/` | 3 (M5-a 준비) | `track-a/m5a-prep` | M5-a 준비 완료 + 미리보기 · PR 병합 (M1 #1, M3 #2, #3, #5) | [#5](https://github.com/studysnack/wake_up_aizathoth/pull/5) |
-| B | `track-b/` | 1 (M4-a) | `track-b/m4a-story-data` (원격에 생성됨) | 승인 대기 | — |
+| B | `track-b/` | 1 (M4-a) | `track-b/m4a-story-data` | M4-a 완료 · PR 병합 대기 | [#4](https://github.com/studysnack/wake_up_aizathoth/pull/4) |
 
 단계 배치와 파일 소유권: `docs/MILESTONES.md` §트랙 배치. 편집 규칙: AGENTS.md §10.3.
 
@@ -147,14 +147,21 @@
 > - `project.godot`은 트랙 A 소유다. B의 에디터가 바꿔 놓았으면 커밋 전에 `git restore project.godot`
 > - 트랙 A 파일의 `.uid`는 이미 커밋되어 있다. B 에디터에서 A 파일의 새 `.uid`가 생기면 커밋하지 말고 지운다
 
-- **상태:** 1단계 M4-a 승인 대기 (미착수)
-- **마지막 갱신:** 2026-12-19 · 세팅(Claude Code)
-- **다음 작업:** 아래 §6 "트랙 B 다음 작업: M4-a"
-- **완료:** —
-- **진행 중 / 블로커:** —
+- **상태:** 1단계 M4-a 구현·검증 완료. PR #4 병합 대기. 트랙 B 후속 화면 작업은 별도 브랜치에서 진행한다.
+- **마지막 갱신:** 2026-12-19 · Codex (GPT-6)
+- **다음 작업:** 사용자 지시로 M4-b 화면을 별도 브랜치에서 진행한다. 퍼즐 자료 도착 전까지 M2는 보류한다.
+- **완료:**
+  - `data/dialogue.json`에 대본 부록 B 154행을 반영했다. 11개 장면에 본문 121개(퍼즐 메모 8개 포함), 선택지 묶음 2개와 옵션 6개를 담았다. 분기 6개는 `branches`, 경로 지시는 `then`으로 표현했다.
+  - `Core/Story/DialogueModel.cs`와 `StoryCursor.cs`로 대본 로딩, 진행, 읽은 대사·독백 기록, 선택지 복귀·재선택과 고장 기록 활성화를 구현했다. Godot에서 두 파일의 `.uid`를 생성했다.
+  - `tests/Core.Tests/Core.Tests.csproj`는 net10.0에서 `Core/**/*.cs`를 링크한다. SDK 10.0.405 기본 템플릿의 xunit 2.9.3, xunit.runner.visualstudio 3.1.4, Microsoft.NET.Test.Sdk 17.14.1, coverlet.collector 6.0.4를 사용한다.
+  - `./scripts/verify.sh` → `[verify] PASS` (exit 0). 보호 579개, JSON 2개, 빌드 경고 0개. `dotnet test tests/Core.Tests/Core.Tests.csproj --list-tests`와 M4 Pass 1의 9개 이름 일치. 계약 3개·진행 6개 통과, 실패 0개, 건너뜀 0개.
+  - `.tscn`, `project.godot` 변경 없음. M4-a는 순수 C#·JSON 범위로 `game-run` 미실행.
+- **진행 중 / 블로커:** 개발 블로커 없음. 이 클론에는 `godot-csharp` 스킬이 없어 AGENTS.md §3과 ARCHITECTURE §5.2·§6.1에 따랐다. 스킬 동기화는 하지 않았다.
 - **다른 트랙에 요청:** —
 - **문서 변경 제안:** —
-- **트랙 결정 (D-B..):** —
+- **트랙 결정 (D-B..):**
+  - **D-B01** Q-01·Q-02 기본값을 적용했다. D01.001~014는 자동 진행하고 CH1에서 멈춘다. C02.001의 `music:silence`는 음악만 끄고, C02.004의 `music:arrangement`에서 bell 네 음으로 시작하는 전체 편성을 적용한다.
+  - **D-B02** D03.025를 넘기면 고장 기록을 열 수 있다. D03.026의 `rig:turn_over`는 자동 연출이며 완료 후 P01로 넘긴다. 퍼즐 메모는 대화로 진행하지 않는다. T1.001은 `ending` 모드의 마지막 지시로 보존했다.
 
 ---
 
@@ -332,4 +339,8 @@ MCP: `ping` → `script-build` → `game-run`(scene, seconds) → `rql-query`(`a
 | 2026-12-19 | Claude Code (Opus 5.5) · track-a/m5a-prep | M5-a 준비: 내보내기 프리셋(macOS·Windows, 템플릿 설치, release exit 0), 루프 경계 로그(10회 최대 10.8 ms), 음소거 파형(점선+"정지", 테스트 2개), 제목 D-27 반영, 파형 HUD 왼쪽 위, 시작 화면 시안 반영(손글씨 로고·영어 메뉴, 오픈 라이선스 글꼴) | verify PASS, 테스트 19/19, ScenarioRunner 4/4·에러 0, PR #3 |
 | 2026-12-19 | Claude Code (Opus 5.5) · track-a/m5a-prep | 사용자 요청: 초반 스토리·인게임 미리보기(StubScreen, 대본 원문, 시안 배경, 선택지·복귀), 시작 화면 로고 글꼴을 나눔손글씨 붓 + 시안 대소문자로 교체 | verify PASS, ScenarioRunner 5/5(`preview_story` 추가)·에러 0, 창 실행 스크린샷 확인, PR #5 |
 | 2026-12-19 | Claude Code (Opus 5.5) · track-a/m5a-prep | 디자이너 확인에 따라 시작 화면 글꼴·배치 재설계(Cormorant 세리프, 오른쪽 한 축 정렬, 손글씨 글꼴 삭제) | verify PASS, ScenarioRunner 5/5·에러 0, 창 실행 캡처(타이틀·퍼즐 목록) 확인 |
+| 2026-12-19 | Codex (GPT-6) · track-b/m4a-story-data | 승인된 M4-a 대본 데이터, 순수 C# 모델과 진행 로직, xUnit 프로젝트 및 필수 테스트 9개 구현 | `[verify] PASS`, 9/9 통과. 사용자 지시로 커밋·푸시 보류. PR 미생성 |
+| 2026-12-19 | Codex (GPT-6) · track-b/m4a-story-data | M4-a 커밋·푸시 승인. M3와 트랙 A 전달 사항 반영 | [verify] PASS, M4-a 9개 + M3 17개 통과. 로컬 커밋 완료. GitHub 인증 후 PR 게시 예정 |
+| 2026-12-19 | Codex (GPT-6) · track-b/m4a-story-data | GitHub 인증 완료, 트랙 A M5-a 준비분 반영 | M4-a 9개, M3 17개, 파형 2개를 포함한 통합 검증 |
+| 2026-12-19 | Codex (GPT-6) · track-b/m4a-story-data | M4-a 검증 사본에서 [verify] PASS, 28개 통과. 브랜치 푸시 후 [PR #4](https://github.com/studysnack/wake_up_aizathoth/pull/4) 생성 | main 병합 대기. M2는 사용자 지시로 퍼즐 자료 도착까지 보류 |
 | 2026-12-19 | Claude Code (Opus 5.5) · track-a/m5a-prep | UI 공통 디자인(UiKit 테마, 고운바탕, 오버레이·퍼즐 목록·미리보기 재디자인), 오버레이 겹침·포커스 버그 수정, 시나리오 화면 저장. 토큰 소진으로 정리 | verify PASS, 창 실행 ScenarioRunner 5/5(마지막 수정 전), PR 미생성 |
