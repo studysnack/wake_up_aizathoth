@@ -10,7 +10,7 @@
 
 | 트랙 | 브랜치 접두어 | 현재 단계 | 현재 브랜치 | 상태 | PR |
 |---|---|---|---|---|---|
-| A | `track-a/` | 2 (M3) | `track-a/m3-router` | M3 완료 (M1 PR #1 병합) | (M3 PR 생성 후 기입) |
+| A | `track-a/` | 2 (M3) | `track-a/m3-router` | M3 완료 · PR 병합 (M1 #1, M3 #2) | [#2](https://github.com/studysnack/wake_up_aizathoth/pull/2) |
 | B | `track-b/` | 1 (M4-a) | `track-b/m4a-story-data` (원격에 생성됨) | 승인 대기 | — |
 
 단계 배치와 파일 소유권: `docs/MILESTONES.md` §트랙 배치. 편집 규칙: AGENTS.md §10.3.
