@@ -10,7 +10,7 @@
 
 | 트랙 | 브랜치 접두어 | 현재 단계 | 현재 브랜치 | 상태 | PR |
 |---|---|---|---|---|---|
-| A | `track-a/` | 1 (M1) | `track-a/m1-audio` | M1 구현 완료 — PR 검토·조건 4 판정 대기 | [#1](https://github.com/studysnack/wake_up_aizathoth/pull/1) |
+| A | `track-a/` | 1 (M1) | `track-a/m1-audio` | M1 완료 · PR 병합 | [#1](https://github.com/studysnack/wake_up_aizathoth/pull/1) |
 | B | `track-b/` | 1 (M4-a) | `track-b/m4a-story-data` (원격에 생성됨) | 승인 대기 | — |
 
 단계 배치와 파일 소유권: `docs/MILESTONES.md` §트랙 배치. 편집 규칙: AGENTS.md §10.3.
@@ -19,7 +19,7 @@
 
 ## 트랙 A
 
-- **상태:** 1단계 M1 구현 완료 → PR 생성 후 사용자 검토 대기. Pass 조건 4는 실제 오디오 실행으로 확인했다(아래 블로커 1)
+- **상태:** 1단계 M1 완료 · PR #1 병합(사용자 위임). Pass 조건 4는 실제 오디오 실행으로 확인, 루프 이음매는 사용자가 청취로 확인
 - **마지막 갱신:** 2026-12-19 · Claude Code (Claude Opus 5.5)
 - **다음 작업:** 사용자가 M1 PR을 병합하고 2단계(M3)를 승인할 때까지 대기. 승인 후 첫 행동: `git switch main && git pull --ff-only && git switch -c track-a/m3-router`
 - **완료 (M1):**
@@ -39,7 +39,8 @@
   5. `rql-query`: `autoloads` = `MusicDirector`(singleton), viewport 1280/720, aspect `keep`. 버스 `0:Master | 1:Music→Master | 2:SFX→Master`
 - **진행 중 / 블로커:**
   1. **조건 4 측정 환경:** MCP `game-run`은 headless라 오디오 드라이버가 Dummy이고 믹싱을 하지 않는다. 그래서 `GetPlaybackPosition()`이 `0.006`에서 멈추고, 자체 검사가 `MUSIC_SELFTEST_FAIL ... monotonic=False`를 에러로 남긴다(정직한 실패. 테스트를 약화하지 않았다). 재현: `game-run scene=res://Scenes/Debug/MusicTestBench.tscn seconds=12`
-  2. **80초 루프 이음매**는 자동으로 확인하지 않았다(`game-run` 최대 60초 + 무음 드라이버). 생성기가 원형 버퍼로 꼬리를 앞에 더하므로 설계상 끊김은 없다. 사람이 TestBench를 80초 넘게 들어 확인하면 된다
+  2. ~~80초 루프 이음매 미확인~~ → **해결 (2026-12-19):** 에디터에서 4스템을 70초부터 재생해 80→0초 이음매를 사용자가 직접 들었다. "문제 없음"
+  3. 조건 4 판정과 PR 병합은 사용자가 에이전트에게 위임했다("pr는 너가 알아서 받아주면 돼"). 조건 4는 실제 오디오 실행 결과로 인정
 - **다른 트랙에 요청:**
   - **(트랙 B, 긴급)** macOS는 폴더 이름의 대소문자를 구분하지 않아서, `Scripts/Game/...`에 만든 파일이 실제로는 보호 구역 `scripts/`(verify.sh 폴더) 안에 들어간다. 그래서 Godot이 `does not inherit from 'Node'` 에러와 대소문자 불일치 경고를 낸다. 트랙 A는 `Game/`(네임스페이스 `WakeUpAizathoth.Game`과 같은 이름)을 썼다(D-A01). 트랙 B도 `Scripts/Game/X` 대신 `Game/X`를 쓴다(예: `Game/Story/`, `Game/InGame/`, `Game/Characters/`, `Game/Puzzles/`)
 - **문서 변경 제안 (사용자가 `main`에서 반영):**
