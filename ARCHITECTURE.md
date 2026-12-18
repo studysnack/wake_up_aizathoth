@@ -1,6 +1,6 @@
 # ARCHITECTURE.md — wake_up_aizathoth
 
-기획서 v0.2 §7(책임 분리, 진행 데이터 계약)을 Godot 4.8 C# 프로젝트 구조로 옮긴 설계다. 이 문서는 **설계만** 담는다. 진행 상태는 `docs/HANDOFF.md`, 마일스톤별 Pass 조건은 `docs/MILESTONES.md`에 있다. 2026-12-19 현재 코드·씬·에셋은 하나도 없다(Pre-production).
+최종 기획서 v1.0(`docs/spec_v1.0.md` §7, 원문 v0.2 보존)의 책임 분리·진행 데이터 계약을 Godot 4.8 C# 프로젝트 구조로 옮긴 설계다. 이 문서는 **설계만** 담는다. 진행 상태는 `docs/HANDOFF.md`, 마일스톤별 Pass 조건은 `docs/MILESTONES.md`에 있다.
 
 ## 1. 런타임 구조
 
@@ -24,7 +24,7 @@ Autoload (project.godot, MCP로 등록. 등록 순서 = 아래 순서)
 |---|---|---|---|
 | 메인 페이지 | `Scenes/Title/Title.tscn` | T0, T1 | 시작 배경 이미지(`TitleBackground`), 캐릭터 슬롯(`CharacterSlot`, T0 잠듦 / T1 눈 뜸), 한쪽 세로 메뉴, 설정·제작진·퍼즐 다시 보기 |
 | 초반 스토리 컷신 | `Scenes/Story/OpeningCutscene.tscn` | C01, C02 | 자동 진행 컷신(독백 자막, 연출 컷), 일시정지·건너뛰기 |
-| 인게임 | `Scenes/InGame/InGame.tscn` | D01, D02, D03, P01~P04, E01 | 침실 무대(우주 배경, 떠 있는 네 악기, 아이자토스 캐릭터) 위에 `DialogueLayer`(D01~D03, E01 대사), `PuzzleLayer`(P01~P04 판, 시작할 때 화면 전환 없이 끼움), 침실 변화 연출, E01의 컷 삽입(공장·도시·별)과 암전 |
+| 인게임 | `Scenes/InGame/InGame.tscn` | D01, D02, D03, P01~P04(+`OUTRO`), E01 | 침실 무대(책장 방 배경, 아이자토스 캐릭터, 앞쪽 나무 테이블) 위에 `DialogueLayer`(D01~D03, P01~P04.OUTRO, E01 대사), `PuzzleLayer`(P01~P04 판, 시작할 때 화면 전환 없이 끼움), 침실 변화 연출, E01 암전 |
 
 - `SceneRouter`는 장면 ID를 받아 **화면이 바뀔 때만** 씬을 교체한다. 같은 화면 안의 이동(D01→D02→…→P04→E01)은 `InGame` 내부 상태 전환이다. 따라서 캐릭터 리그와 무대가 장면 사이에 유지되고, 침실의 변화가 누적된다(기획서 §5 "소멸은 침실·음악·파형에 누적").
 - **`IScreen` 계약:** 세 화면(과 이후 나누는 씬)은 모두 `IScreen`을 구현한다. 메서드는 `Enter(string sceneId, RouteMode mode)`, 신호는 `Finished(string nextSceneId)`이다. `SceneRouter`는 이 계약만 안다. 화면 씬이 아직 없으면(다른 트랙 작업 전) `Scenes/Debug/StubScreen.tscn`(장면 ID 표시 + "다음" 버튼)으로 대체한다. 그래서 트랙끼리 서로의 파일을 기다리지 않는다.
@@ -82,10 +82,11 @@ res://
 ## 3. 장면 흐름과 상태 기계
 
 ```
-T0 ─게임 시작→ C01 ─자동→ C02 ─자동→ D01 ─①→ D02 ─①→ D03 ─마지막 문장→ P01 → (침실) → P02 → (침실) → P03 → (침실) → P04
+T0 ─게임 시작→ C01 ─자동→ C02 ─자동→ D01 ─①→ D02 ─①→ D03 ─마지막 문장→ P01 → P01.OUTRO → P02 → P02.OUTRO → P03 → P03.OUTRO → P04 → P04.OUTRO
    └─이어하기→ checkpoint_id 장면의 처음 / 미완료 퍼즐의 초기 배치        C01·C02 건너뛰기 확인 → D01
-P04 성공 → piano 페이드 0.6초 → Stop() → P04 침실 변화(네 악기 정렬 + 숨소리) → 3초 전면 정적 → E01(대사 클릭) → 암전 3초(자동) → ending_seen 저장 → T1
-T1 ─퍼즐 다시 보기→ Practice(P01~P04 중 선택, 입장 당시 편성) → 완료 시 기록 표시 → 다시 도전 / 목록으로   (E01 생략, T1 상태 유지)
+P01~P03 성공(본편) → 해당 스템 0.6초 감쇠 → 침실 대화(Pxx.OUTRO, 클릭·Space) → 다음 퍼즐 자동 전환 (성공 시 다음 장면 체크포인트 저장, OUTRO 중 종료 시 다음 장면부터 재개)
+P04 성공(본편) → 기타(`piano.wav`) 유지한 채 P04.OUTRO 진행 → 마지막 지문에서 기타 0.6초 감쇠·Stop() + 숨소리 + 3초 전면 정적(E01.001과 동일 이벤트, 중복 금지) → E01(첫 대사 "……조용하구나." 1회 출력, 클릭) → 암전 3초(자동) → ending_seen 저장 → T1
+재도전(Practice) 모드: OUTRO·E01 생략, 입장 당시 편성 유지, T1 상태·progress.json 불변
 ```
 
 - D01의 ②·③과 D02의 ②·③은 답변 분기를 읽은 뒤 같은 선택지 목록으로 돌아간다. 읽은 항목은 흐리게 표시하되 다시 고를 수 있다. 숫자키 1~3을 지원한다.
@@ -97,12 +98,12 @@ T1 ─퍼즐 다시 보기→ Practice(P01~P04 중 선택, 입장 당시 편성)
 | 항목 | 설계 |
 |---|---|
 | 재생기 | `MusicDirector`(Autoload, `Node`)에 `AudioStreamPlayer` 1개. `Stream = AudioStreamSynchronized`(`StreamCount = 4`), `Bus = "Music"` |
-| 스템 | `SetSyncStream(i, wav)`, i = 0 bell / 1 box / 2 organ / 3 piano. 4개 WAV는 샘플 수가 같고, 임포트 `loop_mode = Forward` |
+| 스템 | `SetSyncStream(i, wav)`, 파일명·인덱스 유지(`0: bell.wav` / `1: box.wav` / `2: organ.wav` / `3: piano.wav`), 플레이어 표시명 = **태엽 종시계 · 회전식 오르골 · 오카리나 · 클래식 기타**(D-29). 4개 WAV는 샘플 수가 같고, 임포트 `loop_mode = Forward` |
 | 버스 | `Master` 아래 `Music`, `SFX` (`default_bus_layout.tres`, MCP로 생성) |
-| 소멸 | `MuteStem(int i)`: 입력 잠금 → 선형 게인 1.0→0.0을 0.6초 Tween(`TweenMethod`). 매 단계 `SetSyncStreamVolume(i, Mathf.LinearToDb(Mathf.Max(gain, 0.0001f)))`, 끝값 −80 dB. `StemGainChanged(i, gain)` 신호로 파형 높이를 같은 게인으로 감쇠 |
+| 소멸 | `MuteStem(int i)`: 입력 잠금 → 선형 게인 1.0→0.0을 0.6초 Tween(`TweenMethod`). 매 단계 `SetSyncStreamVolume(i, Mathf.LinearToDb(Mathf.Max(gain, 0.0001f)))`, 끝값 −80 dB. `StemGainChanged(i, gain)` 신호로 파형 높이를 같은 게인으로 감쇠. P01~P03은 성공 즉시, **본편 P04는 `P04.OUTRO` 마지막 대사 완료 후** 감쇠 |
 | 중복 무시 | 이미 0이거나 페이드 중인 스템에 대한 `MuteStem`은 무시하고 `MUSIC_DUPLICATE_IGNORED stem=i`를 로그로 남긴다 |
 | 편성 적용 | `ApplyArrangement(int[] mask)`: 장면 진입 시 즉시 적용한다(페이드 없음). 재생 위치는 리셋하지 않는다(재시작 없음) |
-| 최종 정적 | P04 성공 → piano 페이드 → `Stop()` → 숨소리(SFX) → `BeginFinalSilence(3.0)`: 음량 설정과 무관한 `SceneTreeTimer` 3초. 그동안 BGM·SFX·UI 입력을 전면 차단한다. 끝나면 `FinalSilenceFinished` 신호. E01·T1에서는 음악을 재개하지 않는다 |
+| 최종 정적 | 본편 P04 `P04.OUTRO` 마지막 대사 완료 → 기타(`piano.wav`) 감쇠 0.6초 → `Stop()` → 숨소리(SFX) → `BeginFinalSilence(3.0)`: 음량 설정과 무관한 `SceneTreeTimer` 3초. 그동안 BGM·SFX·UI 입력을 전면 차단한다. 끝나면 `FinalSilenceFinished` 신호. `P04.OUTRO` 마지막 지문과 `E01.001`은 동일 이벤트로 1회만 실행. E01·T1에서는 음악을 재개하지 않는다 |
 | 볼륨 설정 | 설정의 음악 슬라이더는 `Music` 버스 볼륨만 바꾼다. 소멸한 스템은 되살아나지 않는다 |
 
 **장면별 편성 (§6, `[bell, box, organ, piano]`):** T0 `[1,1,1,1]`, C01 `[0,0,0,1]`, C02·D01·D02·D03·P01 `[1,1,1,1]`, P02 `[0,1,1,1]`, P03 `[0,0,1,1]`, P04 `[0,0,0,1]`, E01·T1 `[0,0,0,0]`.
@@ -127,14 +128,14 @@ T1 ─퍼즐 다시 보기→ Practice(P01~P04 중 선택, 입장 당시 편성)
 
 ### 5.2 `res://data/dialogue.json` (M4에서 생성)
 
-출처는 `docs/script_v0.5.md` 부록 B다(원문 `v0.4` 보존, D-28). **모든 `text`는 원문과 정확히 같아야 한다**(계약 테스트로 검사).
+출처는 `docs/script_v0.6.md` 부록 B다(원문 `v0.4` 보존, D-28·D-29. 현행 `data/dialogue.json`은 `v0.5` 기준이며 차기 구현 플랜에서 `v0.6`의 §6.2 개정 지문 및 `P01~P04.OUTRO`로 갱신한다). **모든 `text`는 원문과 정확히 같아야 한다**(계약 테스트로 검사).
 
 | 필드 | 설명 |
 |---|---|
 | `schema_version` | `1` |
-| `source` | `"docs/script_v0.5.md"` |
+| `source` | `"docs/script_v0.6.md"` (코드 반영 전 현행 `"docs/script_v0.5.md"`) |
 | `speakers` | `{"protagonist":{"display":"주인공"},"azathoth":{"display":"아이자토스"}}` |
-| `scenes[]` | `{ "id", "mode", "entries", "branches", "next" }` — `mode`: `cutscene`(자동 진행: C01, C02) / `dialogue`(클릭: D01~D03) / `ending`(E01) / `puzzle_notes`(P01~P04의 BREAK·BEDROOM 연출) |
+| `scenes[]` | `{ "id", "mode", "entries", "branches", "next" }` — `mode`: `cutscene`(자동 진행: C01, C02) / `dialogue`(클릭: D01~D03, `P01.OUTRO`~`P04.OUTRO`) / `ending`(E01) / `puzzle_notes`(P01~P04의 BREAK·BEDROOM 연출). `P01~P04.OUTRO`는 별도 `story_order` ID나 저장 스키마를 추가하지 않는다(`spec_v1.0.md` §7.4) |
 | `entries[]` | `{ "id", "type", "speaker"?, "text", "cue"? }` — `type`: `line` / `monologue` / `direction` / `choice`. `id`는 부록 B의 ID. `direction`의 `text`는 대괄호까지 원문 그대로 두고 화면에는 표시하지 않는다. `cue`는 구현자가 붙이는 연출 키(예: `"sfx:shift_chime"`, `"music:arrangement"`) |
 | `choice.options[]` | `{ "id", "key": 1~3, "text", "branch", "then" }` — `text`는 원문에서 `〔진행 → …〕` 꼬리표만 뺀 것. `then`은 분기를 끝낸 뒤 갈 곳(`"D02"` 또는 자기 선택지 `"D01.CH1"`) |
 | `branches` | `{ "D01.CH1.B1": [entries…] }` — 부록 B의 `flow` 행(`[D02로 진행.]`)은 넣지 않고 `then`으로 표현한다 |
@@ -143,7 +144,7 @@ T1 ─퍼즐 다시 보기→ Practice(P01~P04 중 선택, 입장 당시 편성)
 ```json
 {"id":"D01.002","type":"line","speaker":"protagonist","text":"……저기요."}
 {"id":"D01.CH1","type":"choice","options":[{"id":"D01.CH1.1","key":1,"text":"당신을 깨우러 왔습니다.","branch":"D01.CH1.B1","then":"D02"},{"id":"D01.CH1.2","key":2,"text":"여기가 어디인지 알고 싶습니다.","branch":"D01.CH1.B2","then":"D01.CH1"}]}
-{"id":"E01.001","type":"direction","text":"[자동 피아노의 마지막 건반이 제자리로 돌아온다. ‘고장 기록’ 아이콘과 네 줄의 파형이 사라진다. 클리어 효과음 없이 3초간 정적.]","cue":"final_silence"}
+{"id":"E01.001","type":"direction","text":"[기타의 마지막 현 진동이 잦아든다. ‘고장 기록’ 아이콘과 네 줄의 파형이 사라진다. 아이자토스가 짧게 숨을 들이마신다. 3초간 정적.]","cue":"final_silence"}
 ```
 
 - **대사 음성 없음 (D-25):** 대사·독백을 소리로 읽어 주지 않는다. 음성 파일·TTS·`Voice` 버스·음성 음량 설정·립싱크를 만들지 않는다. 진행 속도는 설정의 대사 속도(`text_speed_cps`)와 클릭으로만 정한다. 대본의 연기 지시(`direction`)는 화면 연출과 리그 큐(`rig:*`)의 근거로만 쓴다. 아이자토스의 `talk_sleepy`는 음성과 동기화하지 않는 시각 동작이다. 효과음(SFX)과 음악은 그대로다.
@@ -167,7 +168,7 @@ T1 ─퍼즐 다시 보기→ Practice(P01~P04 중 선택, 입장 당시 편성)
 ### 6.1 프로젝트 구성
 - `tests/Core.Tests/Core.Tests.csproj`: `net10.0`, xUnit(`dotnet new xunit` 템플릿의 기본 패키지 버전. 확정 버전은 HANDOFF에 기록)
   - `<Compile Include="../../Core/**/*.cs" Link="Core/%(RecursiveDir)%(Filename)%(Extension)" />`
-  - 계약 테스트용 `data/*.json`, `docs/script_v0.5.md`는 `<None Include=… CopyToOutputDirectory="PreserveNewest" />`로 복사하거나 저장소 루트 상대 경로로 읽는다.
+  - 계약 테스트용 `data/*.json`, `docs/script_v0.6.md`(현행 `v0.5`)는 `<None Include=… CopyToOutputDirectory="PreserveNewest" />`로 복사하거나 저장소 루트 상대 경로로 읽는다.
 - 테스트 프로젝트는 `.sln`에 **넣지 않는다**. Godot 에디터와 내보내기 빌드에 섞이지 않게 하기 위해서다. `verify.sh` 5단계가 `dotnet test tests/Core.Tests/Core.Tests.csproj`를 따로 실행한다.
 - Godot csproj의 `<Compile Remove="tests/**;tools/**;reference/**" />`와 `.gitignore`의 `tests/**/bin/`, `tests/**/obj/`는 2026-12-19 분업 세팅 때 **이미 반영했다**. 테스트 프로젝트를 처음 만드는 트랙(1단계 트랙 B, M4-a)은 `tests/.gdignore`가 있는지만 확인한다.
 
@@ -268,7 +269,7 @@ T1 ─퍼즐 다시 보기→ Practice(P01~P04 중 선택, 입장 당시 편성)
   - Spine: spine-godot의 C# 지원 에디터 빌드가 필요하다. 엔진 바이너리를 교체해야 하므로 사용자 승인 필요.
   - Live2D: GDExtension(GDCubism 등)을 `Call()`로 연동하므로 사용자 승인 필요.
   - 그 밖의 형식: 변환 경로를 제안하고 멈춘다.
-- 대본에서 뽑은 **필수 상태 이름**(아이자토스 기준. 대본 줄 ID는 `docs/script_v0.5.md` 부록 B):
+- 대본에서 뽑은 **필수 상태 이름**(아이자토스 기준. 대본 줄 ID는 `docs/script_v0.6.md` 부록 B):
 
 | 상태 | 근거 (줄 ID) | 비고 |
 |---|---|---|
@@ -297,4 +298,4 @@ T1 ─퍼즐 다시 보기→ Practice(P01~P04 중 선택, 입장 당시 편성)
 3. 참고 구현이 다른 언어나 엔진이면 로직만 `Core/Puzzles/`의 순수 C#으로 옮긴다. 참고 구현의 출력은 테스트의 **기대값 근거**로 쓸 수 있다. 근거로 쓸 때는 어떤 입력으로 얻었는지 테스트 주석에 남긴다.
 4. 확정되면 §6.2(API 윤곽)와 §6.3(필수 테스트 표)을 갱신한다. 이 문서는 트랙 작업 중 수정 금지이므로, 사용자가 `main`에서 반영하거나 반영을 요청한다. 퍼즐 개수·순서가 바뀌면 `game_manifest.json`의 `stages`, 대본의 악기 대응까지 영향을 주므로 사용자 확인이 필요하다.
 
-> 현재 §6.3의 필수 테스트 21개는 **기획서 v0.2 §5 기준 잠정안**이다. §11의 파일이 도착해 확정되면 바뀔 수 있다.
+> 현재 §6.3의 필수 테스트 21개는 **기획서 §5 기준 잠정안**이다. §11의 참고 구현 파일과 Q-18 차이표가 확정되면 갱신한다.
