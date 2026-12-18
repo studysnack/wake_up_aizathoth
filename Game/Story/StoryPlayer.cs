@@ -7,13 +7,13 @@ namespace WakeUpAizathoth.Game.Story;
 /// <summary>표시와 시간만 관리한다. 선택지와 장면 이동은 StoryCursor의 결정을 따른다.</summary>
 public partial class StoryPlayer : Control
 {
+    [Signal] public delegate void HistoryVisibilityChangedEventHandler();
     [Signal] public delegate void SceneDoneEventHandler(string next);
     [Signal] public delegate void PresentedEventHandler(string id, string cue);
     private readonly DialoguePanel _panel = new();
     private readonly ChoiceList _choices = new();
     private readonly HistoryPanel _history = new();
     private readonly AudioStreamPlayer _sfx = new() { Bus = "SFX" };
-    private Button _historyButton;
     private GameState _state;
     private MusicDirector _music;
     private DialogueModel _model;
@@ -36,6 +36,11 @@ public partial class StoryPlayer : Control
     public string EntryId => _cursor?.Current?.Id ?? "";
     public bool Choosing => _cursor?.IsWaitingForChoice == true;
     public bool HistoryOpen => _history.Visible;
+    public int ReadOptionCount => Choosing ? _cursor.Current.Options.Count(o => _cursor.IsOptionRead(o.Id)) : 0;
+    public bool Revealing => _panel.Visible && _panel.Revealing;
+    public int HistoryCount => _history.Count;
+    public Button HistoryButton { get; private set; }
+    private bool Transitioning => GetParent() is Main.ScreenBase screen && screen.Shell?.Router.IsTransitioning == true;
     public int BlockedInputs { get; private set; }
 
     public override void _Ready()
@@ -55,14 +60,20 @@ public partial class StoryPlayer : Control
         AddChild(_panel);
         AddChild(_choices);
         AddChild(_sfx);
-        _historyButton = DialoguePanel.ActionButton(this,"대화 기록",new(1492,28),new(186,68),_history.Show);
+        HistoryButton = DialoguePanel.ActionButton(this,"대화 기록",new(1492,28),new(186,68),_history.Show);
         AddChild(_history);
+        _history.VisibilityChanged += OnHistoryVisibilityChanged;
         Hide();
     }
 
+    private void OnHistoryVisibilityChanged() => EmitSignal(SignalName.HistoryVisibilityChanged);
+
     public override void _ExitTree()
     {
+        _history.VisibilityChanged -= OnHistoryVisibilityChanged;
         _music.FinalSilenceFinished -= SilenceEnded;
+        _sfx.Stop();
+        _sfx.Stream = null;
         RestoreIntroMusic();
     }
 
@@ -86,6 +97,7 @@ public partial class StoryPlayer : Control
     {
         _cursor = new StoryCursor(_model,id);
         _history.Hide();
+        _silence = false;
         _running = true;
         BlockedInputs = 0;
         Show();
@@ -95,7 +107,7 @@ public partial class StoryPlayer : Control
     private void Present()
     {
         DialogueEntry entry = _cursor.Current;
-        _historyButton.Visible = _cursor.Scene.Mode == "dialogue" && !_cursor.RecordsEnabled;
+        HistoryButton.Visible = _cursor.Scene.Mode == "dialogue" && !_cursor.RecordsEnabled;
         _choices.Hide();
         _panel.Hide();
         _wait = 1.35;
@@ -194,6 +206,11 @@ public partial class StoryPlayer : Control
         if (_silence || _cursor.Current.Cue == "blackout")
         {
             if (e.IsPressed()) GD.Print($"INPUT_BLOCKED count={++BlockedInputs} entry={EntryId}");
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+        if (Transitioning)
+        {
             GetViewport().SetInputAsHandled();
             return;
         }

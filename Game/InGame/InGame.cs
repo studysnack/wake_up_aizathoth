@@ -49,9 +49,8 @@ public partial class InGame : StubScreen
         _records.Hide();
         if (Shell != null)
         {
-            var pause = DialoguePanel.ActionButton(this,"일시정지",new(1702,28),new(174,66),Shell.OpenPause);
-            Player.Presented += UpdateMenu;
-            _pause = pause;
+            _pause = DialoguePanel.ActionButton(this,"일시정지",new(1702,28),new(174,66),Shell.OpenPause);
+            Player.HistoryVisibilityChanged += OnHistoryVisibilityChanged;
         }
         _puzzles.Hide();
         AddChild(_practice);
@@ -64,7 +63,7 @@ public partial class InGame : StubScreen
     {
         Player.SceneDone -= OnDone;
         Player.Presented -= OnPresented;
-        if (_pause != null) Player.Presented -= UpdateMenu;
+        if (_pause != null) Player.HistoryVisibilityChanged -= OnHistoryVisibilityChanged;
     }
 
     public override void Enter(string sceneId, RouteMode mode)
@@ -117,9 +116,10 @@ public partial class InGame : StubScreen
         if (_practice.Visible) base._GuiInput(e);
     }
 
-    private void UpdateMenu(string id, string cue)
+    private void OnHistoryVisibilityChanged()
     {
-        _pause.Visible = cue is not ("blackout" or "final_silence") && !Player.HistoryOpen;
+        if (Player.Visible && _id is ("D01" or "D02" or "D03"))
+            _pause.Visible = !Player.HistoryOpen;
     }
 
     private void OnDone(string next)
@@ -130,6 +130,7 @@ public partial class InGame : StubScreen
 
     private void OnPresented(string id, string cue)
     {
+        if (_pause != null) _pause.Visible = cue is not ("blackout" or "final_silence");
         if (cue.StartsWith("rig:")) Stage.Rig.Play(cue[4..]);
         else if (_id.StartsWith("D") && Stage.Rig.State == "talk_sleepy") Stage.Rig.Play("sleep_idle");
         _records.Visible = id == "D03.026";
