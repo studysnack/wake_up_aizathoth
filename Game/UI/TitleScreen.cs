@@ -46,21 +46,10 @@ public partial class TitleScreen : ScreenBase
         ["P04"] = "악보 끝의 나방",
     };
 
-    private static readonly Dictionary<string, string> MetricNames = new()
-    {
-        ["calls"] = "호출",
-        ["swaps"] = "교환",
-        ["misses"] = "실수",
-        ["moves"] = "이동",
-    };
-
-    private readonly Dictionary<string, Button> _practiceButtons = new();
     private TextureRect _background;
     private Control _characterSlot;
     private Control _logo;
     private VBoxContainer _menu;
-    private PanelContainer _practicePanel;
-    private VBoxContainer _practiceList;
     private Font _menuFont;
     private Node _rig;
     private TitleCharacterPlaceholder _placeholder;
@@ -70,17 +59,11 @@ public partial class TitleScreen : ScreenBase
 
     public Button ContinueButton { get; private set; }
 
-    public Button PracticeButton { get; private set; }
-
     public Button SettingsButton { get; private set; }
 
     public Button CreditsButton { get; private set; }
 
     public Button QuitButton { get; private set; }
-
-    public bool IsPracticeListOpen => _practicePanel.Visible;
-
-    public Button GetPracticeButton(string stageId) => _practiceButtons.TryGetValue(stageId, out Button button) ? button : null;
 
     public override void _Ready()
     {
@@ -89,14 +72,11 @@ public partial class TitleScreen : ScreenBase
         _characterSlot = GetNode<Control>("CharacterSlot");
         _logo = GetNode<Control>("Logo");
         _menu = GetNode<VBoxContainer>("Menu");
-        _practicePanel = GetNode<PanelContainer>("PracticePanel");
-        _practiceList = GetNode<VBoxContainer>("PracticePanel/PracticeList");
         _menuFont = UiKit.LoadFont(MenuFontPath, 8);
         SetupBackground();
         SetupCharacter();
         SetupLogo();
         BuildMenu();
-        BuildPracticeList();
     }
 
     public override void Enter(string sceneId, RouteMode mode)
@@ -105,7 +85,8 @@ public partial class TitleScreen : ScreenBase
         bool awake = sceneId == StoryOrder.TitleAwake;
         PlayCharacter(awake ? "awake_gaze" : "sleep_idle", awake);
         RefreshMenu();
-        ShowPracticeList(mode == RouteMode.Practice && Shell.State.CanPractice);
+        UiKit.FadeIn(_menu, 0.18f);
+        UiKit.FocusFirstButton(_menu);
     }
 
     private void SetupBackground()
@@ -226,11 +207,10 @@ public partial class TitleScreen : ScreenBase
 
     private void BuildMenu()
     {
-        // 메뉴 글자는 영어 6개(사용자 결정 2026-12-19). 조건에 맞는 항목만 보인다.
+        // 메뉴 글자는 영어 5개(사용자 결정 2026-12-19, PUZZLES 제거: D-A16). 조건에 맞는 항목만 보인다.
         _menu.AddThemeConstantOverride("separation", 6);
         StartButton = AddMenuButton("START", OnStartPressed);
         ContinueButton = AddMenuButton("LOAD", () => Shell.Router.Continue());
-        PracticeButton = AddMenuButton("PUZZLES", () => ShowPracticeList(true));
         SettingsButton = AddMenuButton("SETTING", () => Shell.OpenSettings());
         CreditsButton = AddMenuButton("CREDITS", () => Shell.OpenCredits());
         QuitButton = AddMenuButton("EXIT", OnQuitPressed);
@@ -294,53 +274,32 @@ public partial class TitleScreen : ScreenBase
         }
     }
 
-    private void BuildPracticeList()
-    {
-        // 시작 화면 위에서는 어두운 카드 대신 같은 먹색 글자로(밝은 테마). 로고 자리를 대신 차지한다.
-        _practicePanel.Theme = UiKit.Light;
-        _practicePanel.AddThemeStyleboxOverride("panel", new StyleBoxEmpty());
-        _practiceList.AddThemeConstantOverride("separation", (int)UiKit.Px(4));
-        _practiceList.AddChild(UiKit.MakeHeading("퍼즐 다시 보기", "PUZZLES", light: true));
-        _practiceList.AddChild(UiKit.MakeLabel("입장 당시의 편성으로 다시 풉니다.\n스토리 진행은 바뀌지 않습니다.", 16, UiKit.InkMuted));
-        _practiceList.AddChild(UiKit.Spacer(10));
-        foreach (string id in StoryOrder.Puzzles)
-        {
-            string stageId = id;
-            Button button = UiKit.MakeButton("", () => Shell.Router.GoTo(stageId, RouteMode.Practice), 420);
-            _practiceButtons[stageId] = button;
-            _practiceList.AddChild(button);
-        }
-
-        _practiceList.AddChild(UiKit.Spacer(10));
-        _practiceList.AddChild(UiKit.Divider(light: true));
-        _practiceList.AddChild(UiKit.Spacer(4));
-        _practiceList.AddChild(UiKit.MakeButton("뒤로", () => ShowPracticeList(false), 420));
-        _practicePanel.Visible = false;
-    }
-
     private void RefreshMenu()
     {
         GameState state = Shell.State;
         SetEntryVisible(ContinueButton, state.HasContinue);
-        SetEntryVisible(PracticeButton, state.CanPractice);
         SetEntryVisible(QuitButton, OS.GetName() != "Web");
-        foreach (KeyValuePair<string, Button> pair in _practiceButtons)
-        {
-            StageModel stage = state.Manifest.FindStage(pair.Key);
-            int? best = stage == null ? null : state.Records.GetBest(pair.Key, stage.Metric);
-            string metric = stage != null && MetricNames.TryGetValue(stage.Metric, out string name) ? name : "기록";
-            string record = best.HasValue ? $"최고 기록: {metric} {best.Value}회" : "최고 기록: —";
-            pair.Value.Text = $"{pair.Key} · {PuzzleTitles[pair.Key]}   {record}";
-        }
+        WireMenuWrap();
     }
 
-    private void ShowPracticeList(bool show)
+    private void WireMenuWrap()
     {
-        _practicePanel.Visible = show;
-        _menu.Visible = !show;
-        _logo.Visible = !show;
-        UiKit.FadeIn(show ? _practicePanel : _menu, 0.18f);
-        UiKit.FocusFirstButton(show ? _practiceList : _menu);
+        var visible = new List<Button>();
+        foreach (Button button in new[] { StartButton, ContinueButton, SettingsButton, CreditsButton, QuitButton })
+        {
+            if (button.Visible)
+            {
+                button.FocusNeighborTop = new NodePath();
+                button.FocusNeighborBottom = new NodePath();
+                visible.Add(button);
+            }
+        }
+
+        if (visible.Count >= 2)
+        {
+            visible[0].FocusNeighborTop = visible[0].GetPathTo(visible[^1]);
+            visible[^1].FocusNeighborBottom = visible[^1].GetPathTo(visible[0]);
+        }
     }
 
     private void OnStartPressed()

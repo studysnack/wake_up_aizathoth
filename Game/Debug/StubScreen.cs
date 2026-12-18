@@ -43,7 +43,6 @@ public partial class StubScreen : ScreenBase
     private VBoxContainer _choices;
     private PanelContainer _puzzlePanel;
     private Label _puzzleTitle;
-    private Label _badge;
     private Label _nextMark;
     private Button _pauseButton;
 
@@ -140,7 +139,6 @@ public partial class StubScreen : ScreenBase
         NextButton.Visible = !puzzle;
         NextButton.Disabled = false;
         CompleteButton.Disabled = false;
-        _badge.Text = $"미리보기 · {sceneId}";
         _openingDirection.Text = string.Empty;
         _openingText.Text = string.Empty;
         _speaker.Text = string.Empty;
@@ -627,7 +625,7 @@ public partial class StubScreen : ScreenBase
         };
         var stripStyle = new StyleBoxFlat { BgColor = new Color(0.04f, 0.04f, 0.06f, 0.55f) };
         stripStyle.SetCornerRadiusAll(4);
-        stripStyle.ContentMarginLeft = 22;
+        stripStyle.ContentMarginLeft = 6;
         stripStyle.ContentMarginRight = 6;
         stripStyle.ContentMarginTop = 4;
         stripStyle.ContentMarginBottom = 4;
@@ -636,11 +634,6 @@ public partial class StubScreen : ScreenBase
         var bar = new HBoxContainer();
         bar.AddThemeConstantOverride("separation", 4);
         strip.AddChild(bar);
-        _badge = MakeText(17, UiKit.MutedText, HorizontalAlignment.Right);
-        _badge.AutowrapMode = TextServer.AutowrapMode.Off;
-        _badge.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        bar.AddChild(_badge);
-        bar.AddChild(new Control { CustomMinimumSize = new Vector2(10, 0) });
         _pauseButton = UiKit.MakeButton("일시정지", () => Shell.OpenPause(), 0);
         NextButton = UiKit.MakeButton("건너뛰기", OnSkipPressed, 0);
         foreach (Button button in new[] { _pauseButton, NextButton })
