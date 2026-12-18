@@ -10,7 +10,7 @@ public partial class CreditsPanel : OverlayPanel
     protected override void BuildContent(VBoxContainer content)
     {
         content.AddChild(UiKit.MakeLabel("제작진", 28));
-        content.AddChild(UiKit.MakeLabel("wake_up_aizathoth (가제: 신이 잠든 사이)", 20));
+        content.AddChild(UiKit.MakeLabel(TitleScreen.GameTitle, 20));
         content.AddChild(UiKit.MakeLabel(
             "팀: (M5에서 기입)\n음악: 임시 생성 스템 — tools/gen_placeholder_stems.py\n미술: 임시 도형 (외부 에셋 수령 전)\n엔진: Godot Engine 4.8 .NET (MIT License)",
             18,

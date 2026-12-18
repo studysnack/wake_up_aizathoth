@@ -104,7 +104,7 @@ public partial class MusicTestBench : Control
 
     private void BuildButtons()
     {
-        var box = new VBoxContainer { Name = "Buttons", Position = new Vector2(24, 200) };
+        var box = new VBoxContainer { Name = "Buttons", Position = new Vector2(24, 240) };
         AddChild(box);
         string[] labels = { "Complete P01 (bell)", "Complete P02 (box)", "Complete P03 (organ)", "Complete P04 (piano)" };
         for (int i = 0; i < labels.Length; i++)
