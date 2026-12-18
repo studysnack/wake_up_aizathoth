@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://dnlafqgapvwg6"]
+
+[ext_resource type="Script" uid="uid://dlaxoivdelfjg" path="res://Game/Debug/MusicTestBench.cs" id="1_q6175"]
+[ext_resource type="PackedScene" uid="uid://ddupewc16f8mt" path="res://Scenes/UI/WaveformHud.tscn" id="2_7sgjh"]
+
+[node name="MusicTestBench" type="Control" unique_id=101380058]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_q6175")
+
+[node name="WaveformHud" parent="." unique_id=89717868 instance=ExtResource("2_7sgjh")]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 504.0
+offset_bottom = 184.0

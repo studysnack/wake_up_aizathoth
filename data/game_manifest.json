@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "story_order": ["T0","C01","C02","D01","D02","D03","P01","P02","P03","P04","E01","T1"],
+  "stems": ["bell","box","organ","piano"],
+  "stages": [
+    {"id":"P01","logic":"nearest_call","mute":0,"on_enter":[1,1,1,1],"metric":"calls","next":"P02"},
+    {"id":"P02","logic":"mask_exchange","mute":1,"on_enter":[0,1,1,1],"metric":"swaps","next":"P03"},
+    {"id":"P03","logic":"find_observer","mute":2,"on_enter":[0,0,1,1],"metric":"misses","wins":5,"losses":3,"next":"P04"},
+    {"id":"P04","logic":"fold_score","mute":3,"on_enter":[0,0,0,1],"metric":"moves","next":"E01"}
+  ],
+  "ending":{"on_enter":[0,0,0,0],"silence_seconds":3,"blackout_seconds":3},
+  "runtime_llm":false
+}
