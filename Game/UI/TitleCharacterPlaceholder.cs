@@ -8,8 +8,9 @@ namespace WakeUpAizathoth.Game.UI;
 /// </summary>
 public partial class TitleCharacterPlaceholder : Control
 {
-    private static readonly Color Body = new(0.30f, 0.22f, 0.46f);
-    private static readonly Color Eye = new(0.98f, 0.86f, 0.45f);
+    // 시작 화면 시안(흰 바탕, 흑백 캐릭터)에 맞춘 무채색 임시 도형.
+    private static readonly Color Body = new(0.20f, 0.20f, 0.23f);
+    private static readonly Color Eye = new(0.62f, 0.80f, 0.86f);
     private double _time;
 
     public bool Awake { get; set; }
@@ -58,5 +59,5 @@ public partial class TitleCharacterPlaceholder : Control
 /// <summary>임시 도형 전용 색.</summary>
 internal static class UiKitColors
 {
-    public static readonly Color Caption = new(0.75f, 0.72f, 0.85f);
+    public static readonly Color Caption = new(0.40f, 0.40f, 0.45f);
 }
