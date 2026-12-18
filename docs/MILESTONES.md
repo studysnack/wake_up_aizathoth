@@ -32,14 +32,14 @@
 | 소유 | 파일·폴더 |
 |---|---|
 | **트랙 A (항상)** | `project.godot`의 모든 설정(해상도, 스트레치, Autoload, 메인 씬, **Input Map 전부**: `pause`·`advance`·`choice_1~3`, 버스), `default_bus_layout.tres`, `export_presets.cfg` |
-| A · M1 | `Audio/Stems/`, `tools/`, `data/game_manifest.json`, `Scripts/Game/Autoload/MusicDirector.cs`, `Scripts/Game/UI/WaveformHud.cs`, `Scenes/UI/WaveformHud.tscn`, `Scripts/Game/Debug/MusicTestBench.cs`, `Scenes/Debug/MusicTestBench.tscn` |
-| A · M3 | `Core/Progress/`, `Scripts/Game/Main/`, `Scripts/Game/Autoload/GameState.cs`, `Scripts/Game/UI/`(Title 제외 메뉴·설정·일시정지·확인창·제작진·연습 목록), `Scenes/UI/`, `Scenes/Main.tscn`, `Scenes/Title/`, `Scripts/Game/Debug/ScenarioRunner.cs`, `Scripts/Game/Debug/Scenarios/`(Continue·Practice·DoubleRoute), `Scenes/Debug/ScenarioRunner.tscn`, `Scenes/Debug/StubScreen.tscn`, `tests/Core.Tests/{Progress,Save,Manifest}*` |
+| A · M1 | `Audio/Stems/`, `tools/`, `data/game_manifest.json`, `Game/Autoload/MusicDirector.cs`, `Game/UI/WaveformHud.cs`, `Scenes/UI/WaveformHud.tscn`, `Game/Debug/MusicTestBench.cs`, `Scenes/Debug/MusicTestBench.tscn` |
+| A · M3 | `Core/Progress/`, `Game/Main/`, `Game/Autoload/GameState.cs`, `Game/UI/`(Title 제외 메뉴·설정·일시정지·확인창·제작진·연습 목록), `Scenes/UI/`, `Scenes/Main.tscn`, `Scenes/Title/`, `Game/Debug/ScenarioRunner.cs`, `Game/Debug/Scenarios/`(Continue·Practice·DoubleRoute), `Scenes/Debug/ScenarioRunner.tscn`, `Scenes/Debug/StubScreen.tscn`, `tests/Core.Tests/{Progress,Save,Manifest}*` |
 | A · 에셋 | `Art/Final/Backgrounds/` (시작 배경 이미지, ARCHITECTURE §10.2) |
 | A · M5-a | 위 A 파일 + 최종 `Audio/Stems/`, `tests/Core.Tests/Waveform*` |
 | **B · M4-a** | `data/dialogue.json`, `Core/Story/`, `tests/Core.Tests/Core.Tests.csproj`(생성·관리), `tests/Core.Tests/{Dialogue,Story}*` |
-| B · M2 | `Core/Common/`, `Core/Puzzles/`, `tests/Core.Tests/P0*`, `Scripts/Game/Puzzles/`, `Scenes/Puzzles/` |
-| B · M4-b | `Scripts/Game/Story/`, `Scenes/Story/`, `Scripts/Game/InGame/`, `Scenes/InGame/`, `Scripts/Game/Characters/`, `Scenes/Characters/`, `Art/Final/Characters/`(리깅 캐릭터, ARCHITECTURE §10.3), `Fonts/`, `Audio/Sfx/`, `Scripts/Game/Debug/Scenarios/FullAutoplay*.cs` |
-| B · M5-b | `Core/Puzzles/P03*`, `Scripts/Game/Puzzles/`, `Scenes/Puzzles/`, `tests/Core.Tests/P03*` |
+| B · M2 | `Core/Common/`, `Core/Puzzles/`, `tests/Core.Tests/P0*`, `Game/Puzzles/`, `Scenes/Puzzles/` |
+| B · M4-b | `Game/Story/`, `Scenes/Story/`, `Game/InGame/`, `Scenes/InGame/`, `Game/Characters/`, `Scenes/Characters/`, `Art/Final/Characters/`(리깅 캐릭터, ARCHITECTURE §10.3), `Fonts/`, `Audio/Sfx/`, `Game/Debug/Scenarios/FullAutoplay*.cs` |
+| B · M5-b | `Core/Puzzles/P03*`, `Game/Puzzles/`, `Scenes/Puzzles/`, `tests/Core.Tests/P03*` |
 | **사용자 (`main`)** | `AGENTS.md`, `CLAUDE.md`, `ARCHITECTURE.md`, `docs/MILESTONES.md`, `docs/spec_v0.2.md`, `docs/script_v0.4.md`, `scripts/`, `wake_up_aizathoth.csproj`, `.gitignore`, `Art/Incoming/`, `docs/puzzles/`, `reference/` |
 
 - B에게 프로젝트 설정이 필요하면(예: 새 Input 액션) HANDOFF의 "다른 트랙에 요청"에 적는다. A가 다음 커밋에서 반영한다. 에디터가 바꿔 놓은 `project.godot`은 B가 커밋 전에 `git restore project.godot`으로 되돌린다.
@@ -61,9 +61,9 @@
 | `Audio/Stems/{bell,box,organ,piano}.wav` | 생성기 실행 | 위 생성기의 출력. 임포트 옵션 `edit/loop_mode = Forward`(MCP) |
 | `default_bus_layout.tres` | MCP | `Master` ← `Music`, `SFX` |
 | `data/game_manifest.json` | 파일 도구 | 기획서 §7.2 원문 그대로 (+ Q-08 승인 시 `scene_music`) |
-| `Scripts/Game/Autoload/MusicDirector.cs` | 파일 도구 | ARCHITECTURE §4 API: `ApplyArrangement`, `MuteStem`, `BeginFinalSilence`, 신호 `StemGainChanged`, `FinalSilenceFinished` |
-| `Scripts/Game/UI/WaveformHud.cs`, `Scenes/UI/WaveformHud.tscn` | 파일 도구 / MCP | 악기 아이콘 4개 + 파형 4줄. 높이 = 스템 게인 |
-| `Scripts/Game/Debug/MusicTestBench.cs`, `Scenes/Debug/MusicTestBench.tscn` | 파일 도구 / MCP | P01~P04 완료 버튼, 중복 신호 버튼, `[Export] bool AutoRunSelfTest`(씬 저장값 true). 자동 실행 순서: 시작 → 1.5초 간격으로 스템 0,0(중복),1,2,3 소멸 → 완료 로그 |
+| `Game/Autoload/MusicDirector.cs` | 파일 도구 | ARCHITECTURE §4 API: `ApplyArrangement`, `MuteStem`, `BeginFinalSilence`, 신호 `StemGainChanged`, `FinalSilenceFinished` |
+| `Game/UI/WaveformHud.cs`, `Scenes/UI/WaveformHud.tscn` | 파일 도구 / MCP | 악기 아이콘 4개 + 파형 4줄. 높이 = 스템 게인 |
+| `Game/Debug/MusicTestBench.cs`, `Scenes/Debug/MusicTestBench.tscn` | 파일 도구 / MCP | P01~P04 완료 버튼, 중복 신호 버튼, `[Export] bool AutoRunSelfTest`(씬 저장값 true). 자동 실행 순서: 시작 → 1.5초 간격으로 스템 0,0(중복),1,2,3 소멸 → 완료 로그 |
 | project 설정 | MCP | viewport 1280×720, aspect `keep`, Autoload `MusicDirector` |
 
 **결정론적 Pass 조건**
@@ -77,7 +77,7 @@
    - `MUSIC_SELFTEST active=1`
    - `MUSIC_SELFTEST active=0`
    - `MUSIC_SELFTEST_DONE sequence=4,3,2,1,0 restarts=0 final_db=-80`
-4. 같은 실행에서 `MUSIC_POS` 로그(소멸할 때마다 재생 위치 출력)가 단조 증가한다. 재시작이 없다는 뜻이다. 에러 0, 경고 0.
+4. `MUSIC_POS` 로그(소멸할 때마다 재생 위치 출력)가 단조 증가한다. 재시작이 없다는 뜻이다. 에러 0, 경고 0. **이 조건은 실제 오디오 드라이버로 실행해서 확인한다**(D-23): `/Applications/Godot_mono.app/Contents/MacOS/Godot --path . res://Scenes/Debug/MusicTestBench.tscn --quit-after 900` (또는 에디터 `PlayScene` + `rql-query gameLog`). headless `game-run`은 Dummy 드라이버라 위치가 움직이지 않으므로 조건 3에만 쓴다.
 5. MCP `rql-query`: `autoloads`에 `MusicDirector`, `settings`의 viewport 1280/720, aspect `keep`, `Music`·`SFX` 버스 존재
 
 **중단 조건 (M1 고유)**
@@ -98,7 +98,7 @@
 |---|---|
 | `Core/Common/*`, `Core/Puzzles/P01NearestCall/*` … `P04FoldScore/*` | ARCHITECTURE §6.2 API. Godot 참조 금지 |
 | `tests/Core.Tests/P0x*Tests.cs` | 테스트 프로젝트는 M4-a(트랙 B 1단계)에서 이미 만든다. 그 프로젝트에 ARCHITECTURE §6.3의 필수 테스트(확정본, 이름 고정)와 되돌리기 해시 왕복 1,000회(`puzzle` 스킬 규칙)를 추가한다. csproj의 `Compile Remove`와 `.gitignore`는 이미 반영되어 있다 |
-| `Scripts/Game/Puzzles/{PuzzleShell,RecordsPanel,P01Clock,P02Masks,P03Eye,P04Roll}.cs`, `Scenes/Puzzles/P0x*.tscn` | 도형·색·문양 플레이스홀더 뷰. 코어 이벤트로만 연출한다. 상단: 목표 한 줄·횟수·`HudSlot`(악기 아이콘·파형 자리, M3에서 연결) / 하단: 조작·한 수 취소·다시 시작(P03은 취소 숨김) |
+| `Game/Puzzles/{PuzzleShell,RecordsPanel,P01Clock,P02Masks,P03Eye,P04Roll}.cs`, `Scenes/Puzzles/P0x*.tscn` | 도형·색·문양 플레이스홀더 뷰. 코어 이벤트로만 연출한다. 상단: 목표 한 줄·횟수·`HudSlot`(악기 아이콘·파형 자리, M3에서 연결) / 하단: 조작·한 수 취소·다시 시작(P03은 취소 숨김) |
 | 프로젝트 설정 | `project.godot`은 항상 트랙 A 소유다. 프로토 씬은 `game-run`의 scene 지정으로 실행하므로 설정 변경이 필요 없다. 에디터가 바꿔 놓은 `project.godot`은 커밋 전에 되돌린다. |
 
 **결정론적 Pass 조건**
@@ -127,7 +127,7 @@
 - `Scenes/Main.tscn` + `Main`, `SceneRouter`, `GameState`(Autoload), `SaveStore`(user:// 3파일 원자적 쓰기)
 - `Scenes/Title/Title.tscn`(메인 페이지) + `TitleScreen`: `TitleBackground` 슬롯(시작 배경 이미지, ARCHITECTURE §10.2. 없으면 플레이스홀더), `CharacterSlot`(`res://Scenes/Characters/AzathothRig.tscn`을 런타임에 불러오고, 없으면 플레이스홀더. T0 `sleep_idle` / T1 `awake_gaze`). T0·T1 변형, 세로 메뉴: 게임 시작 / 이어하기(체크포인트가 있을 때만) / 설정 / 제작진 / 종료), `SettingsPanel`(전체·음악·효과음 슬라이더, 대사 속도, 전체 화면, 닫기), `PauseMenu`, `ConfirmDialog`, `CreditsPanel`, 연습 목록(엔딩 후)
 - `Scenes/Debug/StubScreen.tscn`: `OpeningCutscene`·`InGame` 씬(트랙 B)이 아직 없을 때 `SceneRouter`가 쓰는 `IScreen` 대체 화면. 장면 ID와 "다음" 버튼을 보여 주고, 퍼즐 장면이면 "완료" 버튼이 해당 퍼즐 완료 신호를 낸다
-- `Scripts/Game/Debug/ScenarioRunner.cs` + `Scenes/Debug/ScenarioRunner.tscn`: `[Export] string Scenario`로 시나리오를 실행하고, 테스트 전용 `user://` 하위 폴더를 쓴다. 시나리오는 `Scripts/Game/Debug/Scenarios/`의 파일 하나당 `IScenario` 하나다(트랙 B의 `FullAutoplay`가 나중에 파일을 추가할 수 있게)
+- `Game/Debug/ScenarioRunner.cs` + `Scenes/Debug/ScenarioRunner.tscn`: `[Export] string Scenario`로 시나리오를 실행하고, 테스트 전용 `user://` 하위 폴더를 쓴다. 시나리오는 `Game/Debug/Scenarios/`의 파일 하나당 `IScenario` 하나다(트랙 B의 `FullAutoplay`가 나중에 파일을 추가할 수 있게)
 - MCP 설정: `run/main_scene`, Autoload `GameState`, Input Map `pause`·`advance`·`choice_1~3`(M4-b에서 쓸 액션까지 트랙 A가 미리 만든다)
 
 **결정론적 Pass 조건**

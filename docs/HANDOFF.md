@@ -1,6 +1,6 @@
 # HANDOFF.md — 단일 상태 문서
 
-> **공통 상태: Pre-production 완료 + 2트랙 분업 세팅 완료 — 1단계 승인 대기 (트랙 A: M1, 트랙 B: M4-a, 둘 다 미착수)**
+> **공통 상태: 1단계 진행 중 — 트랙 A M1 완료·병합(PR #1), 트랙 B M4-a 진행 중. 트랙 A는 사용자 지시로 2단계 M3를 먼저 시작(D-24)**
 > 마지막 갱신(공통): 2026-12-19 · Claude Code (Claude Opus 5.5)
 > 다음 행동: `git branch --show-current`로 자기 트랙을 확인한다(AGENTS.md §10.1). 사용자의 1단계 승인 없이는 아무것도 시작하지 않는다. 승인을 받으면 아래 자기 트랙 절의 "다음 작업"부터 진행한다.
 
@@ -128,6 +128,9 @@
 | D-19 | 화면(물리 씬) 3개 = 메인 페이지(T0·T1) / 초반 스토리 컷신(C01·C02) / 인게임(D01~D03·P01~P04·E01). 장면 ID 12개는 논리 단위로 유지한다. 3개는 최소 단위이고 필요하면 더 나눠도 된다. 화면은 `IScreen` 계약으로 연결한다(ARCHITECTURE §1, §2) | 사용자 구상·허용 2026-12-19 · 확정(세부 묶음은 Q-17) |
 | D-20 | 외부 에셋(시작 배경 이미지, 리깅 캐릭터) 수령 계획: 원본은 `Art/Incoming/`(사용자, 수정 금지), 게임용은 고정 경로(`Art/Final/...`)에 둔다. 화면은 런타임 경로 로드로 불러오고 없으면 플레이스홀더를 쓴다. 리그는 `CharacterRig` 래퍼 + 상태 11개(ARCHITECTURE §10) | 사용자 예고 2026-12-19 · 확정 |
 | D-21 | 퍼즐 설명·참고 구현 파일(사용자 제공 예정)은 `docs/puzzles/`, `reference/puzzles/`에 둔다(`.gdignore`, `Compile Remove="reference/**"`로 빌드 제외, 깨진 `.cs` 넣고 빌드 성공 확인). M2는 이 파일 도착 + Q-18 확정 후 시작한다. 그래서 트랙 B의 1단계는 M4-a로 바꿨다. 같은 세팅에서 csproj `Compile Remove="tests/**;tools/**;reference/**"`와 `.gitignore`(tests bin/obj)를 미리 반영했다(`verify.sh`의 "M2에서 생성" 문구는 옛 계획 기준이고, 실제로는 M4-a가 테스트 프로젝트를 만든다) | 사용자 예고 2026-12-19 · 확정 |
+| D-22 | 게임 스크립트(Godot 계층) 루트는 `Game/`이다(`Scripts/Game/` 대체). macOS APFS는 대소문자를 구분하지 않아 `Scripts/`가 보호 구역 `scripts/`와 같은 폴더가 되고, Godot이 대소문자 불일치 경고와 "does not inherit from 'Node'" 에러를 낸다. 네임스페이스(`WakeUpAizathoth.Game.*`)는 그대로. 트랙 A 결정 D-A01을 공통 결정으로 승격 | 2026-12-19 · 사용자 위임 |
+| D-23 | 음악 재생 위치처럼 **실제 오디오 믹싱이 필요한 검사**는 headless `game-run`이 아니라 실제 오디오 드라이버 실행(별도 창 CLI `--quit-after`, 또는 에디터 `PlayScene` + `gameLog`)으로 확인한다. headless는 Dummy 드라이버라 위치가 0에 머문다. M1 조건 4 문구를 이에 맞게 수정 | 2026-12-19 · 사용자 위임 |
+| D-24 | 사용자가 트랙 A PR 병합을 에이전트에게 위임했고, 트랙 B 1단계 PR 병합 전에 트랙 A의 2단계(M3) 착수를 지시했다. M3 가운데 `tests/Core.Tests/{Progress,Save,Manifest}*`는 테스트 프로젝트(트랙 B M4-a 소유)가 main에 병합된 뒤에 추가·실행한다 | 2026-12-19 · 사용자 지시 |
 
 ## 4. 잔여 확인 사항 (사용자 답변 필요. 답이 오기 전에는 "기본값"으로 진행)
 
@@ -200,9 +203,9 @@ MCP: `ping` → `script-build` → `game-run`(scene, seconds) → `rql-query`(`a
   - `Audio/Stems/{bell,box,organ,piano}.wav`(루프 Forward)
   - `default_bus_layout.tres`(Master ← Music, SFX)
   - `data/game_manifest.json`(§7.2 원문)
-  - `Scripts/Game/Autoload/MusicDirector.cs`(+ Autoload 등록)
-  - `Scripts/Game/UI/WaveformHud.cs` + `Scenes/UI/WaveformHud.tscn`
-  - `Scripts/Game/Debug/MusicTestBench.cs` + `Scenes/Debug/MusicTestBench.tscn`
+  - `Game/Autoload/MusicDirector.cs`(+ Autoload 등록)
+  - `Game/UI/WaveformHud.cs` + `Scenes/UI/WaveformHud.tscn`
+  - `Game/Debug/MusicTestBench.cs` + `Scenes/Debug/MusicTestBench.tscn`
   - viewport 1280×720, aspect keep
 - **Pass (모두 충족):**
   1. `verify.sh` PASS
@@ -222,3 +225,4 @@ MCP: `ping` → `script-build` → `game-run`(scene, seconds) → `rql-query`(`a
 | 2026-12-19 | Claude Code (Opus 5.5) | 사용자 요청: `git init`(main), 로컬 제외 설정, 첫 커밋, 원격 `origin` 연결 후 push | D-17. M1은 여전히 미착수(승인 대기) |
 | 2026-12-19 | Claude Code (Opus 5.5) · main | 사용자 요청: 2트랙 분업 세팅 + 화면 3개 구상, 에셋(배경·리그)·퍼즐 파일 수령 계획 반영(D-19~21, Q-15~18), 수령 폴더와 빌드 제외 설정. AGENTS.md §0·§4·§7·§9·§10, MILESTONES §트랙 배치, HANDOFF 트랙 표·트랙 절 추가 후 `main`에 커밋·push | D-18. 트랙 브랜치는 아직 없다(각 컴퓨터에서 처음 실행할 때 생성) |
 | 2026-12-19 | Claude Code (Opus 5.5) · track-a/m1-audio | M1: 스템 생성기·WAV 4개, 매니페스트, 버스·해상도·Autoload, MusicDirector, WaveformHud, MusicTestBench | Pass 1·2·3·5 통과. 4는 headless에서 불가하고 실제 오디오 실행 두 번에서 통과(문서 변경 제안). `Scripts/`↔`scripts/` 대소문자 충돌로 `Game/` 사용(D-A01) |
+| 2026-12-19 | Claude Code (Opus 5.5) · main | 사용자 위임: PR #1 병합, 문서의 `Scripts/Game/` → `Game/`(D-22), M1 조건 4를 실제 오디오 실행 기준으로 수정(D-23), 트랙 A M3 선착수 기록(D-24) | main에 커밋·push |
