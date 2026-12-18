@@ -1,0 +1,73 @@
+using System.Threading.Tasks;
+using Godot;
+using WakeUpAizathoth.Core.Progress;
+using WakeUpAizathoth.Game.UI;
+
+namespace WakeUpAizathoth.Game.Debug.Scenarios;
+
+/// <summary>
+/// 보조 검사(기획서 §4.2): "게임 시작" 확인창(체크포인트가 있을 때) → Esc 취소,
+/// 이어하기 → 일시정지(트리 정지) → 설정 → Esc가 위 창부터 닫음 → 타이틀로, 설정 저장.
+/// </summary>
+public sealed class PauseSettingsScenario : IScenario
+{
+    public string Name => "pause_settings";
+
+    public void Prepare(SaveFileStore files) => files.SaveProgress(new ProgressData { CheckpointId = "D02" });
+
+    public async Task Run(ScenarioContext context)
+    {
+        var title = context.Router.CurrentScreen as TitleScreen;
+        context.Check(title != null, "title screen should be TitleScreen");
+        if (title == null)
+        {
+            return;
+        }
+
+        // 진행 중 기록이 있으면 "게임 시작"은 확인을 받는다. Esc는 취소.
+        ScenarioContext.Press(title.StartButton);
+        context.Check(context.Shell.HasOpenOverlay, "start with a checkpoint should ask for confirmation");
+        await PressEscape(context);
+        context.Check(!context.Shell.HasOpenOverlay, "Esc should cancel the confirmation");
+        context.Check(context.Router.CurrentSceneId == "T0" && context.State.Progress.CheckpointId == "D02", "cancel should keep T0 and the checkpoint");
+
+        ScenarioContext.Press(title.ContinueButton);
+        if (!await context.WaitScene("D02"))
+        {
+            return;
+        }
+
+        // Esc: 열린 창이 없으면 일시정지. 일시정지 중 설정, Esc는 위 창부터 닫는다.
+        await PressEscape(context);
+        context.Check(context.Shell.HasOpenOverlay && context.Runner.GetTree().Paused, "Esc in game should open pause and pause the tree");
+        context.Shell.OpenSettings();
+        await PressEscape(context);
+        context.Check(context.Shell.HasOpenOverlay && context.Runner.GetTree().Paused, "first Esc should close only settings");
+        await PressEscape(context);
+        context.Check(!context.Shell.HasOpenOverlay && !context.Runner.GetTree().Paused, "second Esc should close pause and resume");
+
+        // 설정: 즉시 적용 + 저장. 음악 슬라이더는 Music 버스만 바꾼다.
+        context.State.UpdateSettings(s => s.Music = 0.5, save: true);
+        float musicDb = AudioServer.GetBusVolumeDb(AudioServer.GetBusIndex("Music"));
+        context.Check(Mathf.Abs(musicDb - Mathf.LinearToDb(0.5f)) < 0.01f, $"Music bus should be {Mathf.LinearToDb(0.5f):F2} dB, was {musicDb:F2}");
+        string settingsJson = FileAccess.GetFileAsString(context.State.UserPathOf(SaveFileStore.SettingsFile));
+        context.Check(settingsJson.Contains("\"music\": 0.5"), "settings.json should contain the new music volume");
+
+        context.Shell.OpenPause();
+        context.Shell.ReturnToTitle();
+        if (await context.WaitScene("T0"))
+        {
+            context.Check(!context.Runner.GetTree().Paused, "returning to title should unpause");
+            context.Check(context.State.Progress.CheckpointId == "D02", "returning to title keeps the checkpoint");
+            context.Check(context.MaskText() == "[1,1,1,1]", $"T0 arrangement should be [1,1,1,1], was {context.MaskText()}");
+        }
+    }
+
+    private static async Task PressEscape(ScenarioContext context)
+    {
+        Input.ParseInputEvent(new InputEventAction { Action = "pause", Pressed = true });
+        await context.Frame();
+        Input.ParseInputEvent(new InputEventAction { Action = "pause", Pressed = false });
+        await context.Frame();
+    }
+}

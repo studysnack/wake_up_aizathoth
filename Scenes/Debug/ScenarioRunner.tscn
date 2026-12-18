@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://dmh0jknhpqboj"]
+
+[ext_resource type="Script" uid="uid://dxi0kajstb0ek" path="res://Game/Debug/ScenarioRunner.cs" id="1_kaybs"]
+
+[node name="ScenarioRunner" type="Node" unique_id=78708456]
+script = ExtResource("1_kaybs")
