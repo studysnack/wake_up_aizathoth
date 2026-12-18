@@ -14,7 +14,7 @@ public partial class HistoryPanel : ColorRect
         var header = DialoguePanel.Caption(this,new(320,110),new(960,90),38,DialoguePanel.Gold);
         header.Text = "대화 기록";
         DialoguePanel.ActionButton(this, "닫기   Esc", new(1400,100),new(210,68),Hide);
-        _log = new RichTextLabel { Position = new(320,230), Size = new(1280,840), ScrollFollowing = true };
+        _log = new RichTextLabel { Position = new(320,230), Size = new(1280,808), ScrollFollowing = true };
         _log.AddThemeFontSizeOverride("normal_font_size",29);
         AddChild(_log);
         Hide();
