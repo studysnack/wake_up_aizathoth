@@ -124,6 +124,12 @@ public partial class Main : Node
     private void UpdatePause()
     {
         GetTree().Paused = _open.Count > 0 && !StoryOrder.IsTitle(Router.CurrentSceneId);
+
+        // 창이 겹치면 맨 위 창만 화면을 어둡게 덮는다(두 겹으로 너무 어두워지지 않게).
+        for (int i = 0; i < _open.Count; i++)
+        {
+            _open[i].SetDimVisible(i == _open.Count - 1);
+        }
     }
 
     private void StartAtTitle() => Router.GoToTitle(RouteMode.Story);

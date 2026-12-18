@@ -17,6 +17,7 @@ public abstract partial class OverlayPanel : Control
     public void Bind(Main.Main shell) => _shell = shell;
 
     private PanelContainer _panel;
+    private ColorRect _dim;
 
     public override void _Ready()
     {
@@ -26,9 +27,9 @@ public abstract partial class OverlayPanel : Control
         MouseFilter = MouseFilterEnum.Stop;
         Visible = false;
 
-        var dim = new ColorRect { Color = UiKit.DimColor, MouseFilter = MouseFilterEnum.Stop };
-        AddChild(dim);
-        dim.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        _dim = new ColorRect { Color = UiKit.DimColor, MouseFilter = MouseFilterEnum.Stop };
+        AddChild(_dim);
+        _dim.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 
         var center = new CenterContainer { MouseFilter = MouseFilterEnum.Ignore };
         AddChild(center);
@@ -51,6 +52,12 @@ public abstract partial class OverlayPanel : Control
         Visible = true;
         UiKit.FadeIn(this);
         UiKit.FocusFirstButton(Content);
+    }
+
+    /// <summary>뒤쪽 창의 어둡게 덮기를 끈다. 입력은 계속 막는다(투명하게만 바뀜).</summary>
+    public void SetDimVisible(bool visible)
+    {
+        _dim.SelfModulate = visible ? Colors.White : Colors.Transparent;
     }
 
     public void Close()
