@@ -18,11 +18,15 @@ public partial class TitleScreen : ScreenBase
 
     /// <summary>사용자가 손글씨 로고 이미지를 주면 이 경로에 둔다(투명 PNG). 없으면 글꼴로 그린다.</summary>
     public const string LogoPath = "res://Art/Final/Backgrounds/title_logo.png";
-    public const string LogoFontPath = "res://Scenes/Title/Fonts/PermanentMarker-Regular.ttf";
+    public const string LogoFontPath = "res://Scenes/Title/Fonts/NanumBrushScript-Regular.ttf";
+
+    /// <summary>로고 두 줄. 글자 모양(대소문자)은 사용자 시안 손글씨를 따른다. 창 제목·제작진은 GameTitle.</summary>
+    public const string LogoTop = "wake Up";
+    public const string LogoBottom = "AiZAthoth";
     public const string MenuFontPath = "res://Scenes/Title/Fonts/NanumPenScript-Regular.ttf";
 
     private const int MenuFontSize = 64;
-    private const int LogoOutline = 30;
+    private const int LogoOutline = 52;
 
     // 시안처럼 메뉴 줄마다 들여쓰기를 달리한다(보이는 항목 순서대로 반복).
     private static readonly float[] MenuIndents = { 60.0f, 240.0f, 0.0f, 180.0f, 30.0f, 210.0f };
@@ -36,7 +40,7 @@ public partial class TitleScreen : ScreenBase
     private static readonly StringName RigPlay = "Play";
     private static readonly StringName RigHasState = "HasState";
 
-    private static readonly Dictionary<string, string> PuzzleTitles = new()
+    public static readonly IReadOnlyDictionary<string, string> PuzzleTitles = new Dictionary<string, string>
     {
         ["P01"] = "종지기들의 귀가",
         ["P02"] = "가면무도회의 마지막 곡",
@@ -174,16 +178,10 @@ public partial class TitleScreen : ScreenBase
             return;
         }
 
-        // 로고 이미지가 없으면 글꼴로 그린다: 검은 마커 글씨 + 빨간 외곽선, 두 줄("wake up" / "aizathoth").
+        // 로고 이미지가 없으면 글꼴로 그린다: 가는 붓 손글씨(나눔손글씨 붓) + 두꺼운 빨간 외곽선, 시안처럼 두 줄.
         Font font = ResourceLoader.Exists(LogoFontPath) ? GD.Load<Font>(LogoFontPath) : null;
-        int split = GameTitle.LastIndexOf(' ');
-        string upper = split > 0 ? GameTitle[..split] : GameTitle;
-        string lower = split > 0 ? GameTitle[(split + 1)..] : string.Empty;
-        _logo.AddChild(MakeLogoLine(upper, font, 120, new Vector2(330, 10), -0.06f));
-        if (lower.Length > 0)
-        {
-            _logo.AddChild(MakeLogoLine(lower, font, 210, new Vector2(10, 170), -0.03f));
-        }
+        _logo.AddChild(MakeLogoLine(LogoTop, font, 150, new Vector2(400, 0), -0.05f));
+        _logo.AddChild(MakeLogoLine(LogoBottom, font, 300, new Vector2(0, 120), -0.02f));
     }
 
     private static Label MakeLogoLine(string text, Font font, int size, Vector2 position, float rotation)
