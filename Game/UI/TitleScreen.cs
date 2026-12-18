@@ -15,6 +15,9 @@ public partial class TitleScreen : ScreenBase
     public const string BackgroundPath = "res://Art/Final/Backgrounds/title_bg.png";
     public const string RigPath = "res://Scenes/Characters/AzathothRig.tscn";
 
+    /// <summary>게임 제목 = 폴더 이름에서 _를 공백으로 바꾼 것 (AGENTS.md §1, HANDOFF D-27).</summary>
+    public const string GameTitle = "wake up aizathoth";
+
     // 리그 래퍼(트랙 B, CharacterRig)의 공개 API 이름. 타입이 다른 트랙에 있으므로 이름으로 호출한다.
     private static readonly StringName RigPlay = "Play";
     private static readonly StringName RigHasState = "HasState";
@@ -156,8 +159,9 @@ public partial class TitleScreen : ScreenBase
     private void BuildMenu()
     {
         _menu.AddThemeConstantOverride("separation", (int)UiKit.Px(10));
-        _menu.AddChild(UiKit.MakeLabel("신이 잠든 사이", 40));
-        _menu.AddChild(UiKit.MakeLabel("wake_up_aizathoth", 16, UiKit.MutedText));
+        Label title = UiKit.MakeLabel(GameTitle, 40);
+        title.AutowrapMode = TextServer.AutowrapMode.Off;
+        _menu.AddChild(title);
         _menu.AddChild(new Control { CustomMinimumSize = UiKit.Px(0, 24) });
         StartButton = AddMenuButton("게임 시작", OnStartPressed);
         ContinueButton = AddMenuButton("이어하기", () => Shell.Router.Continue());
