@@ -2,5 +2,13 @@
 
 [ext_resource type="Script" uid="uid://k4j4aqib6s3q" path="res://Game/Characters/CharacterRig.cs" id="1_jig4a"]
 
-[node name="AzathothRig" type="Node2D" unique_id=944978957]
+[node name="AzathothRig" type="Node2D" unique_id=944978957 node_paths=PackedStringArray("RigbySkeleton")]
 script = ExtResource("1_jig4a")
+RigbySkeleton = NodePath("RigbySkeleton")
+
+[node name="RigbySkeleton" type="RigbySkeleton2D" parent="." unique_id=935483368]
+skeleton_file = "res://Art/Final/Characters/Azathoth/aiza.skel"
+atlas_file = "res://Art/Final/Characters/Azathoth/aiza.atlas"
+animation = "animation"
+position = Vector2(-40, 360)
+scale = Vector2(0.3, 0.3)
