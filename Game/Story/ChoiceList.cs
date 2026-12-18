@@ -1,16 +1,20 @@
 using Godot;
 using System;
 using WakeUpAizathoth.Core.Story;
+using WakeUpAizathoth.Game.UI;
 
 namespace WakeUpAizathoth.Game.Story;
 
+/// <summary>대사창 위 선택지 목록. 트랙 A StubScreen 선택지 스타일로 통일.</summary>
 public partial class ChoiceList : VBoxContainer
 {
     public override void _Ready()
     {
-        Position = new(66, 541);
-        Size = new(831, 0);
-        AddThemeConstantOverride("separation", 12);
+        Theme = UiKit.Dark;
+        Position = new(540, 420);
+        Size = new(840, 450);
+        Alignment = BoxContainer.AlignmentMode.End;
+        AddThemeConstantOverride("separation", 10);
     }
 
     public void Present(StoryCursor cursor, Action<int> choose)
@@ -22,13 +26,36 @@ public partial class ChoiceList : VBoxContainer
         }
         foreach (var option in cursor.Current.Options)
         {
-            var button = DialoguePanel.ActionButton(this, $"  {option.Key}      {option.Text}", Vector2.Zero,
-                new(831,86), () => choose(option.Key));
-            button.Alignment = HorizontalAlignment.Left;
-            button.CustomMinimumSize = new(831,86);
+            int key = option.Key;
+            Button button = UiKit.MakeButton($"{key}.  {option.Text}", () => choose(key), 560);
+            button.FocusMode = FocusModeEnum.None;
+            button.AddThemeFontSizeOverride("font_size", 28);
+            button.AddThemeStyleboxOverride("normal", ChoiceBox(0.74f, false));
+            button.AddThemeStyleboxOverride("hover", ChoiceBox(0.88f, true));
+            button.AddThemeStyleboxOverride("pressed", ChoiceBox(0.92f, true));
+            button.AddThemeStyleboxOverride("hover_pressed", ChoiceBox(0.92f, true));
             if (cursor.IsOptionRead(option.Id))
-                button.AddThemeColorOverride("font_color",new Color("aca2bf"));
+            {
+                button.Modulate = new Color(1, 1, 1, 0.5f);
+            }
+            AddChild(button);
         }
         Show();
+    }
+
+    private static StyleBoxFlat ChoiceBox(float alpha, bool accentEdge)
+    {
+        var box = new StyleBoxFlat
+        {
+            BgColor = new Color(0.05f, 0.05f, 0.07f, alpha),
+            BorderColor = accentEdge ? UiKit.Accent : Colors.Transparent,
+        };
+        box.BorderWidthLeft = 3;
+        box.SetCornerRadiusAll(3);
+        box.ContentMarginLeft = 30;
+        box.ContentMarginRight = 24;
+        box.ContentMarginTop = 14;
+        box.ContentMarginBottom = 14;
+        return box;
     }
 }
