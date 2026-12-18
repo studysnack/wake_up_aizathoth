@@ -19,9 +19,9 @@ public partial class TitleScreen : ScreenBase
 
     /// <summary>로고 이미지를 따로 받으면 이 경로에 둔다(투명 PNG). 없으면 글꼴로 그린다.</summary>
     public const string LogoPath = "res://Art/Final/Backgrounds/title_logo.png";
-    public const string LogoItalicFontPath = "res://Scenes/Title/Fonts/CormorantGaramond-Italic-VF.ttf";
-    public const string LogoCapsFontPath = "res://Scenes/Title/Fonts/CormorantSC-Light.ttf";
-    public const string MenuFontPath = "res://Scenes/Title/Fonts/CormorantSC-Regular.ttf";
+    public const string LogoItalicFontPath = UiKit.ItalicFontPath;
+    public const string LogoCapsFontPath = UiKit.CapsLightFontPath;
+    public const string MenuFontPath = UiKit.CapsFontPath;
 
     /// <summary>로고 두 줄. 창 제목·제작진은 GameTitle("wake up aizathoth").</summary>
     public const string LogoTop = "wake up";
@@ -91,7 +91,7 @@ public partial class TitleScreen : ScreenBase
         _menu = GetNode<VBoxContainer>("Menu");
         _practicePanel = GetNode<PanelContainer>("PracticePanel");
         _practiceList = GetNode<VBoxContainer>("PracticePanel/PracticeList");
-        _menuFont = LoadFont(MenuFontPath, 8);
+        _menuFont = UiKit.LoadFont(MenuFontPath, 8);
         SetupBackground();
         SetupCharacter();
         SetupLogo();
@@ -176,24 +176,13 @@ public partial class TitleScreen : ScreenBase
         }
 
         // 로고 이미지가 없으면 글꼴로: 작은 이탤릭 "wake up"(빨강) 위에 자간 넓은 "AIZATHOTH", 아래 빨간 짧은 선.
-        _logo.AddChild(MakeLogoLine(LogoTop, LoadFont(LogoItalicFontPath, 0), 72, Accent, new Vector2(6, 0)));
-        _logo.AddChild(MakeLogoLine(LogoBottom, LoadFont(LogoCapsFontPath, 6), 118, Ink, new Vector2(0, 66)));
+        _logo.AddChild(MakeLogoLine(LogoTop, UiKit.LoadFont(LogoItalicFontPath, 0), 72, Accent, new Vector2(6, 0)));
+        _logo.AddChild(MakeLogoLine(LogoBottom, UiKit.LoadFont(LogoCapsFontPath, 6), 118, Ink, new Vector2(0, 66)));
         var rule = new ColorRect { Color = Accent, Position = new Vector2(8, 236), Size = new Vector2(150, 2), MouseFilter = MouseFilterEnum.Ignore };
         _logo.AddChild(rule);
     }
 
     /// <summary>글꼴을 불러와 자간(spacing)을 더한다. 파일이 없으면 null(기본 글꼴).</summary>
-    private static Font LoadFont(string path, int spacing)
-    {
-        if (!ResourceLoader.Exists(path))
-        {
-            return null;
-        }
-
-        var font = GD.Load<Font>(path);
-        return spacing == 0 ? font : new FontVariation { BaseFont = font, SpacingGlyph = spacing };
-    }
-
     private static Label MakeLogoLine(string text, Font font, int size, Color color, Vector2 position)
     {
         var label = new Label
@@ -307,10 +296,13 @@ public partial class TitleScreen : ScreenBase
 
     private void BuildPracticeList()
     {
-        _practicePanel.AddThemeStyleboxOverride("panel", UiKit.PanelStyle());
-        _practiceList.AddThemeConstantOverride("separation", (int)UiKit.Px(10));
-        _practiceList.AddChild(UiKit.MakeLabel("퍼즐 다시 보기", 32));
-        _practiceList.AddChild(UiKit.MakeLabel("입장 당시의 편성으로 다시 풉니다. 스토리 진행은 바뀌지 않습니다.", 16, UiKit.MutedText));
+        // 시작 화면 위에서는 어두운 카드 대신 같은 먹색 글자로(밝은 테마). 로고 자리를 대신 차지한다.
+        _practicePanel.Theme = UiKit.Light;
+        _practicePanel.AddThemeStyleboxOverride("panel", new StyleBoxEmpty());
+        _practiceList.AddThemeConstantOverride("separation", (int)UiKit.Px(4));
+        _practiceList.AddChild(UiKit.MakeHeading("퍼즐 다시 보기", "PUZZLES", light: true));
+        _practiceList.AddChild(UiKit.MakeLabel("입장 당시의 편성으로 다시 풉니다.\n스토리 진행은 바뀌지 않습니다.", 16, UiKit.InkMuted));
+        _practiceList.AddChild(UiKit.Spacer(10));
         foreach (string id in StoryOrder.Puzzles)
         {
             string stageId = id;
@@ -319,6 +311,9 @@ public partial class TitleScreen : ScreenBase
             _practiceList.AddChild(button);
         }
 
+        _practiceList.AddChild(UiKit.Spacer(10));
+        _practiceList.AddChild(UiKit.Divider(light: true));
+        _practiceList.AddChild(UiKit.Spacer(4));
         _practiceList.AddChild(UiKit.MakeButton("뒤로", () => ShowPracticeList(false), 420));
         _practicePanel.Visible = false;
     }
@@ -344,6 +339,7 @@ public partial class TitleScreen : ScreenBase
         _practicePanel.Visible = show;
         _menu.Visible = !show;
         _logo.Visible = !show;
+        UiKit.FadeIn(show ? _practicePanel : _menu, 0.18f);
         UiKit.FocusFirstButton(show ? _practiceList : _menu);
     }
 

@@ -16,9 +16,12 @@ public abstract partial class OverlayPanel : Control
 
     public void Bind(Main.Main shell) => _shell = shell;
 
+    private PanelContainer _panel;
+
     public override void _Ready()
     {
         ProcessMode = ProcessModeEnum.Always;
+        Theme = UiKit.Dark;
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         MouseFilter = MouseFilterEnum.Stop;
         Visible = false;
@@ -31,13 +34,12 @@ public abstract partial class OverlayPanel : Control
         AddChild(center);
         center.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 
-        var panel = new PanelContainer { CustomMinimumSize = new Vector2(UiKit.Px(PanelWidth), 0) };
-        panel.AddThemeStyleboxOverride("panel", UiKit.PanelStyle());
-        center.AddChild(panel);
+        _panel = new PanelContainer { CustomMinimumSize = new Vector2(UiKit.Px(PanelWidth), 0) };
+        center.AddChild(_panel);
 
         Content = new VBoxContainer();
-        Content.AddThemeConstantOverride("separation", (int)UiKit.Px(14));
-        panel.AddChild(Content);
+        Content.AddThemeConstantOverride("separation", (int)UiKit.Px(6));
+        _panel.AddChild(Content);
         BuildContent(Content);
     }
 
@@ -47,6 +49,7 @@ public abstract partial class OverlayPanel : Control
     {
         OnOpening();
         Visible = true;
+        UiKit.FadeIn(this);
         UiKit.FocusFirstButton(Content);
     }
 
