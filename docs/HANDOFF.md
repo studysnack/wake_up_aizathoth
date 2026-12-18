@@ -11,7 +11,7 @@
 | 트랙 | 브랜치 접두어 | 현재 단계 | 현재 브랜치 | 상태 | PR |
 |---|---|---|---|---|---|
 | A | `track-a/` | 2 (M3) | `track-a/m3-router` | M3 완료 · PR 병합 (M1 #1, M3 #2) | [#2](https://github.com/studysnack/wake_up_aizathoth/pull/2) |
-| B | `track-b/` | 1 (M4-a) | `track-b/m4a-story-data` | M4-a 완료 · PR 병합 대기 | — |
+| B | `track-b/` | 1 (M4-a) | `track-b/m4a-story-data` | M4-a 완료 · 원격 게시 대기 | — |
 
 단계 배치와 파일 소유권: `docs/MILESTONES.md` §트랙 배치. 편집 규칙: AGENTS.md §10.3.
 
@@ -72,7 +72,36 @@
 
 ## 트랙 B
 
-- **상태:** 1단계 M4-a 구현·검증 완료. PR 병합 대기.
+> ### 📌 트랙 A가 남긴 전달 사항 (사용자 지시로 기록, 2026-12-19) — **먼저 읽고 시작**
+> 이 블록은 트랙 B가 읽은 뒤 자기 절로 옮기거나 지워도 된다.
+>
+> **1. 그사이 바뀐 공통 규칙 (main에 반영됨, `git merge origin/main`으로 받는다)**
+> - **D-22 폴더:** 게임 스크립트 루트는 `Scripts/Game/`이 아니라 **`Game/`**이다. macOS는 대소문자를 구분하지 않아 `Scripts/`가 보호 구역 `scripts/`(verify.sh 폴더)와 같은 폴더가 된다. 예: `Game/Story/`, `Game/InGame/`, `Game/Characters/`, `Game/Puzzles/`. 네임스페이스는 그대로 `WakeUpAizathoth.Game.*`
+> - **D-23 음악 검사:** 재생 위치처럼 실제 소리가 필요한 검사는 headless `game-run`으로 확인할 수 없다(Dummy 드라이버). 별도 창 CLI(`Godot --path . <scene> --quit-after N`)나 에디터 `PlayScene`으로 확인한다
+> - **D-25 대사 음성 없음:** 대사를 소리로 읽어 주지 않는다(성우·TTS·낭독 없음, 텍스트 전용). 음성 파일·`Voice` 버스·음성 음량·립싱크를 만들지 않는다. `talk_sleepy`는 음성과 맞추지 않는 시각 동작
+> - **D-26 화면:** **16:10, 기준 해상도 1920×1200**(FHD 이상). 모든 화면 배치 좌표는 1920×1200 기준. 시작 배경 이미지 권장 2560×1600
+>
+> **2. 트랙 A가 만들어 main에 병합한 것 (M1 #1, M3 #2) — B 화면이 붙을 자리**
+> - **화면 계약:** 화면 루트는 `WakeUpAizathoth.Game.Main.ScreenBase`(`Control`)를 상속하고 `public override void Enter(string sceneId, RouteMode mode)`를 구현한다. 장면이 끝나면 `Finish(nextSceneId)`를 부른다. `Shell.State`(GameState), `Shell.Router`, `Shell.Confirm(...)`, `Shell.OpenSettings()`를 쓸 수 있다
+> - **경로:** `res://Scenes/Story/OpeningCutscene.tscn`(C01·C02), `res://Scenes/InGame/InGame.tscn`(D01~E01). 파일이 생기면 라우터가 `StubScreen` 대신 자동으로 쓴다. InGame은 D01→…→E01 동안 **같은 인스턴스에 `Enter`가 여러 번** 온다
+> - **퍼즐 완료 순서:** `Shell.State.ReportPuzzleResult(stageId, metric, value)` → `GetNode<MusicDirector>("/root/MusicDirector").MuteStem(stage.Mute)` → 0.6초 뒤 `Finish(stage.Next)`. 예시: `Game/Debug/StubScreen.cs`. Practice 모드면 라우터가 알아서 타이틀(연습 목록)로 돌린다
+> - **음악 편성**은 라우터가 장면 진입 때 적용한다(B가 `ApplyArrangement`를 부르지 않는다). P04 뒤 최종 정적은 `MusicDirector.BeginFinalSilence(3.0)` + 신호 `FinalSilenceFinished`
+> - **대사 속도:** `Shell.State.Settings.TextSpeedCps`(초당 글자 수). 설정 변경 신호 `GameState.SettingsChanged`
+> - **캐릭터 리그:** 타이틀이 `res://Scenes/Characters/AzathothRig.tscn`을 런타임에 불러와 루트의 `Play(string)`, `HasState(string)`을 **이름으로** 호출한다(`sleep_idle`, `awake_gaze`). 없으면 타이틀 자체 임시 도형을 쓴다
+> - **UI 도우미:** `Game/UI/UiKit.cs`(버튼·라벨·패널 모양, `UiKit.Scale = 1.5`)를 써도 된다. 파일 수정이 필요하면 "다른 트랙에 요청"에 적는다
+> - **Input Map**(트랙 A 소유, 이미 등록): `advance`=Space, `choice_1~3`=1~3·키패드, `pause`=Esc. Esc는 `Main`이 처리한다(열린 창부터 닫고, 없으면 일시정지). 더 필요한 액션은 요청에 적는다
+>
+> **3. 테스트 프로젝트(M4-a에서 B가 만드는 `tests/Core.Tests/Core.Tests.csproj`)**
+> - `tests/Core.Tests/`에 트랙 A 테스트 파일 3개(`ProgressTests.cs`, `SaveTests.cs`, `ManifestTests.cs`, 테스트 17개)가 **이미 있다**. csproj가 `tests/Core.Tests/*.cs`를 컴파일하면 함께 돈다. A는 xunit 2.9.3, Microsoft.NET.Test.Sdk 17.14.1, xunit.runner.visualstudio 3.1.4로 17/17 통과를 확인했다
+> - 네임스페이스 `WakeUpAizathoth.Core.Tests`, 도우미 클래스 `ProgressTestPaths`(저장소 루트 찾기)는 A 것이다. 같은 이름을 만들지 않는다
+> - `Core/**/*.cs`를 링크하면 `Core/Progress/`(System.Text.Json 사용)도 함께 컴파일된다
+>
+> **4. Git·편집기**
+> - 원격 `track-b/m4a-story-data`는 아직 커밋이 없어서 트랙 A가 main 최신(D-25·D-26 포함)으로 **앞당겨 두었다**. 로컬에 push 안 한 커밋이 있어 push가 거부되면 `git pull --no-rebase origin track-b/m4a-story-data` 후 다시 push한다
+> - `project.godot`은 트랙 A 소유다. B의 에디터가 바꿔 놓았으면 커밋 전에 `git restore project.godot`
+> - 트랙 A 파일의 `.uid`는 이미 커밋되어 있다. B 에디터에서 A 파일의 새 `.uid`가 생기면 커밋하지 말고 지운다
+
+- **상태:** 1단계 M4-a 구현·검증 완료. 커밋과 푸시 승인 후 GitHub 인증 대기.
 - **마지막 갱신:** 2026-12-19 · Codex (GPT-6)
 - **다음 작업:** PR 병합과 2단계 승인 후 최신 `main`에서 퍼즐 파일 도착 여부와 Q-18 확정 여부를 확인한다. MILESTONES 트랙 배치에 따라 M2 또는 M4-b를 선택한다.
 - **완료:**
@@ -257,4 +286,6 @@ MCP: `ping` → `script-build` → `game-run`(scene, seconds) → `rql-query`(`a
 | 2026-12-19 | Claude Code (Opus 5.5) · main | 사용자 지시: 대사 음성 없음(D-25)을 AGENTS §1·ARCHITECTURE §5.2·결정 로그에 반영, 모든 브랜치에 전달 | main 커밋·push, 트랙 브랜치에 반영 |
 | 2026-12-19 | Claude Code (Opus 5.5) · main | 사용자 지시: 화면 16:10, 1920×1200(FHD 이상)(D-26)을 AGENTS §1·ARCHITECTURE §1·§7·§10.2·MILESTONES에 반영, 모든 브랜치에 전달 | main 커밋·push, 트랙 브랜치에 반영. 실제 설정은 M3 PR |
 | 2026-12-19 | Claude Code (Opus 5.5) · track-a/m3-router | M3: Core/Progress + 테스트 17개, GameState·SaveStore·SceneRouter·Main, 타이틀·설정·일시정지·확인창·제작진, StubScreen, ScenarioRunner(시나리오 4개), 1920×1200 배치, Input Map, MusicDirector 종료 정리 | verify PASS, 테스트 17/17(임시 프로젝트), SCENARIO_DONE passed=4 failed=0, 에러·경고 0 |
+| 2026-12-19 | Claude Code (Opus 5.5) · main | 사용자 지시: 트랙 B 절 맨 위에 트랙 A의 전달 사항(D-22~26, 화면·퍼즐·리그 계약, 테스트 프로젝트 주의, Git) 기록, 트랙 B 브랜치에 전달 | main 커밋·push |
 | 2026-12-19 | Codex (GPT-6) · track-b/m4a-story-data | 승인된 M4-a 대본 데이터, 순수 C# 모델과 진행 로직, xUnit 프로젝트 및 필수 테스트 9개 구현 | `[verify] PASS`, 9/9 통과. 사용자 지시로 커밋·푸시 보류. PR 미생성 |
+| 2026-12-19 | Codex (GPT-6) · track-b/m4a-story-data | M4-a 커밋·푸시 승인. M3와 트랙 A 전달 사항 반영 | [verify] PASS, M4-a 9개 + M3 17개 통과. 로컬 커밋 완료. GitHub 인증 후 PR 게시 예정 |
