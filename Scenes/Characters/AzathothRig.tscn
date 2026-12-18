@@ -10,5 +10,6 @@ RigbySkeleton = NodePath("RigbySkeleton")
 skeleton_file = "res://Art/Final/Characters/Azathoth/aiza.skel"
 atlas_file = "res://Art/Final/Characters/Azathoth/aiza.atlas"
 animation = "animation"
+speed = 0.5
 position = Vector2(-40, 360)
 scale = Vector2(0.3, 0.3)
