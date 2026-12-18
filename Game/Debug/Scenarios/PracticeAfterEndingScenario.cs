@@ -33,6 +33,9 @@ public sealed class PracticeAfterEndingScenario : IScenario
         context.Check(title.PracticeButton.Visible, "practice button should be visible after ending");
         ScenarioContext.Press(title.PracticeButton);
         context.Check(title.IsPracticeListOpen, "practice list should open");
+        await context.Frame();
+        await context.Frame();
+        PreviewStoryScenario.Shot(context, "practice_list", Name);
         ScenarioContext.Press(title.GetPracticeButton("P02"));
 
         if (!await context.WaitScene("P02"))
