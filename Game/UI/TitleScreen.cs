@@ -101,22 +101,18 @@ public partial class TitleScreen : ScreenBase
             return;
         }
 
-        // 시안의 흰 바탕에 맞춘 임시 배경(흰색 → 옅은 회색).
-        var gradient = new Gradient();
-        gradient.SetColor(0, new Color(1.0f, 1.0f, 1.0f));
-        gradient.SetColor(1, new Color(0.88f, 0.88f, 0.90f));
+        // 시안의 깨끗한 흰 바탕.
+        var white = new Gradient();
+        white.SetColor(0, Colors.White);
+        white.SetColor(1, Colors.White);
         _background.Texture = new GradientTexture2D
         {
-            Gradient = gradient,
+            Gradient = white,
             FillFrom = new Vector2(0, 0),
             FillTo = new Vector2(0, 1),
-            Width = 64,
-            Height = 64,
+            Width = 16,
+            Height = 16,
         };
-        Label label = UiKit.MakeLabel("BACKGROUND", 18, new Color(0.55f, 0.55f, 0.58f));
-        label.AutowrapMode = TextServer.AutowrapMode.Off;
-        label.Position = new Vector2(1680, 1140);
-        _background.AddChild(label);
     }
 
     private void SetupCharacter()
@@ -124,11 +120,15 @@ public partial class TitleScreen : ScreenBase
         _characterSlot.MouseFilter = MouseFilterEnum.Ignore;
         if (ResourceLoader.Exists(RigPath))
         {
+            // CanvasGroup으로 파츠를 먼저 불투명 합성한 뒤 전체를 반투명 처리해 관절 겹침 비침을 없앤다.
+            var group = new CanvasGroup { SelfModulate = new Color(1, 1, 1, 0.42f) };
+            _characterSlot.AddChild(group);
             _rig = GD.Load<PackedScene>(RigPath).Instantiate();
-            _characterSlot.AddChild(_rig);
+            group.AddChild(_rig);
             if (_rig is Node2D rig2D)
             {
-                rig2D.Position = _characterSlot.Size / 2.0f;
+                rig2D.Scale = new Vector2(2.80f, 2.80f);
+                rig2D.Position = new Vector2(387, 1157);
             }
 
             return;

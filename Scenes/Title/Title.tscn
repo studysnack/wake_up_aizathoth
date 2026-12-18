@@ -21,23 +21,21 @@ stretch_mode = 6
 
 [node name="CharacterSlot" type="Control" parent="." unique_id=2106181912]
 anchors_preset = 0
-offset_left = 120.0
-offset_top = 40.0
-offset_right = 1200.0
+offset_right = 1920.0
 offset_bottom = 1200.0
 mouse_filter = 2
 
 [node name="Logo" type="Control" parent="." unique_id=1335087097]
 anchors_preset = 0
-offset_left = 1090.0
-offset_top = 155.0
-offset_right = 1860.0
-offset_bottom = 555.0
+offset_left = 670.0
+offset_top = 130.0
+offset_right = 1730.0
+offset_bottom = 680.0
 mouse_filter = 2
 
 [node name="Menu" type="VBoxContainer" parent="." unique_id=447235918]
 layout_mode = 0
-offset_left = 1140.0
-offset_top = 600.0
-offset_right = 1780.0
-offset_bottom = 1080.0
+offset_left = 1160.0
+offset_top = 730.0
+offset_right = 1740.0
+offset_bottom = 1140.0
