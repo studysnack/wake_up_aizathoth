@@ -60,8 +60,8 @@ public partial class BedroomStage : Control
         // 2) 리깅된 아자토스 캐릭터 (배경 위, 테이블 아래).
         Rig = GD.Load<PackedScene>("res://Scenes/Characters/AzathothRig.tscn").Instantiate<CharacterRig>();
         AddChild(Rig);
-        Rig.Position = new Vector2(1250, 770);
-        Rig.Scale = new Vector2(1.52f, 1.52f);
+        Rig.Position = new Vector2(1225, 965);
+        Rig.Scale = new Vector2(2.36f, 2.36f);
         Rig.Visible = hasSeparatedBg;
 
         // 3) 앞쪽 나무 테이블 (캐릭터보다 위 레이어! 1280x207 → 1920x311, y=889~1200).
