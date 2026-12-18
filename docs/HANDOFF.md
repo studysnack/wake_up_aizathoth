@@ -105,7 +105,7 @@
   - **D-A09** `MusicDirector`는 스템 WAV의 C# 래퍼를 `SetSyncStream` 직후 `Dispose`하고, `_ExitTree`에서 재생기를 정리한다. 짧은 실행(45프레임)에서 종료 시 "10 ObjectDB instances leaked / 4 resources still in use"가 나던 것을 없앴다(3회 실행 모두 0). `--write-movie` 녹화 모드에서는 여전히 나오지만 화면 확인용 도구 경로에만 해당한다
 
 ### 트랙 A — 진행 중 (2026-12-19, 토큰 소진으로 다른 에이전트가 이어 받음)
-- 브랜치 `track-a/m5a-prep`, **커밋은 되어 있고 PR은 아직 없음**(아래 '이어서 할 일' 1)
+- 브랜치 `track-a/m5a-prep`, PR #7로 main 병합 완료(310c934, 트랙 B M4-a 포함). 아래 1은 다음 변경부터 같은 순서로
 - 이번에 한 것(D-A15): UiKit 테마, 일시정지·설정(소리/대사/화면 구역, 값 표시 %, 스위치)·확인창·제작진(역할/내용 표) 재디자인, 창 열림 0.14초 페이드, 퍼즐 목록 밝은 테마, 미리보기 대사창·선택지 판·▼ 다음 표시·오른쪽 위 띠·퍼즐 패널 머리글
 - 버그 수정: 일시정지 위에서 설정을 열면 설정이 뒤에 깔리던 것(`Main.Show`가 맨 위로 이동), 창을 열 때 첫 버튼 포커스가 안 가던 것(`UiKit.FocusFirstButton` 재귀가 다른 화면의 포커스 때문에 일찍 멈춤)
 - 시나리오에 화면 저장 추가: 창 실행이면 `user://scenarios/{pause_settings,practice_after_ending,preview_story}/*.png` (`PreviewStoryScenario.Shot`)
@@ -343,4 +343,4 @@ MCP: `ping` → `script-build` → `game-run`(scene, seconds) → `rql-query`(`a
 | 2026-12-19 | Codex (GPT-6) · track-b/m4a-story-data | M4-a 커밋·푸시 승인. M3와 트랙 A 전달 사항 반영 | [verify] PASS, M4-a 9개 + M3 17개 통과. 로컬 커밋 완료. GitHub 인증 후 PR 게시 예정 |
 | 2026-12-19 | Codex (GPT-6) · track-b/m4a-story-data | GitHub 인증 완료, 트랙 A M5-a 준비분 반영 | M4-a 9개, M3 17개, 파형 2개를 포함한 통합 검증 |
 | 2026-12-19 | Codex (GPT-6) · track-b/m4a-story-data | M4-a 검증 사본에서 [verify] PASS, 28개 통과. 브랜치 푸시 후 [PR #4](https://github.com/studysnack/wake_up_aizathoth/pull/4) 생성 | main 병합 대기. M2는 사용자 지시로 퍼즐 자료 도착까지 보류 |
-| 2026-12-19 | Claude Code (Opus 5.5) · track-a/m5a-prep | UI 공통 디자인(UiKit 테마, 고운바탕, 오버레이·퍼즐 목록·미리보기 재디자인), 오버레이 겹침·포커스 버그 수정, 시나리오 화면 저장. 토큰 소진으로 정리 | verify PASS, 창 실행 ScenarioRunner 5/5(마지막 수정 전), PR 미생성 |
+| 2026-12-19 | Claude Code (Opus 5.5) · track-a/m5a-prep | UI 공통 디자인(UiKit 테마, 고운바탕, 오버레이·퍼즐 목록·미리보기 재디자인), 오버레이 겹침·포커스 버그 수정, 시나리오 화면 저장. 토큰 소진으로 정리 | verify PASS, 창 실행 ScenarioRunner 5/5, PR #7 병합 |
