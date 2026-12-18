@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Godot;
 
 namespace WakeUpAizathoth.Game.UI;
@@ -28,6 +29,7 @@ public abstract partial class OverlayPanel : Control
         Visible = false;
 
         _dim = new ColorRect { Color = UiKit.DimColor, MouseFilter = MouseFilterEnum.Stop };
+        _dim.Connect(Control.SignalName.GuiInput, Callable.From<InputEvent>(OnDimGuiInput));
         AddChild(_dim);
         _dim.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 
@@ -46,12 +48,80 @@ public abstract partial class OverlayPanel : Control
 
     protected virtual float PanelWidth => 480.0f;
 
+    /// <summary>열릴 때 기본으로 포커스를 줄 컨트롤. null이면 첫 버튼.</summary>
+    protected virtual Control InitialFocus => null;
+
+    /// <summary>어두운 바깥 영역을 클릭하면 닫을지 여부(확인창은 실수 방지를 위해 false).</summary>
+    protected virtual bool DismissOnDimClick => true;
+
     public void Open()
     {
         OnOpening();
         Visible = true;
         UiKit.FadeIn(this);
-        UiKit.FocusFirstButton(Content);
+        TrapVerticalFocus();
+        Focus();
+    }
+
+    public void Focus()
+    {
+        if (InitialFocus != null && InitialFocus.IsVisibleInTree() && InitialFocus.FocusMode != FocusModeEnum.None)
+        {
+            InitialFocus.GrabFocus();
+            return;
+        }
+
+        if (!UiKit.FocusFirstButton(Content))
+        {
+            var focusables = new List<Control>();
+            CollectFocusables(Content, focusables);
+            if (focusables.Count > 0)
+            {
+                focusables[0].GrabFocus();
+            }
+        }
+    }
+
+    private void OnDimGuiInput(InputEvent @event)
+    {
+        if (DismissOnDimClick && @event is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left })
+        {
+            AcceptEvent();
+            Cancel();
+        }
+    }
+
+    /// <summary>모달 상하 끝에서 포커스가 뒤쪽 화면으로 빠져나가지 않게 순환시킨다.</summary>
+    private void TrapVerticalFocus()
+    {
+        var focusables = new List<Control>();
+        CollectFocusables(Content, focusables);
+        if (focusables.Count < 2)
+        {
+            return;
+        }
+
+        Control first = focusables[0];
+        Control last = focusables[^1];
+        first.FocusNeighborTop = first.GetPathTo(last);
+        last.FocusNeighborBottom = last.GetPathTo(first);
+    }
+
+    private static void CollectFocusables(Node root, List<Control> results)
+    {
+        foreach (Node child in root.GetChildren())
+        {
+            if (child is Control control && control.Visible)
+            {
+                bool disabled = control is BaseButton { Disabled: true };
+                if (!disabled && control.FocusMode != FocusModeEnum.None)
+                {
+                    results.Add(control);
+                }
+
+                CollectFocusables(control, results);
+            }
+        }
     }
 
     /// <summary>뒤쪽 창의 어둡게 덮기를 끈다. 입력은 계속 막는다(투명하게만 바뀜).</summary>

@@ -47,5 +47,7 @@ public partial class CreditsPanel : OverlayPanel
         content.AddChild(UiKit.Divider());
         content.AddChild(UiKit.Spacer(4));
         content.AddChild(UiKit.MakeButton("닫기", Close));
+        content.AddChild(UiKit.Spacer(4));
+        content.AddChild(UiKit.MakeLabel("Esc  닫기", 14, UiKit.MutedText));
     }
 }
