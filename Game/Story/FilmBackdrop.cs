@@ -21,7 +21,7 @@ public partial class FilmBackdrop : Control
 
     public override void _Draw()
     {
-        var gold = DialoguePanel.Gold;
+        var gold = new Color("f5cf91");
         bool extinction = FrameId is "E01.011" or "E01.012";
         DrawRect(new(0,0,1920,1200),new("0a0d1f"));
         if (FrameId is "E01.012" or "C02.010")

@@ -2,6 +2,7 @@ using Godot;
 using WakeUpAizathoth.Core.Progress;
 using WakeUpAizathoth.Game.Debug;
 using WakeUpAizathoth.Game.Story;
+using WakeUpAizathoth.Game.UI;
 
 namespace WakeUpAizathoth.Game.InGame;
 
@@ -35,21 +36,34 @@ public partial class InGame : StubScreen
         _ending.Hide();
         Player.Name = "DialogueLayer";
         AddChild(Player);
-        Theme = Player.Theme;
+        Theme = UiKit.Dark;
         Player.SceneDone += OnDone;
         Player.Presented += OnPresented;
         _puzzles.Name = "PuzzleLayer";
         AddChild(_puzzles);
         _puzzles.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         _puzzles.MouseFilter = MouseFilterEnum.Ignore;
-        _stageText = DialoguePanel.Caption(_puzzles,new(74,679),new(824,155),30,DialoguePanel.Gold);
-        _stageText.HorizontalAlignment = HorizontalAlignment.Center;
-        _preview = DialoguePanel.ActionButton(_puzzles,"침실 변화 미리 보기",new(260,966),new(446,78), Preview);
-        _records = DialoguePanel.ActionButton(this,"고장 기록",new(1230,28),new(196,68),ToggleRecords);
+
+        // 트랙 A StubScreen 퍼즐 패널과 동일한 UiKit.Dark 디자인.
+        var puzzleCard = new PanelContainer { Position = new Vector2(60, 260), Size = new Vector2(900, 580) };
+        puzzleCard.AddThemeStyleboxOverride("panel", UiKit.PanelStyle());
+        _puzzles.AddChild(puzzleCard);
+        var column = new VBoxContainer();
+        column.AddThemeConstantOverride("separation", 12);
+        puzzleCard.AddChild(column);
+        VBoxContainer heading = UiKit.MakeHeading("", "PUZZLE");
+        _stageText = heading.GetChild<Label>(1);
+        column.AddChild(heading);
+        column.AddChild(UiKit.MakeLabel("실제 퍼즐은 M2 자료 도착 후 연결됩니다.", 17, UiKit.MutedText));
+        column.AddChild(new Control { SizeFlagsVertical = SizeFlags.ExpandFill });
+        _preview = UiKit.MakeButton("침실 변화 미리 보기", Preview, 360);
+        column.AddChild(_preview);
+
+        _records = DialoguePanel.ActionButton(this, "고장 기록", new(1560, 24), new(154, 54), ToggleRecords);
         _records.Hide();
         if (Shell != null)
         {
-            _pause = DialoguePanel.ActionButton(this,"일시정지",new(1702,28),new(174,66),Shell.OpenPause);
+            _pause = DialoguePanel.ActionButton(this, "일시정지", new(1726, 24), new(154, 54), Shell.OpenPause);
             Player.HistoryVisibilityChanged += OnHistoryVisibilityChanged;
         }
         _puzzles.Hide();
