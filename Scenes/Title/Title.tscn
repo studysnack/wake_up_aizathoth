@@ -21,8 +21,9 @@ stretch_mode = 6
 
 [node name="CharacterSlot" type="Control" parent="." unique_id=2106181912]
 anchors_preset = 0
+offset_left = 120.0
 offset_top = 40.0
-offset_right = 1080.0
+offset_right = 1200.0
 offset_bottom = 1200.0
 mouse_filter = 2
 
