@@ -11,7 +11,7 @@
 | 트랙 | 브랜치 접두어 | 현재 단계 | 현재 브랜치 | 상태 | PR |
 |---|---|---|---|---|---|
 | A | `track-a/` | 1 (M1) | `track-a/m1-audio` | M1 완료 · PR 병합 | [#1](https://github.com/studysnack/wake_up_aizathoth/pull/1) |
-| B | `track-b/` | 1 (M4-a) | `track-b/m4a-story-data` (원격에 생성됨) | 승인 대기 | — |
+| B | `track-b/` | 1 (M4-a) | `track-b/m4a-story-data` | M4-a 완료 · PR 병합 대기 | — |
 
 단계 배치와 파일 소유권: `docs/MILESTONES.md` §트랙 배치. 편집 규칙: AGENTS.md §10.3.
 
@@ -53,14 +53,21 @@
 
 ## 트랙 B
 
-- **상태:** 1단계 M4-a 승인 대기 (미착수)
-- **마지막 갱신:** 2026-12-19 · 세팅(Claude Code)
-- **다음 작업:** 아래 §6 "트랙 B 다음 작업: M4-a"
-- **완료:** —
-- **진행 중 / 블로커:** —
+- **상태:** 1단계 M4-a 구현·검증 완료. PR 병합 대기.
+- **마지막 갱신:** 2026-12-19 · Codex (GPT-6)
+- **다음 작업:** PR 병합과 2단계 승인 후 최신 `main`에서 퍼즐 파일 도착 여부와 Q-18 확정 여부를 확인한다. MILESTONES 트랙 배치에 따라 M2 또는 M4-b를 선택한다.
+- **완료:**
+  - `data/dialogue.json`에 대본 부록 B 154행을 반영했다. 11개 장면에 본문 121개(퍼즐 메모 8개 포함), 선택지 묶음 2개와 옵션 6개를 담았다. 분기 6개는 `branches`, 경로 지시는 `then`으로 표현했다.
+  - `Core/Story/DialogueModel.cs`와 `StoryCursor.cs`로 대본 로딩, 진행, 읽은 대사·독백 기록, 선택지 복귀·재선택과 고장 기록 활성화를 구현했다. Godot에서 두 파일의 `.uid`를 생성했다.
+  - `tests/Core.Tests/Core.Tests.csproj`는 net10.0에서 `Core/**/*.cs`를 링크한다. SDK 10.0.405 기본 템플릿의 xunit 2.9.3, xunit.runner.visualstudio 3.1.4, Microsoft.NET.Test.Sdk 17.14.1, coverlet.collector 6.0.4를 사용한다.
+  - `./scripts/verify.sh` → `[verify] PASS` (exit 0). 보호 579개, JSON 2개, 빌드 경고 0개. `dotnet test tests/Core.Tests/Core.Tests.csproj --list-tests`와 M4 Pass 1의 9개 이름 일치. 계약 3개·진행 6개 통과, 실패 0개, 건너뜀 0개.
+  - `.tscn`, `project.godot` 변경 없음. M4-a는 순수 C#·JSON 범위로 `game-run` 미실행.
+- **진행 중 / 블로커:** 개발 블로커 없음. 이 클론에는 `godot-csharp` 스킬이 없어 AGENTS.md §3과 ARCHITECTURE §5.2·§6.1에 따랐다. 스킬 동기화는 하지 않았다.
 - **다른 트랙에 요청:** —
 - **문서 변경 제안:** —
-- **트랙 결정 (D-B..):** —
+- **트랙 결정 (D-B..):**
+  - **D-B01** Q-01·Q-02 기본값을 적용했다. D01.001~014는 자동 진행하고 CH1에서 멈춘다. C02.001의 `music:silence`는 음악만 끄고, C02.004의 `music:arrangement`에서 bell 네 음으로 시작하는 전체 편성을 적용한다.
+  - **D-B02** D03.025를 넘기면 고장 기록을 열 수 있다. D03.026의 `rig:turn_over`는 자동 연출이며 완료 후 P01로 넘긴다. 퍼즐 메모는 대화로 진행하지 않는다. T1.001은 `ending` 모드의 마지막 지시로 보존했다.
 
 ---
 
@@ -230,3 +237,4 @@ MCP: `ping` → `script-build` → `game-run`(scene, seconds) → `rql-query`(`a
 | 2026-12-19 | Claude Code (Opus 5.5) · main | 사용자 위임: PR #1 병합, 문서의 `Scripts/Game/` → `Game/`(D-22), M1 조건 4를 실제 오디오 실행 기준으로 수정(D-23), 트랙 A M3 선착수 기록(D-24) | main에 커밋·push |
 | 2026-12-19 | Claude Code (Opus 5.5) · main | 사용자 지시: 대사 음성 없음(D-25)을 AGENTS §1·ARCHITECTURE §5.2·결정 로그에 반영, 모든 브랜치에 전달 | main 커밋·push, 트랙 브랜치에 반영 |
 | 2026-12-19 | Claude Code (Opus 5.5) · main | 사용자 지시: 화면 16:10, 1920×1200(FHD 이상)(D-26)을 AGENTS §1·ARCHITECTURE §1·§7·§10.2·MILESTONES에 반영, 모든 브랜치에 전달 | main 커밋·push, 트랙 브랜치에 반영. 실제 설정은 M3 PR |
+| 2026-12-19 | Codex (GPT-6) · track-b/m4a-story-data | 승인된 M4-a 대본 데이터, 순수 C# 모델과 진행 로직, xUnit 프로젝트 및 필수 테스트 9개 구현 | `[verify] PASS`, 9/9 통과. 사용자 지시로 커밋·푸시 보류. PR 미생성 |

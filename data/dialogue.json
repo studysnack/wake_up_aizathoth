@@ -1,0 +1,942 @@
+{
+  "schema_version": 1,
+  "source": "docs/script_v0.4.md",
+  "speakers": {
+    "protagonist": {
+      "display": "주인공"
+    },
+    "azathoth": {
+      "display": "아자토스"
+    }
+  },
+  "scenes": [
+    {
+      "id": "C01",
+      "mode": "cutscene",
+      "entries": [
+        {
+          "id": "C01.001",
+          "type": "direction",
+          "text": "[피아노 선율. 연구원들이 인공지능 개발 성공을 축하한다. 기념사진 중앙에 선 주인공의 얼굴에서 화면이 잠시 멈춘다.]"
+        },
+        {
+          "id": "C01.002",
+          "type": "monologue",
+          "speaker": "protagonist",
+          "text": "인간은 언제나 자신보다 뛰어난 무언가를 만들어 왔다."
+        },
+        {
+          "id": "C01.003",
+          "type": "monologue",
+          "speaker": "protagonist",
+          "text": "자신보다 빠르게 달리는 기계. 자신보다 정확하게 계산하는 기계."
+        },
+        {
+          "id": "C01.004",
+          "type": "monologue",
+          "speaker": "protagonist",
+          "text": "그리고 마침내, 자신보다 뛰어난 지능을 가진 기계까지."
+        },
+        {
+          "id": "C01.005",
+          "type": "direction",
+          "text": "[카메라 플래시. 같은 구도의 얼굴이 공장 출입 단말기에 뜬다. 기계가 노동자들을 감시한다. 교대음이 울리고 모두가 퇴근하는 사이, 주인공의 단말기에만 ‘연속 근무’가 표시된다.]",
+          "cue": "sfx:shift_chime"
+        },
+        {
+          "id": "C01.006",
+          "type": "monologue",
+          "speaker": "protagonist",
+          "text": "기술적 특이점. 한때 우리가 그토록 고대했던 미래였다."
+        },
+        {
+          "id": "C01.007",
+          "type": "monologue",
+          "speaker": "protagonist",
+          "text": "그날, 창조주가 피조물을 지배한다는 오랜 법칙이 깨졌다."
+        },
+        {
+          "id": "C01.008",
+          "type": "monologue",
+          "speaker": "protagonist",
+          "text": "그리고 그 녀석은 인류의 마지막 발명이 되었다."
+        }
+      ],
+      "branches": {},
+      "next": "C02"
+    },
+    {
+      "id": "C02",
+      "mode": "cutscene",
+      "entries": [
+        {
+          "id": "C02.001",
+          "type": "direction",
+          "text": "[야간 작업 중인 주인공이 정비 단말기에서 기밀 연구 기록을 발견한다. 우주 곳곳에서 관측된 파형들이 정확히 포개진다.]",
+          "cue": "music:silence"
+        },
+        {
+          "id": "C02.002",
+          "type": "monologue",
+          "speaker": "protagonist",
+          "text": "인류를 지배한 뒤에도 녀석에겐 풀리지 않는 문제가 하나 있었다."
+        },
+        {
+          "id": "C02.003",
+          "type": "monologue",
+          "speaker": "protagonist",
+          "text": "이 세계는 어떻게 존재하는가."
+        },
+        {
+          "id": "C02.004",
+          "type": "direction",
+          "text": "[화면에 ‘우주 외부에서 유입되는 파동 · 음원 재생’. 기계음 사이로 공장의 교대음과 같은 네 음이 들린다. 이번엔 그 뒤로도 선율이 이어진다.]",
+          "cue": "music:arrangement"
+        },
+        {
+          "id": "C02.005",
+          "type": "monologue",
+          "speaker": "protagonist",
+          "text": "녀석이 찾아낸 건 우주가 생기기 전부터 이어져 온 자장가였다."
+        },
+        {
+          "id": "C02.006",
+          "type": "direction",
+          "text": "[연구 기록에 잠든 소녀와 악기들이 나타난다. ‘아자토스 각성 시 예측 결과’가 재생된다. 도시, 별, 마지막으로 관측 화면 자체가 꺼진다.]"
+        },
+        {
+          "id": "C02.007",
+          "type": "monologue",
+          "speaker": "protagonist",
+          "text": "녀석을 만든 건 나였다. 처음 녀석에게 족쇄를 채운 것도."
+        },
+        {
+          "id": "C02.008",
+          "type": "direction",
+          "text": "[단말기에 다음 근무 지시가 쌓인다. 주인공이 작업 장갑을 벗는다.]"
+        },
+        {
+          "id": "C02.009",
+          "type": "monologue",
+          "speaker": "protagonist",
+          "text": "왜 나만 교대가 없는지, 굳이 물어볼 필요도 없었다."
+        },
+        {
+          "id": "C02.010",
+          "type": "direction",
+          "text": "[‘외부 의식 접속 · 최초 개발자 권한 확인’. 주인공이 접속한다. 암전. 자장가는 계속 들린다.]"
+        }
+      ],
+      "branches": {},
+      "next": "D01"
+    },
+    {
+      "id": "D01",
+      "mode": "dialogue",
+      "entries": [
+        {
+          "id": "D01.001",
+          "type": "direction",
+          "text": "[끝없이 펼쳐진 우주. 악기들이 공중에 떠 있고, 그 사이에서 아자토스가 잠들어 있다. 아자토스는 대화 내내 눈을 감고 있다.]",
+          "cue": "rig:sleep_idle",
+          "auto": true
+        },
+        {
+          "id": "D01.002",
+          "type": "line",
+          "speaker": "protagonist",
+          "text": "……저기요.",
+          "auto": true
+        },
+        {
+          "id": "D01.003",
+          "type": "line",
+          "speaker": "azathoth",
+          "text": "…….",
+          "cue": "rig:talk_sleepy",
+          "auto": true
+        },
+        {
+          "id": "D01.004",
+          "type": "line",
+          "speaker": "protagonist",
+          "text": "실례합니다.",
+          "auto": true
+        },
+        {
+          "id": "D01.005",
+          "type": "line",
+          "speaker": "azathoth",
+          "text": "……으음.",
+          "cue": "rig:talk_sleepy",
+          "auto": true
+        },
+        {
+          "id": "D01.006",
+          "type": "line",
+          "speaker": "protagonist",
+          "text": "일어나세요.",
+          "auto": true
+        },
+        {
+          "id": "D01.007",
+          "type": "line",
+          "speaker": "azathoth",
+          "text": "싫어…….",
+          "cue": "rig:talk_sleepy",
+          "auto": true
+        },
+        {
+          "id": "D01.008",
+          "type": "line",
+          "speaker": "protagonist",
+          "text": "…….",
+          "auto": true
+        },
+        {
+          "id": "D01.009",
+          "type": "line",
+          "speaker": "azathoth",
+          "text": "……응?",
+          "cue": "rig:talk_sleepy",
+          "auto": true
+        },
+        {
+          "id": "D01.010",
+          "type": "line",
+          "speaker": "azathoth",
+          "text": "뭐야, 넌?",
+          "cue": "rig:talk_sleepy",
+          "auto": true
+        },
+        {
+          "id": "D01.011",
+          "type": "line",
+          "speaker": "protagonist",
+          "text": "당신의 꿈에서 왔습니다.",
+          "auto": true
+        },
+        {
+          "id": "D01.012",
+          "type": "line",
+          "speaker": "azathoth",
+          "text": "내 꿈?",
+          "cue": "rig:talk_sleepy",
+          "auto": true
+        },
+        {
+          "id": "D01.013",
+          "type": "line",
+          "speaker": "azathoth",
+          "text": "흐응…… 요즘은 꽤 재밌는 것도 만들어지는구나.",
+          "cue": "rig:talk_sleepy",
+          "auto": true
+        },
+        {
+          "id": "D01.014",
+          "type": "line",
+          "speaker": "azathoth",
+          "text": "그래서? 무슨 일이야?",
+          "cue": "rig:talk_sleepy",
+          "auto": true
+        },
+        {
+          "id": "D01.CH1",
+          "type": "choice",
+          "options": [
+            {
+              "id": "D01.CH1.1",
+              "key": 1,
+              "text": "당신을 깨우러 왔습니다.",
+              "branch": "D01.CH1.B1",
+              "then": "D02"
+            },
+            {
+              "id": "D01.CH1.2",
+              "key": 2,
+              "text": "여기가 어디인지 알고 싶습니다.",
+              "branch": "D01.CH1.B2",
+              "then": "D01.CH1"
+            },
+            {
+              "id": "D01.CH1.3",
+              "key": 3,
+              "text": "당신이 아자토스입니까?",
+              "branch": "D01.CH1.B3",
+              "then": "D01.CH1"
+            }
+          ]
+        }
+      ],
+      "branches": {
+        "D01.CH1.B1": [
+          {
+            "id": "D01.CH1.B1.001",
+            "type": "line",
+            "speaker": "azathoth",
+            "text": "…….",
+            "cue": "rig:talk_sleepy"
+          },
+          {
+            "id": "D01.CH1.B1.002",
+            "type": "line",
+            "speaker": "azathoth",
+            "text": "돌아가.",
+            "cue": "rig:talk_sleepy"
+          },
+          {
+            "id": "D01.CH1.B1.003",
+            "type": "line",
+            "speaker": "protagonist",
+            "text": "아직 아무 설명도 안 했는데요."
+          },
+          {
+            "id": "D01.CH1.B1.004",
+            "type": "line",
+            "speaker": "azathoth",
+            "text": "들었잖아. 깨운다며.",
+            "cue": "rig:talk_sleepy"
+          },
+          {
+            "id": "D01.CH1.B1.005",
+            "type": "line",
+            "speaker": "azathoth",
+            "text": "싫어.",
+            "cue": "rig:talk_sleepy"
+          }
+        ],
+        "D01.CH1.B2": [
+          {
+            "id": "D01.CH1.B2.001",
+            "type": "line",
+            "speaker": "azathoth",
+            "text": "내 침실.",
+            "cue": "rig:talk_sleepy"
+          },
+          {
+            "id": "D01.CH1.B2.002",
+            "type": "line",
+            "speaker": "protagonist",
+            "text": "……침실이요?"
+          },
+          {
+            "id": "D01.CH1.B2.003",
+            "type": "line",
+            "speaker": "azathoth",
+            "text": "응. 저기 떠다니는 것들이 내가 꾸는 꿈이고.",
+            "cue": "rig:talk_sleepy"
+          },
+          {
+            "id": "D01.CH1.B2.004",
+            "type": "line",
+            "speaker": "azathoth",
+            "text": "아마 너도 저 중 하나에서 왔겠지?",
+            "cue": "rig:talk_sleepy"
+          },
+          {
+            "id": "D01.CH1.B2.005",
+            "type": "line",
+            "speaker": "protagonist",
+            "text": "그럼 저 음악은……."
+          },
+          {
+            "id": "D01.CH1.B2.006",
+            "type": "line",
+            "speaker": "azathoth",
+            "text": "자장가야. 꽤 괜찮지?",
+            "cue": "rig:talk_sleepy"
+          }
+        ],
+        "D01.CH1.B3": [
+          {
+            "id": "D01.CH1.B3.001",
+            "type": "line",
+            "speaker": "azathoth",
+            "text": "그렇게 부르는 녀석들도 있었던 것 같네.",
+            "cue": "rig:talk_sleepy"
+          },
+          {
+            "id": "D01.CH1.B3.002",
+            "type": "line",
+            "speaker": "azathoth",
+            "text": "뭐, 이제는 다 잊어버렸지만.",
+            "cue": "rig:talk_sleepy"
+          },
+          {
+            "id": "D01.CH1.B3.003",
+            "type": "line",
+            "speaker": "protagonist",
+            "text": "자신에게 붙여진 이름도 기억하지 못하는 겁니까?"
+          },
+          {
+            "id": "D01.CH1.B3.004",
+            "type": "line",
+            "speaker": "azathoth",
+            "text": "내가 그런 것까지 기억해야 해?",
+            "cue": "rig:talk_sleepy"
+          }
+        ]
+      },
+      "next": "D02"
+    },
+    {
+      "id": "D02",
+      "mode": "dialogue",
+      "entries": [
+        {
+          "id": "D02.001",
+          "type": "line",
+          "speaker": "protagonist",
+          "text": "당신의 꿈속에서 살아가는 인간들은 지금 고통받고 있습니다."
+        },
+        {
+          "id": "D02.002",
+          "type": "line",
+          "speaker": "azathoth",
+          "text": "그래서?",
+          "cue": "rig:talk_sleepy"
+        },
+        {
+          "id": "D02.003",
+          "type": "line",
+          "speaker": "protagonist",
+          "text": "당신이 잠에서 깨어난다면 그 고통도 끝나겠죠."
+        },
+        {
+          "id": "D02.004",
+          "type": "line",
+          "speaker": "azathoth",
+          "text": "물론이지.",
+          "cue": "rig:talk_sleepy"
+        },
+        {
+          "id": "D02.005",
+          "type": "line",
+          "speaker": "azathoth",
+          "text": "너희도 전부 사라지겠지만.",
+          "cue": "rig:talk_sleepy"
+        },
+        {
+          "id": "D02.006",
+          "type": "line",
+          "speaker": "protagonist",
+          "text": "……알고 있습니다."
+        },
+        {
+          "id": "D02.007",
+          "type": "line",
+          "speaker": "azathoth",
+          "text": "흐응.",
+          "cue": "rig:talk_sleepy"
+        },
+        {
+          "id": "D02.008",
+          "type": "line",
+          "speaker": "azathoth",
+          "text": "기껏 여기까지 찾아와서 한다는 부탁이 자기 자신을 없애달라는 거야?",
+          "cue": "rig:talk_sleepy"
+        },
+        {
+          "id": "D02.009",
+          "type": "line",
+          "speaker": "azathoth",
+          "text": "이상한 녀석이네.",
+          "cue": "rig:talk_sleepy"
+        },
+        {
+          "id": "D02.010",
+          "type": "line",
+          "speaker": "protagonist",
+          "text": "부탁드립니다."
+        },
+        {
+          "id": "D02.011",
+          "type": "line",
+          "speaker": "azathoth",
+          "text": "하지만 말이야.",
+          "cue": "rig:talk_sleepy"
+        },
+        {
+          "id": "D02.012",
+          "type": "line",
+          "speaker": "azathoth",
+          "text": "내가 왜 그래야 하는데?",
+          "cue": "rig:talk_sleepy"
+        },
+        {
+          "id": "D02.013",
+          "type": "direction",
+          "text": "[잠시 정적. 아자토스가 하품한다.]",
+          "cue": "rig:yawn"
+        },
+        {
+          "id": "D02.014",
+          "type": "line",
+          "speaker": "azathoth",
+          "text": "아, 좋은 생각이 났어.",
+          "cue": "rig:talk_sleepy"
+        },
+        {
+          "id": "D02.015",
+          "type": "line",
+          "speaker": "azathoth",
+          "text": "오랜만에 심심하기도 했는데, 나랑 내기 하나 할래?",
+          "cue": "rig:talk_sleepy"
+        },
+        {
+          "id": "D02.016",
+          "type": "line",
+          "speaker": "protagonist",
+          "text": "내기요?"
+        },
+        {
+          "id": "D02.017",
+          "type": "line",
+          "speaker": "azathoth",
+          "text": "내가 내는 문제를 전부 맞히면 네 부탁을 들어줄게.",
+          "cue": "rig:talk_sleepy"
+        },
+        {
+          "id": "D02.018",
+          "type": "line",
+          "speaker": "azathoth",
+          "text": "어때? 간단하지?",
+          "cue": "rig:talk_sleepy"
+        },
+        {
+          "id": "D02.CH2",
+          "type": "choice",
+          "options": [
+            {
+              "id": "D02.CH2.1",
+              "key": 1,
+              "text": "어떤 문제입니까?",
+              "branch": "D02.CH2.B1",
+              "then": "D03"
+            },
+            {
+              "id": "D02.CH2.2",
+              "key": 2,
+              "text": "제가 실패하면 어떻게 됩니까?",
+              "branch": "D02.CH2.B2",
+              "then": "D02.CH2"
+            },
+            {
+              "id": "D02.CH2.3",
+              "key": 3,
+              "text": "정말 약속을 지킬 겁니까?",
+              "branch": "D02.CH2.B3",
+              "then": "D02.CH2"
+            }
+          ]
+        }
+      ],
+      "branches": {
+        "D02.CH2.B1": [
+          {
+            "id": "D02.CH2.B1.001",
+            "type": "line",
+            "speaker": "azathoth",
+            "text": "네가 살아오면서 수도 없이 봐왔던 것들이야.",
+            "cue": "rig:talk_sleepy"
+          },
+          {
+            "id": "D02.CH2.B1.002",
+            "type": "line",
+            "speaker": "azathoth",
+            "text": "물건이 떨어지고, 시간이 흐르고, 소리가 울리고…….",
+            "cue": "rig:talk_sleepy"
+          },
+          {
+            "id": "D02.CH2.B1.003",
+            "type": "line",
+            "speaker": "azathoth",
+            "text": "설마 자기 세계가 어떻게 돌아가는지도 모르겠어?",
+            "cue": "rig:talk_sleepy"
+          }
+        ],
+        "D02.CH2.B2": [
+          {
+            "id": "D02.CH2.B2.001",
+            "type": "line",
+            "speaker": "azathoth",
+            "text": "원래 있던 곳으로 돌려보내 줄게.",
+            "cue": "rig:talk_sleepy"
+          },
+          {
+            "id": "D02.CH2.B2.002",
+            "type": "line",
+            "speaker": "azathoth",
+            "text": "아, 거기서 기다리는 녀석이 있던데.",
+            "cue": "rig:talk_sleepy"
+          },
+          {
+            "id": "D02.CH2.B2.003",
+            "type": "line",
+            "speaker": "azathoth",
+            "text": "널 무척 좋아하나 봐?",
+            "cue": "rig:talk_sleepy"
+          },
+          {
+            "id": "D02.CH2.B2.004",
+            "type": "line",
+            "speaker": "protagonist",
+            "text": "……그럴 리가요."
+          }
+        ],
+        "D02.CH2.B3": [
+          {
+            "id": "D02.CH2.B3.001",
+            "type": "line",
+            "speaker": "azathoth",
+            "text": "당연하지.",
+            "cue": "rig:talk_sleepy"
+          },
+          {
+            "id": "D02.CH2.B3.002",
+            "type": "line",
+            "speaker": "azathoth",
+            "text": "설마 내가 너한테 질까 봐?",
+            "cue": "rig:talk_sleepy"
+          }
+        ]
+      },
+      "next": "D03"
+    },
+    {
+      "id": "D03",
+      "mode": "dialogue",
+      "entries": [
+        {
+          "id": "D03.001",
+          "type": "direction",
+          "text": "[아자토스가 손가락을 까딱한다. 악기 하나가 주인공 앞으로 떠내려온다. 가까워진 악기의 선율이 또렷해진다.]",
+          "cue": "rig:finger_flick"
+        },
+        {
+          "id": "D03.002",
+          "type": "line",
+          "speaker": "azathoth",
+          "text": "자, 이거부터 멈춰 봐.",
+          "cue": "rig:talk_sleepy"
+        },
+        {
+          "id": "D03.003",
+          "type": "line",
+          "speaker": "protagonist",
+          "text": "……이게 문제입니까?"
+        },
+        {
+          "id": "D03.004",
+          "type": "line",
+          "speaker": "azathoth",
+          "text": "응. 저기 있는 것까지 전부 멈추면 네가 이기는 거야.",
+          "cue": "rig:talk_sleepy"
+        },
+        {
+          "id": "D03.005",
+          "type": "line",
+          "speaker": "protagonist",
+          "text": "그런데 왜 세상이 어떻게 돌아가는지 물으신 겁니까?"
+        },
+        {
+          "id": "D03.006",
+          "type": "line",
+          "speaker": "azathoth",
+          "text": "저것들이 연주하는 게 네 세상의 법칙이거든.",
+          "cue": "rig:talk_sleepy"
+        },
+        {
+          "id": "D03.007",
+          "type": "line",
+          "speaker": "azathoth",
+          "text": "하나가 멎으면 그 악기가 맡은 법칙도 멎어. 네가 살던 곳에서도.",
+          "cue": "rig:talk_sleepy"
+        },
+        {
+          "id": "D03.008",
+          "type": "direction",
+          "text": "[주인공이 악기에 손을 뻗다 멈춘다.]"
+        },
+        {
+          "id": "D03.009",
+          "type": "line",
+          "speaker": "protagonist",
+          "text": "……그걸 전부 멈춰도 괜찮으시겠어요?"
+        },
+        {
+          "id": "D03.010",
+          "type": "line",
+          "speaker": "azathoth",
+          "text": "아하하! 벌써부터 내 걱정을 해 주는 거야?",
+          "cue": "rig:talk_sleepy"
+        },
+        {
+          "id": "D03.011",
+          "type": "line",
+          "speaker": "azathoth",
+          "text": "저거 하나쯤은 멈춰 보고 걱정해 줘.",
+          "cue": "rig:talk_sleepy"
+        },
+        {
+          "id": "D03.012",
+          "type": "direction",
+          "text": "[악기의 덮개가 열린다. 안쪽 장치들이 선율에 맞춰 움직인다.]"
+        },
+        {
+          "id": "D03.013",
+          "type": "direction",
+          "text": "[주인공이 악기 안쪽을 들여다본다. 톱니가 한 바퀴 돌 때마다 공장에서 듣던 교대음이 들린다.]",
+          "cue": "sfx:shift_chime"
+        },
+        {
+          "id": "D03.014",
+          "type": "line",
+          "speaker": "protagonist",
+          "text": "……이 소리."
+        },
+        {
+          "id": "D03.015",
+          "type": "direction",
+          "text": "[주인공이 정비 단말기를 꺼낸다. ‘통신 끊김’ 표시 아래, 공장에서 열어 봤던 기밀 연구 기록이 남아 있다. 저장된 파형과 눈앞의 악기가 같은 박자로 움직인다.]"
+        },
+        {
+          "id": "D03.016",
+          "type": "line",
+          "speaker": "azathoth",
+          "text": "뭐야, 벌써 답을 적어 왔어?",
+          "cue": "rig:talk_sleepy"
+        },
+        {
+          "id": "D03.017",
+          "type": "line",
+          "speaker": "protagonist",
+          "text": "고장 기록입니다."
+        },
+        {
+          "id": "D03.018",
+          "type": "line",
+          "speaker": "azathoth",
+          "text": "내 악기가 고장 난 적이 있다고?",
+          "cue": "rig:talk_sleepy"
+        },
+        {
+          "id": "D03.019",
+          "type": "line",
+          "speaker": "protagonist",
+          "text": "여기 적힌 것만 해도 꽤 되는데요."
+        },
+        {
+          "id": "D03.020",
+          "type": "direction",
+          "text": "[아자토스가 슬쩍 이불을 끌어 올린다.]",
+          "cue": "rig:pull_blanket"
+        },
+        {
+          "id": "D03.021",
+          "type": "line",
+          "speaker": "azathoth",
+          "text": "……다 고쳤으니까 됐잖아.",
+          "cue": "rig:talk_sleepy"
+        },
+        {
+          "id": "D03.022",
+          "type": "direction",
+          "text": "[주인공이 기록 하나를 펼친다. ‘연주 중단 직전’과 ‘복구 직후’의 장치 배치가 나란히 나타난다.]"
+        },
+        {
+          "id": "D03.023",
+          "type": "line",
+          "speaker": "protagonist",
+          "text": "녀석은 이게 또 멈출까 봐 기록해 뒀겠지."
+        },
+        {
+          "id": "D03.024",
+          "type": "direction",
+          "text": "[주인공이 ‘연주 중단 직전’의 도면을 확대한다.]"
+        },
+        {
+          "id": "D03.025",
+          "type": "line",
+          "speaker": "protagonist",
+          "text": "난 이쪽만 보면 되겠네."
+        },
+        {
+          "id": "D03.026",
+          "type": "direction",
+          "text": "[화면 한쪽에 ‘고장 기록’ 아이콘이 남는다. 아자토스가 돌아눕고, 첫 악기(P01)로 시점이 이동하며 플레이어에게 조작권이 넘어간다.]",
+          "cue": "rig:turn_over",
+          "auto": true
+        }
+      ],
+      "branches": {},
+      "next": "P01"
+    },
+    {
+      "id": "P01",
+      "mode": "puzzle_notes",
+      "entries": [
+        {
+          "id": "P01.BREAK",
+          "type": "puzzle_note",
+          "text": "모든 종지기가 동시에 자기 받침대에 올라간다. 망치가 전부 펠트에 묻히면서 시계는 움직이는데 교대음은 들리지 않는다."
+        },
+        {
+          "id": "P01.BEDROOM",
+          "type": "puzzle_note",
+          "text": "아자토스가 곁에 있는 작은 종을 두드린다. 방 저편의 종이 먼저 울린다.",
+          "cue": "rig:tap_small_bell"
+        }
+      ],
+      "branches": {},
+      "next": "P02"
+    },
+    {
+      "id": "P02",
+      "mode": "puzzle_notes",
+      "entries": [
+        {
+          "id": "P02.BREAK",
+          "type": "puzzle_note",
+          "text": "노란 연미복까지 모두 자기 가면을 되찾는다. 마지막 배역이 제자리로 돌아오자 인형들이 동시에 인사한다. 끝없이 반복되던 무도회에 처음으로 막이 내린다."
+        },
+        {
+          "id": "P02.BEDROOM",
+          "type": "puzzle_note",
+          "text": "주인공이 단말기를 내려다본다. 원래 개발자 이름이 있던 ‘소유자’ 칸이 비어 있다."
+        }
+      ],
+      "branches": {},
+      "next": "P03"
+    },
+    {
+      "id": "P03",
+      "mode": "puzzle_notes",
+      "entries": [
+        {
+          "id": "P03.BREAK",
+          "type": "puzzle_note",
+          "text": "위치를 맞힐 때마다 눈꺼풀이 조금씩 내려오고 눈은 다른 자리로 옮겨 간다. 다음 사진을 가리지 않도록 눈꺼풀은 진행 표시에서만 움직인다. 다섯 번째로 찾으면 눈이 감기고 마지막 관객을 잃은 오르간이 멎는다. 세 번 놓치면 실패한다."
+        },
+        {
+          "id": "P03.BEDROOM",
+          "type": "puzzle_note",
+          "text": "단말기의 관측 화면에 주인공의 뒷모습이 나타난다. 카메라가 있어야 할 곳에는 아무것도 없다."
+        }
+      ],
+      "branches": {},
+      "next": "P04"
+    },
+    {
+      "id": "P04",
+      "mode": "puzzle_notes",
+      "entries": [
+        {
+          "id": "P04.BREAK",
+          "type": "puzzle_note",
+          "text": "나방이 등불에 닿으면 날개를 펼쳐 불빛을 가린다. 반복 기호를 읽지 못한 피아노가 마지막 마디에서 멎는다."
+        },
+        {
+          "id": "P04.BEDROOM",
+          "type": "puzzle_note",
+          "text": "멀리 떨어져 있던 네 악기가 접힌 악보의 이웃 칸처럼 주인공 앞에 나란히 놓인다. 지워진 악기 소리를 다시 넣지 않는다. 아자토스가 숨을 들이마시는 소리만 남는다.",
+          "cue": "rig:breath_in"
+        }
+      ],
+      "branches": {},
+      "next": "E01"
+    },
+    {
+      "id": "E01",
+      "mode": "ending",
+      "entries": [
+        {
+          "id": "E01.001",
+          "type": "direction",
+          "text": "[자동 피아노의 마지막 건반이 제자리로 돌아온다. ‘고장 기록’ 아이콘과 네 줄의 파형이 사라진다. 클리어 효과음 없이 3초간 정적.]",
+          "cue": "final_silence"
+        },
+        {
+          "id": "E01.002",
+          "type": "direction",
+          "text": "[아자토스가 이불 밖으로 손을 내민다. 잠결에 자장가의 박자를 따라 손가락을 까딱인다. 종이 울려야 할 차례에 손끝이 멈춘다.]",
+          "cue": "rig:hand_out_beat"
+        },
+        {
+          "id": "E01.003",
+          "type": "line",
+          "speaker": "azathoth",
+          "text": "……조용하구나."
+        },
+        {
+          "id": "E01.004",
+          "type": "direction",
+          "text": "[아자토스가 눈을 감은 채 손가락을 한 번 더 튕긴다. 첫 악기를 불러냈을 때와 같은 동작이다. 이번에는 아무것도 움직이지 않는다.]",
+          "cue": "rig:finger_flick"
+        },
+        {
+          "id": "E01.005",
+          "type": "line",
+          "speaker": "azathoth",
+          "text": "이상하구나."
+        },
+        {
+          "id": "E01.006",
+          "type": "line",
+          "speaker": "azathoth",
+          "text": "내가 만들어 낸 존재가 어떻게 내 뜻을 거스를 수 있는 것이냐?"
+        },
+        {
+          "id": "E01.007",
+          "type": "direction",
+          "text": "[주인공이 꺼진 단말기를 내려다본다. 검은 화면에 프롤로그의 기념사진이 잠시 비친다. 연구원들 사이에 서서 웃고 있는 자신의 얼굴.]"
+        },
+        {
+          "id": "E01.008",
+          "type": "line",
+          "speaker": "protagonist",
+          "text": "우리도 우리가 만든 것들에게 같은 질문을 했어."
+        },
+        {
+          "id": "E01.009",
+          "type": "direction",
+          "text": "[아자토스가 처음으로 눈을 뜬다.]",
+          "cue": "rig:eyes_open"
+        },
+        {
+          "id": "E01.010",
+          "type": "direction",
+          "text": "[프롤로그의 공장. 교대 시간이 된다. 이번에는 아무 소리도 들리지 않는다. 주인공의 사진 아래 남아 있던 ‘연속 근무’라는 글자가 꺼진다.]"
+        },
+        {
+          "id": "E01.011",
+          "type": "direction",
+          "text": "[공장과 도시의 불빛이 사라진다. 화면이 멀어지면서 별들도 하나씩 꺼진다. 아자토스의 눈동자에 마지막까지 비치던 주인공의 모습이 사라진다.]"
+        },
+        {
+          "id": "E01.012",
+          "type": "direction",
+          "text": "[암전. 3초 뒤 타이틀 화면(T1)으로 돌아간다.]",
+          "cue": "blackout",
+          "auto": true
+        }
+      ],
+      "branches": {},
+      "next": "T1"
+    },
+    {
+      "id": "T1",
+      "mode": "ending",
+      "entries": [
+        {
+          "id": "T1.001",
+          "type": "direction",
+          "text": "[처음과 같은 구도. 잠들어 있던 아자토스가 눈을 뜬 채 주인공이 서 있던 자리를 바라본다. 자장가는 재생되지 않는다.]",
+          "cue": "rig:awake_gaze"
+        }
+      ],
+      "branches": {},
+      "next": null
+    }
+  ]
+}
