@@ -181,6 +181,7 @@
 | D-24 | 사용자가 트랙 A PR 병합을 에이전트에게 위임했고, 트랙 B 1단계 PR 병합 전에 트랙 A의 2단계(M3) 착수를 지시했다. M3 가운데 `tests/Core.Tests/{Progress,Save,Manifest}*`는 테스트 프로젝트(트랙 B M4-a 소유)가 main에 병합된 뒤에 추가·실행한다 | 2026-12-19 · 사용자 지시 |
 | D-25 | **대사 음성 없음.** 대사·독백을 소리로 읽어 주지 않는다(성우·TTS·낭독 없음, 텍스트 전용). 음성 파일, `Voice` 버스, 음성 음량 설정, 립싱크를 만들지 않는다. 연기 지시는 화면 연출·리그 큐의 근거로만 쓴다. 반영: AGENTS.md §1, ARCHITECTURE §5.2. 영향: 트랙 B M4(StoryPlayer·DialoguePanel·CharacterRig) | 2026-12-19 · 사용자 지시 |
 | D-26 | **화면 16:10, 기준 해상도 1920×1200**(FHD 이상). 기획서 §2의 1280×720(16:9)과 D-01·D-12의 해당 부분을 대체한다. 스트레치는 `canvas_items` + `keep` 유지(다른 비율은 레터박스). 화면 배치 좌표는 1920×1200 기준. 시작 배경 이미지 규격: 16:10, 최소 1920×1200, 권장 2560×1600. `project.godot` 변경은 트랙 A가 M3에서 MCP로 한다(main에는 M3 PR로 반영). 트랙 B의 화면(OpeningCutscene, InGame, 퍼즐 뷰)도 이 기준으로 배치한다 | 2026-12-19 · 사용자 지시 |
+| D-27 | **게임 제목 = `wake_up_aizathoth`**(폴더 이름과 같다). 타이틀 화면, 제작진, `project.godot`의 `config/name`, 창 제목, 내보내기 프리셋 이름에 이 제목을 쓴다. 기획서·대본 원문에 있는 「신이 잠든 사이」는 옛 가제로 보고 게임 화면·새 문서에 쓰지 않는다(원문 파일은 수정 금지라 그대로 둔다). 트랙 B의 화면(OpeningCutscene, InGame)에도 제목을 표시할 일이 있으면 이 값을 쓴다 | 2026-12-19 · 사용자 지시 |
 
 ## 4. 잔여 확인 사항 (사용자 답변 필요. 답이 오기 전에는 "기본값"으로 진행)
 
@@ -280,3 +281,4 @@ MCP: `ping` → `script-build` → `game-run`(scene, seconds) → `rql-query`(`a
 | 2026-12-19 | Claude Code (Opus 5.5) · main | 사용자 지시: 화면 16:10, 1920×1200(FHD 이상)(D-26)을 AGENTS §1·ARCHITECTURE §1·§7·§10.2·MILESTONES에 반영, 모든 브랜치에 전달 | main 커밋·push, 트랙 브랜치에 반영. 실제 설정은 M3 PR |
 | 2026-12-19 | Claude Code (Opus 5.5) · track-a/m3-router | M3: Core/Progress + 테스트 17개, GameState·SaveStore·SceneRouter·Main, 타이틀·설정·일시정지·확인창·제작진, StubScreen, ScenarioRunner(시나리오 4개), 1920×1200 배치, Input Map, MusicDirector 종료 정리 | verify PASS, 테스트 17/17(임시 프로젝트), SCENARIO_DONE passed=4 failed=0, 에러·경고 0 |
 | 2026-12-19 | Claude Code (Opus 5.5) · main | 사용자 지시: 트랙 B 절 맨 위에 트랙 A의 전달 사항(D-22~26, 화면·퍼즐·리그 계약, 테스트 프로젝트 주의, Git) 기록, 트랙 B 브랜치에 전달 | main 커밋·push |
+| 2026-12-19 | Claude Code (Opus 5.5) · main | 사용자 지시: 게임 제목을 `wake_up_aizathoth`로 확정(D-27), AGENTS §1의 가제 표기 제거, 모든 브랜치에 전달 | main 커밋·push, 트랙 브랜치에 반영 |
