@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://uxthaul3u1c2"]
+
+[ext_resource type="PackedScene" uid="uid://dmh0jknhpqboj" path="res://Scenes/Debug/ScenarioRunner.tscn" id="1_base"]
+
+[node name="ScenarioRunner" unique_id=939426227 instance=ExtResource("1_base")]
+Scenario = "story_views"

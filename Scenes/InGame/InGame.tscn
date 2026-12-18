@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://c3b3c7yov4gsk"]
+
+[ext_resource type="Script" uid="uid://cn68tf7vxrypi" path="res://Game/InGame/InGame.cs" id="1_rbjjo"]
+
+[node name="InGame" type="Control" unique_id=101902387]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_rbjjo")
