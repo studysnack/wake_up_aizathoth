@@ -1,4 +1,5 @@
 using System;
+using System.Threading.Tasks;
 using Godot;
 
 namespace WakeUpAizathoth.Game;
@@ -137,6 +138,57 @@ public partial class MusicDirector : Node
     }
 
     public override void _ExitTree()
+    {
+        ReleaseStreams();
+    }
+
+    /// <summary>
+    /// 정상 종료·시나리오 종료용 비동기 정리(D-A19). Stop 뒤 실제 오디오 믹스 2회를 기다린 뒤
+    /// 스트림을 해제해 종료 시 WAV 4개·ObjectDB 잔류를 막는다. _ExitTree는 최후 안전망으로 유지한다.
+    /// </summary>
+    public async Task ShutdownAsync(double timeoutSeconds = 1.0)
+    {
+        for (int i = 0; i < StemCount; i++)
+        {
+            KillFade(i);
+        }
+
+        if (_player == null || _sync == null)
+        {
+            return;
+        }
+
+        _player.Stop();
+        double start = Time.GetTicksUsec() / 1_000_000.0;
+        double lastMix = start;
+        int mixes = 0;
+        while (mixes < 2 && Time.GetTicksUsec() / 1_000_000.0 - start < timeoutSeconds)
+        {
+            if (!IsInsideTree())
+            {
+                break;
+            }
+
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            double stamp = Time.GetTicksUsec() / 1_000_000.0 - AudioServer.GetTimeSinceLastMix();
+            if (stamp <= lastMix + 0.001)
+            {
+                continue;
+            }
+
+            lastMix = stamp;
+            mixes++;
+        }
+
+        if (mixes < 2)
+        {
+            GD.PushWarning("MUSIC shutdown timed out waiting for audio mix");
+        }
+
+        ReleaseStreams();
+    }
+
+    private void ReleaseStreams()
     {
         for (int i = 0; i < StemCount; i++)
         {
