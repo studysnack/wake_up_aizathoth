@@ -28,26 +28,26 @@ mouse_filter = 2
 
 [node name="Logo" type="Control" parent="." unique_id=1335087097]
 anchors_preset = 0
-offset_left = 640.0
-offset_top = 110.0
-offset_right = 1760.0
-offset_bottom = 730.0
+offset_left = 1140.0
+offset_top = 220.0
+offset_right = 1880.0
+offset_bottom = 520.0
 mouse_filter = 2
 
 [node name="Menu" type="VBoxContainer" parent="." unique_id=447235918]
 layout_mode = 0
-offset_left = 1020.0
-offset_top = 730.0
-offset_right = 1880.0
-offset_bottom = 1170.0
+offset_left = 1140.0
+offset_top = 600.0
+offset_right = 1780.0
+offset_bottom = 1080.0
 
 [node name="PracticePanel" type="PanelContainer" parent="." unique_id=1797564988]
 visible = false
 layout_mode = 0
-offset_left = 1040.0
-offset_top = 230.0
-offset_right = 1040.0
-offset_bottom = 230.0
+offset_left = 1140.0
+offset_top = 160.0
+offset_right = 1140.0
+offset_bottom = 160.0
 
 [node name="PracticeList" type="VBoxContainer" parent="PracticePanel" unique_id=1697443922]
 layout_mode = 2
