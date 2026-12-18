@@ -29,10 +29,10 @@ mouse_filter = 2
 
 [node name="Logo" type="Control" parent="." unique_id=1335087097]
 anchors_preset = 0
-offset_left = 1140.0
-offset_top = 220.0
-offset_right = 1880.0
-offset_bottom = 520.0
+offset_left = 1090.0
+offset_top = 155.0
+offset_right = 1860.0
+offset_bottom = 555.0
 mouse_filter = 2
 
 [node name="Menu" type="VBoxContainer" parent="." unique_id=447235918]
