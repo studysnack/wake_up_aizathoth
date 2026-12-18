@@ -89,6 +89,7 @@
 - **문서 변경 제안:** ARCHITECTURE §1에 `ScreenBase`(D-A06)를 명시. MILESTONES M3 Pass 1에 "정식 테스트 프로젝트 병합 전에는 임시 프로젝트로 실행" 단서 추가. MILESTONES M5 Pass 2의 "MCP `game-run` 820초"를 "실제 오디오 창 실행 820초 이상"으로 고침(D-23·D-A10: `game-run`은 headless·최대 60초). ARCHITECTURE §10.2에 로고 슬롯 `Art/Final/Backgrounds/title_logo.png`와 시작 화면 글꼴 위치 `Scenes/Title/Fonts/`를 추가. 기획서 §4 "타이틀은 중앙의 아자토스"를 사용자 시안(캐릭터 왼쪽)으로 해석 갱신(D-A12)
 - **트랙 결정 (D-A..):**
   - **D-A10** 루프 밀림 측정: 오디오 시각 = `GetPlaybackPosition() + GetTimeSinceLastMix() - GetOutputLatency()`. 재생 위치가 루프 길이 절반 넘게 되돌아가면 경계로 센다. drift = (벽시계 − (n×80초 + 오디오 시각)) − 기준값. 기준값은 재생 1초 지점의 차이(시작 지연은 상수라 뺀다). headless `game-run`은 Dummy 드라이버라 재생 위치가 멈추고 최대 60초라서, M1(D-23)처럼 **실제 오디오 창 실행**(`Godot --path . res://Scenes/Debug/MusicTestBench.tscn --max-fps 60 --quit-after 51600`, 약 860초)으로 잰다. `--max-fps 60`이 없으면 120 Hz 화면에서 프레임 수 기준 종료가 일찍 와서 4회에서 끝난다
+  - **D-A15** UI 공통 디자인(사용자 요청 "UI 개선", 2026-12-19): `Game/UI/UiKit.cs`의 코드 테마 두 개 — `UiKit.Dark`(오버레이·인게임 미리보기), `UiKit.Light`(시작 화면 위 퍼즐 목록). 먹색 + 빨강 하나, 상자 없는 글자 버튼(포커스 = 왼쪽 빨간 선, 마우스를 올리면 포커스 이동), 머리글 = 영문 소제목(Cormorant SC) + 한글 제목(고운바탕 굵게) + 짧은 빨간 선, 슬라이더·스위치 그림도 코드로 그림. 한글·본문 글꼴 = **고운바탕**(OFL). 글꼴은 모두 `Scenes/UI/Fonts/`로 모음. 테마는 A 소유 노드에만 붙인다(전역 테마 금지 — B 화면이 바뀜). B가 같은 모양을 원하면 `Theme = UiKit.Dark`를 쓰면 된다
   - **D-A14** 시작 화면은 사용자 시안의 손글씨(로고·지그재그 메뉴)를 따르지 않는다(디자이너 확인). 시안에서 유지하는 것은 캐릭터 왼쪽·글자 오른쪽 구도와 메뉴가 캐릭터를 가리지 않는 것뿐이다. 대체: D-A12의 글꼴 부분
   - **D-A13** 트랙 B 화면(M4-b)이 오기 전의 "느낌 보기"는 B 파일(`Scenes/Story/`, `Scenes/InGame/`)을 만들지 않고 A 소유 `StubScreen` 미리보기로 한다. 라우터가 B 화면이 생기면 자동으로 그쪽을 쓰므로 충돌이 없다. 대사 데이터도 B의 `data/dialogue.json` 대신 대본 부록 B를 직접 읽는 미리보기 전용 로더를 쓴다
   - **D-A12** 시작 화면 배치는 사용자 시안을 따른다(기획서 §4 "아자토스를 가리지 않도록 한쪽에 세로 메뉴"와 일치: 캐릭터 왼쪽, 메뉴 오른쪽). 기획서의 "중앙의 아자토스"보다 사용자 시안이 새롭다. T1도 같은 구도. 시작 화면 전용 글꼴은 `Scenes/Title/Fonts/`에 둔다(공용 `Fonts/`는 트랙 B 소유이고 대사 글꼴 Q-12용)
@@ -102,6 +103,18 @@
   - **D-A07** UI는 씬에 슬롯 노드만 두고(MCP) 내용은 코드로 만든다. 크기 인자는 1280 기준 논리값에 `UiKit.Scale = 1.5`를 곱한다(기준 해상도 1920×1200, D-26)
   - **D-A08** `ScenarioRunner`의 기본값은 `Scenario = "all"`이다. `game-run`은 인자를 줄 수 없어서, 한 번 실행으로 `Game/Debug/Scenarios/`의 모든 시나리오(리플렉션으로 자동 발견)를 이름순으로 돌린다. 시나리오마다 `user://scenarios/<name>/`를 비우고 시작한다
   - **D-A09** `MusicDirector`는 스템 WAV의 C# 래퍼를 `SetSyncStream` 직후 `Dispose`하고, `_ExitTree`에서 재생기를 정리한다. 짧은 실행(45프레임)에서 종료 시 "10 ObjectDB instances leaked / 4 resources still in use"가 나던 것을 없앴다(3회 실행 모두 0). `--write-movie` 녹화 모드에서는 여전히 나오지만 화면 확인용 도구 경로에만 해당한다
+
+### 트랙 A — 진행 중 (2026-12-19, 토큰 소진으로 다른 에이전트가 이어 받음)
+- 브랜치 `track-a/m5a-prep`, **커밋은 되어 있고 PR은 아직 없음**(아래 '이어서 할 일' 1)
+- 이번에 한 것(D-A15): UiKit 테마, 일시정지·설정(소리/대사/화면 구역, 값 표시 %, 스위치)·확인창·제작진(역할/내용 표) 재디자인, 창 열림 0.14초 페이드, 퍼즐 목록 밝은 테마, 미리보기 대사창·선택지 판·▼ 다음 표시·오른쪽 위 띠·퍼즐 패널 머리글
+- 버그 수정: 일시정지 위에서 설정을 열면 설정이 뒤에 깔리던 것(`Main.Show`가 맨 위로 이동), 창을 열 때 첫 버튼 포커스가 안 가던 것(`UiKit.FocusFirstButton` 재귀가 다른 화면의 포커스 때문에 일찍 멈춤)
+- 시나리오에 화면 저장 추가: 창 실행이면 `user://scenarios/{pause_settings,practice_after_ending,preview_story}/*.png` (`PreviewStoryScenario.Shot`)
+- 확인 방법: `/Applications/Godot_mono.app/Contents/MacOS/Godot --path . res://Scenes/Debug/ScenarioRunner.tscn --max-fps 60 --quit-after 3600` → `SCENARIO_DONE passed=5 failed=0`, 그다음 `~/Library/Application Support/wake_up_aizathoth/scenarios/` 의 PNG를 눈으로 본다
+- **이어서 할 일**
+  1. `./scripts/verify.sh` PASS → MCP `script-build` → `game-run` ScenarioRunner 60초(5/5, 에러 0) → `gh pr create --base main --head track-a/m5a-prep` → 병합(트랙 A PR 병합은 사용자가 위임함)
+  2. 마지막 수정(설정 '전체 화면' 스위치 그림, 퍼즐 목록 설명 두 줄)은 화면으로 아직 못 봤다. 위 확인 방법으로 `pause_settings/settings.png`, `practice_after_ending/practice_list.png`를 본다
+  3. 남은 개선 후보: 일시정지 위에 설정을 열면 어둡게 덮는 판이 두 겹이라 너무 어두움(위 창만 덮게), 시작 화면 START 등 메뉴 글자에 키보드 포커스 표시 확인, 컷신(C01·C02) 장면 전환 페이드
+  4. 사용자 미답 질문: 문서 수정안 3가지 main 반영 여부, Q-01~Q-18, BGM 새 악기 4개 이름(정해지면 대본·기획서 새 버전 필요 — 악기 이름이 대본에 나옴)
 
 ## 트랙 B
 
@@ -330,3 +343,4 @@ MCP: `ping` → `script-build` → `game-run`(scene, seconds) → `rql-query`(`a
 | 2026-12-19 | Codex (GPT-6) · track-b/m4a-story-data | M4-a 커밋·푸시 승인. M3와 트랙 A 전달 사항 반영 | [verify] PASS, M4-a 9개 + M3 17개 통과. 로컬 커밋 완료. GitHub 인증 후 PR 게시 예정 |
 | 2026-12-19 | Codex (GPT-6) · track-b/m4a-story-data | GitHub 인증 완료, 트랙 A M5-a 준비분 반영 | M4-a 9개, M3 17개, 파형 2개를 포함한 통합 검증 |
 | 2026-12-19 | Codex (GPT-6) · track-b/m4a-story-data | M4-a 검증 사본에서 [verify] PASS, 28개 통과. 브랜치 푸시 후 [PR #4](https://github.com/studysnack/wake_up_aizathoth/pull/4) 생성 | main 병합 대기. M2는 사용자 지시로 퍼즐 자료 도착까지 보류 |
+| 2026-12-19 | Claude Code (Opus 5.5) · track-a/m5a-prep | UI 공통 디자인(UiKit 테마, 고운바탕, 오버레이·퍼즐 목록·미리보기 재디자인), 오버레이 겹침·포커스 버그 수정, 시나리오 화면 저장. 토큰 소진으로 정리 | verify PASS, 창 실행 ScenarioRunner 5/5(마지막 수정 전), PR 미생성 |

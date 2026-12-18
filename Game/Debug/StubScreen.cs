@@ -23,9 +23,9 @@ public partial class StubScreen : ScreenBase
     private const double DirectionHoldSeconds = 2.2;
 
     private static readonly Color TextLight = new(0.96f, 0.96f, 0.97f);
-    private static readonly Color DirectionGray = new(0.70f, 0.70f, 0.74f);
-    private static readonly Color AzathothName = new(0.80f, 0.74f, 1.0f);
-    private static readonly Color ProtagonistName = new(0.80f, 0.86f, 0.92f);
+    private static readonly Color DirectionGray = new(0.66f, 0.66f, 0.70f);
+    private static readonly Color AzathothName = new(0.94f, 0.58f, 0.58f);
+    private static readonly Color ProtagonistName = new(0.74f, 0.80f, 0.88f);
 
     private readonly List<object> _top = new();
     private readonly Queue<ScriptRow> _queue = new();
@@ -44,6 +44,7 @@ public partial class StubScreen : ScreenBase
     private PanelContainer _puzzlePanel;
     private Label _puzzleTitle;
     private Label _badge;
+    private Label _nextMark;
     private Button _pauseButton;
 
     private string _sceneId = "";
@@ -93,6 +94,7 @@ public partial class StubScreen : ScreenBase
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         MouseFilter = MouseFilterEnum.Stop;
 
+        Theme = UiKit.Dark;
         _black = new ColorRect { Color = Colors.Black, MouseFilter = MouseFilterEnum.Ignore };
         AddFull(_black);
         _inGameBackground = new TextureRect
@@ -166,6 +168,7 @@ public partial class StubScreen : ScreenBase
 
     public override void _Process(double delta)
     {
+        _nextMark.Visible = _phase == Phase.Waiting && _dialogBox.Visible && !_auto;
         if (_phase == Phase.Typing && _typingLabel != null)
         {
             _shown += (float)(Shell.State.Settings.TextSpeedCps * delta);
@@ -405,7 +408,12 @@ public partial class StubScreen : ScreenBase
         foreach (ScriptRow option in _choice.Options)
         {
             ScriptRow picked = option;
-            Button button = UiKit.MakeButton($"{number}. {ScriptLines.DisplayText(option)}", () => PickOption(picked), 560);
+            Button button = UiKit.MakeButton($"{number}.  {ScriptLines.DisplayText(option)}", () => PickOption(picked), 560);
+            // 배경 그림 위에서도 읽히도록 선택지마다 어두운 반투명 판을 깐다(포커스는 테마의 왼쪽 빨간 선).
+            button.AddThemeStyleboxOverride("normal", ChoiceBox(0.72f));
+            button.AddThemeStyleboxOverride("hover", ChoiceBox(0.86f));
+            button.AddThemeStyleboxOverride("pressed", ChoiceBox(0.9f));
+            button.AddThemeStyleboxOverride("hover_pressed", ChoiceBox(0.9f));
             if (_readOptions.Contains(option.Id))
             {
                 // 이미 읽은 선택지는 흐리게, 다시 고를 수 있다(기획서 §4).
@@ -533,14 +541,14 @@ public partial class StubScreen : ScreenBase
     {
         // 시안의 책상 부분(y≈880~1200)에 반투명 회색 대사창.
         _dialogBox = new PanelContainer { Position = new Vector2(40, 892), Size = new Vector2(1840, 284), MouseFilter = MouseFilterEnum.Ignore };
-        var style = new StyleBoxFlat { BgColor = new Color(0.30f, 0.30f, 0.33f, 0.62f) };
-        style.SetCornerRadiusAll(14);
+        var style = new StyleBoxFlat { BgColor = new Color(0.17f, 0.17f, 0.20f, 0.74f) };
+        style.SetCornerRadiusAll(6);
         style.SetBorderWidthAll(1);
-        style.BorderColor = new Color(1, 1, 1, 0.15f);
-        style.ContentMarginLeft = 44;
-        style.ContentMarginRight = 44;
-        style.ContentMarginTop = 24;
-        style.ContentMarginBottom = 24;
+        style.BorderColor = new Color(1, 1, 1, 0.12f);
+        style.ContentMarginLeft = 60;
+        style.ContentMarginRight = 60;
+        style.ContentMarginTop = 30;
+        style.ContentMarginBottom = 30;
         _dialogBox.AddThemeStyleboxOverride("panel", style);
         AddChild(_dialogBox);
 
@@ -548,17 +556,42 @@ public partial class StubScreen : ScreenBase
         column.AddThemeConstantOverride("separation", 12);
         _dialogBox.AddChild(column);
         _speaker = MakeText(30, AzathothName, HorizontalAlignment.Left);
+        _speaker.AddThemeFontOverride("font", UiKit.LoadFont(UiKit.BodyBoldFontPath, 2));
         _dialogText = MakeText(36, TextLight, HorizontalAlignment.Left);
+        _dialogText.AddThemeConstantOverride("line_spacing", 10);
         _dialogText.SizeFlagsVertical = SizeFlags.ExpandFill;
         column.AddChild(_speaker);
         column.AddChild(_dialogText);
+
+        // 다음 줄 표시: 줄이 다 나오고 플레이어 입력을 기다릴 때만 대사창 오른쪽 아래에서 깜빡인다.
+        _nextMark = MakeText(26, UiKit.Accent, HorizontalAlignment.Right);
+        _nextMark.Text = "▼";
+        _nextMark.AutowrapMode = TextServer.AutowrapMode.Off;
+        _nextMark.Position = new Vector2(1808, 1122);
+        _nextMark.Visible = false;
+        AddChild(_nextMark);
+        Tween blink = CreateTween().SetLoops();
+        blink.TweenProperty(_nextMark, "modulate:a", 0.25f, 0.55);
+        blink.TweenProperty(_nextMark, "modulate:a", 1.0f, 0.55);
+    }
+
+    private static StyleBoxFlat ChoiceBox(float alpha)
+    {
+        var box = new StyleBoxFlat { BgColor = new Color(0.05f, 0.05f, 0.07f, alpha), BorderColor = Colors.Transparent };
+        box.BorderWidthLeft = 3;
+        box.SetCornerRadiusAll(3);
+        box.ContentMarginLeft = 30;
+        box.ContentMarginRight = 24;
+        box.ContentMarginTop = 14;
+        box.ContentMarginBottom = 14;
+        return box;
     }
 
     private void BuildChoices()
     {
         // 선택지는 대사창 위(기획서 §4). 아래쪽 정렬로 대사창 바로 위에 쌓인다.
         _choices = new VBoxContainer { Position = new Vector2(540, 420), Size = new Vector2(840, 450), Alignment = BoxContainer.AlignmentMode.End };
-        _choices.AddThemeConstantOverride("separation", 14);
+        _choices.AddThemeConstantOverride("separation", 10);
         AddChild(_choices);
     }
 
@@ -566,14 +599,14 @@ public partial class StubScreen : ScreenBase
     {
         // 시안의 왼쪽 = 퍼즐 영역. 파형 HUD(48, 32 ~ 224) 아래.
         _puzzlePanel = new PanelContainer { Position = new Vector2(60, 260), Size = new Vector2(900, 580) };
-        _puzzlePanel.AddThemeStyleboxOverride("panel", UiKit.PanelStyle());
         AddChild(_puzzlePanel);
         var column = new VBoxContainer();
-        column.AddThemeConstantOverride("separation", 24);
+        column.AddThemeConstantOverride("separation", 12);
         _puzzlePanel.AddChild(column);
-        _puzzleTitle = UiKit.MakeLabel("", 30);
-        column.AddChild(_puzzleTitle);
-        column.AddChild(UiKit.MakeLabel("퍼즐 자리 (미리보기). 실제 퍼즐은 트랙 B M2에서 들어온다.", 18, UiKit.MutedText));
+        VBoxContainer heading = UiKit.MakeHeading("", "PUZZLE");
+        _puzzleTitle = heading.GetChild<Label>(1);
+        column.AddChild(heading);
+        column.AddChild(UiKit.MakeLabel("퍼즐 자리 (미리보기). 실제 퍼즐은 트랙 B M2에서 들어온다.", 17, UiKit.MutedText));
         column.AddChild(new Control { SizeFlagsVertical = SizeFlags.ExpandFill });
         CompleteButton = UiKit.MakeButton("완료 (이 악기 멈추기)", OnCompletePressed, 360);
         column.AddChild(CompleteButton);
@@ -582,21 +615,41 @@ public partial class StubScreen : ScreenBase
     private void BuildTopRight()
     {
         // 시안의 오른쪽 위 = 메뉴 자리.
-        var bar = new HBoxContainer { Position = new Vector2(1180, 28), Size = new Vector2(712, 60), Alignment = BoxContainer.AlignmentMode.End };
-        bar.AddThemeConstantOverride("separation", 12);
-        AddChild(bar);
-        _badge = MakeText(20, new Color(1, 1, 1, 0.75f), HorizontalAlignment.Right);
+        // 배경 그림 위에서도 읽히도록 어두운 반투명 띠 위에 둔다. 오른쪽 위 모서리에 붙어 왼쪽으로 자란다.
+        var strip = new PanelContainer
+        {
+            AnchorLeft = 1,
+            AnchorRight = 1,
+            OffsetLeft = -28,
+            OffsetRight = -28,
+            OffsetTop = 24,
+            GrowHorizontal = GrowDirection.Begin,
+        };
+        var stripStyle = new StyleBoxFlat { BgColor = new Color(0.04f, 0.04f, 0.06f, 0.55f) };
+        stripStyle.SetCornerRadiusAll(4);
+        stripStyle.ContentMarginLeft = 22;
+        stripStyle.ContentMarginRight = 6;
+        stripStyle.ContentMarginTop = 4;
+        stripStyle.ContentMarginBottom = 4;
+        strip.AddThemeStyleboxOverride("panel", stripStyle);
+        AddChild(strip);
+        var bar = new HBoxContainer();
+        bar.AddThemeConstantOverride("separation", 4);
+        strip.AddChild(bar);
+        _badge = MakeText(17, UiKit.MutedText, HorizontalAlignment.Right);
         _badge.AutowrapMode = TextServer.AutowrapMode.Off;
         _badge.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         bar.AddChild(_badge);
-        _pauseButton = UiKit.MakeButton("일시정지", () => Shell.OpenPause(), 110);
-        NextButton = UiKit.MakeButton("건너뛰기", OnSkipPressed, 110);
+        bar.AddChild(new Control { CustomMinimumSize = new Vector2(10, 0) });
+        _pauseButton = UiKit.MakeButton("일시정지", () => Shell.OpenPause(), 0);
+        NextButton = UiKit.MakeButton("건너뛰기", OnSkipPressed, 0);
         foreach (Button button in new[] { _pauseButton, NextButton })
         {
             // Space(advance)가 포커스된 버튼을 누르지 않게 한다.
             button.FocusMode = FocusModeEnum.None;
             button.Alignment = HorizontalAlignment.Center;
             button.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+            button.AddThemeFontSizeOverride("font_size", 26);
             bar.AddChild(button);
         }
     }
