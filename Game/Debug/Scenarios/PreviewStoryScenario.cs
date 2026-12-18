@@ -27,7 +27,7 @@ public sealed class PreviewStoryScenario : IScenario
             return;
         }
 
-        context.Check(ScriptLines.ForScene("C01").Count > 0, "script rows for C01 should load from docs/script_v0.4.md");
+        context.Check(ScriptLines.ForScene("C01").Count > 0, "script rows for C01 should load from docs/script_v0.5.md");
         ScenarioContext.Press(title.StartButton);
         if (!await context.WaitScene("C01"))
         {

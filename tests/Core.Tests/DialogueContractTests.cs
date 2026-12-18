@@ -6,7 +6,7 @@ namespace WakeUpAizathoth.Core.Tests;
 
 public class DialogueContractTests
 {
-    private const string Source = "docs/script_v0.4.md";
+    private const string Source = "docs/script_v0.5.md";
     private readonly DialogueModel _model = LoadDialogue();
 
     internal static DialogueModel LoadDialogue() =>
@@ -36,7 +36,7 @@ public class DialogueContractTests
         var rows = Appendix().ToDictionary(row => row.Id);
         Assert.Equal(Source, _model.Source);
         Assert.Equal("주인공", _model.Speakers["protagonist"].Display);
-        Assert.Equal("아자토스", _model.Speakers["azathoth"].Display);
+        Assert.Equal("아이자토스", _model.Speakers["azathoth"].Display);
         foreach (var entry in _model.Scenes.SelectMany(Entries))
         {
             var row = rows[entry.Id];
