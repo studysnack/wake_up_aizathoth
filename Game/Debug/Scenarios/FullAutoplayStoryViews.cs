@@ -34,9 +34,19 @@ public sealed class FullAutoplayStoryViews : IScenario
         if (!await c.WaitScene("C01") || !await RunPreviewFromOpening(c)) return;
         var screen = (PlayScreen)c.Router.CurrentScreen;
         var player = screen.Player;
-        GD.Print("STORY_VIEWS jump P01->E01 (M2 pending)");
-        c.Router.GoTo("E01", RouteMode.Story);
-        if (!await c.WaitScene("E01")) return;
+        foreach ((string stage, string next, string expectedMask) in new[]
+        {
+            ("P01", "P02", "[0,1,1,1]"),
+            ("P02", "P03", "[0,0,1,1]"),
+            ("P03", "P04", "[0,0,0,1]"),
+            ("P04", "E01", "[0,0,0,0]"),
+        })
+        {
+            c.Check(screen.AdvancePuzzleButton.Visible, $"{stage} advance button visible");
+            ScenarioContext.Press(screen.AdvancePuzzleButton);
+            if (!await c.WaitScene(next, 8.0)) return;
+            c.Check(c.MaskText() == expectedMask, $"{next} arrangement after {stage} (got {c.MaskText()})");
+        }
         c.Check(player.InSilence && c.Music.ActiveCount == 0 && !c.Music.IsPlaying, "silence started");
         Press(c, "advance");
         Press(c, "pause");

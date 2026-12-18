@@ -11,12 +11,13 @@ public partial class InGame : StubScreen
 {
     public StoryPlayer Player { get; } = new();
     public BedroomStage Stage { get; } = new();
+    public Button AdvancePuzzleButton => _advance;
     private readonly EndingSequence _ending = new();
     private readonly Control _practice = new();
     private readonly Control _puzzles = new();
     private MusicDirector _music;
     private PanelContainer _topStrip;
-    private Button _preview, _records, _pause;
+    private Button _advance, _records, _pause;
     private Label _stageText;
     private string _id;
     private double _remaining;
@@ -57,8 +58,8 @@ public partial class InGame : StubScreen
         column.AddChild(heading);
         column.AddChild(UiKit.MakeLabel("실제 퍼즐은 M2 자료 도착 후 연결됩니다.", 17, UiKit.MutedText));
         column.AddChild(new Control { SizeFlagsVertical = SizeFlags.ExpandFill });
-        _preview = UiKit.MakeButton("침실 변화 미리 보기", Preview, 360);
-        column.AddChild(_preview);
+        _advance = UiKit.MakeButton("다음으로 (이 악기 멈추기)", AdvancePlaceholder, 360);
+        column.AddChild(_advance);
 
         // 트랙 A StubScreen.BuildTopRight와 동일한 단일 반투명 어두운 띠.
         (_topStrip, HBoxContainer bar) = DialoguePanel.CreateTopRightStrip(this);
@@ -111,10 +112,12 @@ public partial class InGame : StubScreen
         }
         if (StoryOrder.IsPuzzle(sceneId))
         {
+            Player.Hide();
             _records.Disabled = false;
             _puzzles.Show();
             _records.Show();
-            _preview.Show();
+            _advance.Show();
+            _advance.GrabFocus();
             string title = TitleScreen.PuzzleTitles.TryGetValue(sceneId, out string name) ? name : sceneId;
             _stageText.Text = $"{sceneId} · {title}";
             _records.Text = "고장 기록";
@@ -171,18 +174,19 @@ public partial class InGame : StubScreen
 
     private void ToggleRecords()
     {
-        bool open = _preview.Visible;
-        _preview.Visible = !open;
+        bool open = _advance.Visible;
+        _advance.Visible = !open;
         _records.Text = open ? "닫기" : "고장 기록";
         string title = TitleScreen.PuzzleTitles.TryGetValue(_id, out string name) ? name : _id;
         _stageText.Text = open ? "아직 열람할 고장 기록이 없습니다." : $"{_id} · {title}";
+        if (!open) _advance.GrabFocus();
     }
 
-    // 미리 보기는 퍼즐 완료나 최고 기록으로 보고하지 않는다.
-    private void Preview()
+    // M2 실제 퍼즐 연결 전 임시 진행 버튼: 기록(records.json)은 남기지 않고 악기 소멸·침실 변화 후 다음 장면으로 넘긴다.
+    public void AdvancePlaceholder()
     {
-        if (_showingResult || !_preview.Visible) return;
-        BeginChange(true);
+        if (_showingResult || !_puzzles.Visible || !_advance.Visible || Shell?.Router.IsTransitioning == true) return;
+        BeginChange(false);
     }
 
     // M2가 판정한 결과만 저장한다. 임시 화면은 이 경로로 들어오지 않는다.
@@ -190,7 +194,7 @@ public partial class InGame : StubScreen
     {
         if (_showingResult || !_puzzles.Visible || Shell == null || Shell.Router.IsTransitioning) return;
         var stage = Shell.State.Manifest.FindStage(_id);
-        Shell.State.ReportPuzzleResult(stage.Id,stage.Metric,value);
+        Shell.State.ReportPuzzleResult(stage.Id, stage.Metric, value);
         BeginChange(false);
     }
 
@@ -200,17 +204,20 @@ public partial class InGame : StubScreen
         _settled = false;
         _showingResult = true;
         _records.Hide();
-        _preview.Hide();
+        _advance.Hide();
+        _puzzles.Hide();
+        Stage.PuzzleActive = false;
         UpdateTopStripVisibility();
         _stageText.Text = "";
-        if (!previewOnly) _music.MuteStem(Stage.Stopped);
+        int stem = _state.Manifest.FindStage(_id).Mute;
+        if (!previewOnly) _music.MuteStem(stem);
         _remaining = MusicDirector.FadeSeconds + .05;
     }
 
     public override void _Input(InputEvent e)
     {
         if (_showingResult) GetViewport().SetInputAsHandled();
-        else if (_puzzles.Visible && !_preview.Visible && e.IsActionPressed("pause"))
+        else if (_puzzles.Visible && !_advance.Visible && e.IsActionPressed("pause"))
         {
             ToggleRecords();
             GetViewport().SetInputAsHandled();
@@ -230,11 +237,11 @@ public partial class InGame : StubScreen
             if (note.Cue?.StartsWith("rig:") == true) Stage.Rig.Play(note.Cue[4..]);
             Stage.Aligned = _id == "P04";
             if (Stage.Aligned) Player.Sound("breath");
-            _remaining = 2.4;
+            _remaining = Stage.Aligned ? 1.6 : 0.5;
             return;
         }
         _showingResult = false;
         if (_previewOnly) Enter(_id,RouteMode.Story);
-        else OnDone(Shell.State.Manifest.FindStage(_id).Next);
+        else OnDone(_state.Manifest.FindStage(_id).Next);
     }
 }
