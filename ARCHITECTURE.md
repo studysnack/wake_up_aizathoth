@@ -24,7 +24,7 @@ Autoload (project.godot, MCP로 등록. 등록 순서 = 아래 순서)
 |---|---|---|---|
 | 메인 페이지 | `Scenes/Title/Title.tscn` | T0, T1 | 시작 배경 이미지(`TitleBackground`), 캐릭터 슬롯(`CharacterSlot`, T0 잠듦 / T1 눈 뜸), 한쪽 세로 메뉴, 설정·제작진·퍼즐 다시 보기 |
 | 초반 스토리 컷신 | `Scenes/Story/OpeningCutscene.tscn` | C01, C02 | 자동 진행 컷신(독백 자막, 연출 컷), 일시정지·건너뛰기 |
-| 인게임 | `Scenes/InGame/InGame.tscn` | D01, D02, D03, P01~P04, E01 | 침실 무대(우주 배경, 떠 있는 네 악기, 아자토스 캐릭터) 위에 `DialogueLayer`(D01~D03, E01 대사), `PuzzleLayer`(P01~P04 판, 시작할 때 화면 전환 없이 끼움), 침실 변화 연출, E01의 컷 삽입(공장·도시·별)과 암전 |
+| 인게임 | `Scenes/InGame/InGame.tscn` | D01, D02, D03, P01~P04, E01 | 침실 무대(우주 배경, 떠 있는 네 악기, 아이자토스 캐릭터) 위에 `DialogueLayer`(D01~D03, E01 대사), `PuzzleLayer`(P01~P04 판, 시작할 때 화면 전환 없이 끼움), 침실 변화 연출, E01의 컷 삽입(공장·도시·별)과 암전 |
 
 - `SceneRouter`는 장면 ID를 받아 **화면이 바뀔 때만** 씬을 교체한다. 같은 화면 안의 이동(D01→D02→…→P04→E01)은 `InGame` 내부 상태 전환이다. 따라서 캐릭터 리그와 무대가 장면 사이에 유지되고, 침실의 변화가 누적된다(기획서 §5 "소멸은 침실·음악·파형에 누적").
 - **`IScreen` 계약:** 세 화면(과 이후 나누는 씬)은 모두 `IScreen`을 구현한다. 메서드는 `Enter(string sceneId, RouteMode mode)`, 신호는 `Finished(string nextSceneId)`이다. `SceneRouter`는 이 계약만 안다. 화면 씬이 아직 없으면(다른 트랙 작업 전) `Scenes/Debug/StubScreen.tscn`(장면 ID 표시 + "다음" 버튼)으로 대체한다. 그래서 트랙끼리 서로의 파일을 기다리지 않는다.
@@ -127,13 +127,13 @@ T1 ─퍼즐 다시 보기→ Practice(P01~P04 중 선택, 입장 당시 편성)
 
 ### 5.2 `res://data/dialogue.json` (M4에서 생성)
 
-출처는 `docs/script_v0.4.md` 부록 B다. **모든 `text`는 원문과 정확히 같아야 한다**(계약 테스트로 검사).
+출처는 `docs/script_v0.5.md` 부록 B다(원문 `v0.4` 보존, D-28). **모든 `text`는 원문과 정확히 같아야 한다**(계약 테스트로 검사).
 
 | 필드 | 설명 |
 |---|---|
 | `schema_version` | `1` |
-| `source` | `"docs/script_v0.4.md"` |
-| `speakers` | `{"protagonist":{"display":"주인공"},"azathoth":{"display":"아자토스"}}` |
+| `source` | `"docs/script_v0.5.md"` |
+| `speakers` | `{"protagonist":{"display":"주인공"},"azathoth":{"display":"아이자토스"}}` |
 | `scenes[]` | `{ "id", "mode", "entries", "branches", "next" }` — `mode`: `cutscene`(자동 진행: C01, C02) / `dialogue`(클릭: D01~D03) / `ending`(E01) / `puzzle_notes`(P01~P04의 BREAK·BEDROOM 연출) |
 | `entries[]` | `{ "id", "type", "speaker"?, "text", "cue"? }` — `type`: `line` / `monologue` / `direction` / `choice`. `id`는 부록 B의 ID. `direction`의 `text`는 대괄호까지 원문 그대로 두고 화면에는 표시하지 않는다. `cue`는 구현자가 붙이는 연출 키(예: `"sfx:shift_chime"`, `"music:arrangement"`) |
 | `choice.options[]` | `{ "id", "key": 1~3, "text", "branch", "then" }` — `text`는 원문에서 `〔진행 → …〕` 꼬리표만 뺀 것. `then`은 분기를 끝낸 뒤 갈 곳(`"D02"` 또는 자기 선택지 `"D01.CH1"`) |
@@ -146,7 +146,7 @@ T1 ─퍼즐 다시 보기→ Practice(P01~P04 중 선택, 입장 당시 편성)
 {"id":"E01.001","type":"direction","text":"[자동 피아노의 마지막 건반이 제자리로 돌아온다. ‘고장 기록’ 아이콘과 네 줄의 파형이 사라진다. 클리어 효과음 없이 3초간 정적.]","cue":"final_silence"}
 ```
 
-- **대사 음성 없음 (D-25):** 대사·독백을 소리로 읽어 주지 않는다. 음성 파일·TTS·`Voice` 버스·음성 음량 설정·립싱크를 만들지 않는다. 진행 속도는 설정의 대사 속도(`text_speed_cps`)와 클릭으로만 정한다. 대본의 연기 지시(`direction`)는 화면 연출과 리그 큐(`rig:*`)의 근거로만 쓴다. 아자토스의 `talk_sleepy`는 음성과 동기화하지 않는 시각 동작이다. 효과음(SFX)과 음악은 그대로다.
+- **대사 음성 없음 (D-25):** 대사·독백을 소리로 읽어 주지 않는다. 음성 파일·TTS·`Voice` 버스·음성 음량 설정·립싱크를 만들지 않는다. 진행 속도는 설정의 대사 속도(`text_speed_cps`)와 클릭으로만 정한다. 대본의 연기 지시(`direction`)는 화면 연출과 리그 큐(`rig:*`)의 근거로만 쓴다. 아이자토스의 `talk_sleepy`는 음성과 동기화하지 않는 시각 동작이다. 효과음(SFX)과 음악은 그대로다.
 - 독백(`monologue`)은 이름표 없이 자막형으로 표시한다(기본값). 대사(`line`)는 하단 이름·대사창에 표시한다.
 - 대화 기록에는 읽은 `line` / `monologue`만 표시한다. 타자기 효과는 첫 입력에 현재 문장을 완성하고, 다음 입력에 다음 줄로 넘어간다.
 
@@ -167,7 +167,7 @@ T1 ─퍼즐 다시 보기→ Practice(P01~P04 중 선택, 입장 당시 편성)
 ### 6.1 프로젝트 구성
 - `tests/Core.Tests/Core.Tests.csproj`: `net10.0`, xUnit(`dotnet new xunit` 템플릿의 기본 패키지 버전. 확정 버전은 HANDOFF에 기록)
   - `<Compile Include="../../Core/**/*.cs" Link="Core/%(RecursiveDir)%(Filename)%(Extension)" />`
-  - 계약 테스트용 `data/*.json`, `docs/script_v0.4.md`는 `<None Include=… CopyToOutputDirectory="PreserveNewest" />`로 복사하거나 저장소 루트 상대 경로로 읽는다.
+  - 계약 테스트용 `data/*.json`, `docs/script_v0.5.md`는 `<None Include=… CopyToOutputDirectory="PreserveNewest" />`로 복사하거나 저장소 루트 상대 경로로 읽는다.
 - 테스트 프로젝트는 `.sln`에 **넣지 않는다**. Godot 에디터와 내보내기 빌드에 섞이지 않게 하기 위해서다. `verify.sh` 5단계가 `dotnet test tests/Core.Tests/Core.Tests.csproj`를 따로 실행한다.
 - Godot csproj의 `<Compile Remove="tests/**;tools/**;reference/**" />`와 `.gitignore`의 `tests/**/bin/`, `tests/**/obj/`는 2026-12-19 분업 세팅 때 **이미 반영했다**. 테스트 프로젝트를 처음 만드는 트랙(1단계 트랙 B, M4-a)은 `tests/.gdignore`가 있는지만 확인한다.
 
@@ -252,8 +252,8 @@ T1 ─퍼즐 다시 보기→ Practice(P01~P04 중 선택, 입장 당시 편성)
 |---|---|
 | 게임 경로 | `res://Art/Final/Backgrounds/title_bg.png` (형식이 다르면 확장자만 바꾸고 HANDOFF에 기록) |
 | 권장 규격 | **16:10, 최소 1920×1200, 권장 2560×1600**(D-26). 비율이 다르면 `TextureRect`의 `StretchMode = KeepAspectCovered`로 채운다(잘림 허용) |
-| 사용처 | `Title.tscn`의 `TitleBackground`(`TextureRect`, 전체 화면, 최하단). T0·T1 공용이다. T1의 차이(아자토스가 눈을 뜸)는 캐릭터 슬롯이 표현한다 |
-| 레이아웃 제약 | 기획서 §4.1에 따라 세로 메뉴는 화면 한쪽에 둔다. 중앙의 아자토스와 네 악기를 가리지 않는다. 배경의 시각적 중심이 중앙이 아니면 메뉴 쪽을 HANDOFF에서 확정한다(Q-16) |
+| 사용처 | `Title.tscn`의 `TitleBackground`(`TextureRect`, 전체 화면, 최하단). T0·T1 공용이다. T1의 차이(아이자토스가 눈을 뜸)는 캐릭터 슬롯이 표현한다 |
+| 레이아웃 제약 | 기획서 §4.1에 따라 세로 메뉴는 화면 한쪽에 둔다. 중앙의 아이자토스와 네 악기를 가리지 않는다. 배경의 시각적 중심이 중앙이 아니면 메뉴 쪽을 HANDOFF에서 확정한다(Q-16) |
 | 플레이스홀더 | 짙은 남색 그라데이션 `ColorRect` + "BACKGROUND" 라벨 |
 | 담당 | 트랙 A (메인 페이지 소유, M3 이후 언제든) |
 
@@ -268,12 +268,12 @@ T1 ─퍼즐 다시 보기→ Practice(P01~P04 중 선택, 입장 당시 편성)
   - Spine: spine-godot의 C# 지원 에디터 빌드가 필요하다. 엔진 바이너리를 교체해야 하므로 사용자 승인 필요.
   - Live2D: GDExtension(GDCubism 등)을 `Call()`로 연동하므로 사용자 승인 필요.
   - 그 밖의 형식: 변환 경로를 제안하고 멈춘다.
-- 대본에서 뽑은 **필수 상태 이름**(아자토스 기준. 대본 줄 ID는 `docs/script_v0.4.md` 부록 B):
+- 대본에서 뽑은 **필수 상태 이름**(아이자토스 기준. 대본 줄 ID는 `docs/script_v0.5.md` 부록 B):
 
 | 상태 | 근거 (줄 ID) | 비고 |
 |---|---|---|
 | `sleep_idle` | T0, D01.001 ("대화 내내 눈을 감고 있다") | 기본 루프, 숨쉬기 |
-| `talk_sleepy` | D01~D03 아자토스 대사 | 눈 감은 채 말하기(입·고개) |
+| `talk_sleepy` | D01~D03 아이자토스 대사 | 눈 감은 채 말하기(입·고개) |
 | `yawn` | D02.013 | |
 | `finger_flick` | D03.001, E01.004 | 악기를 부르는 손짓(같은 동작) |
 | `pull_blanket` | D03.020 | |
@@ -284,7 +284,7 @@ T1 ─퍼즐 다시 보기→ Practice(P01~P04 중 선택, 입장 당시 편성)
 | `eyes_open` | E01.009 | 처음으로 눈 뜸(1회) |
 | `awake_gaze` | T1 | 눈 뜬 채 주인공이 있던 자리를 바라봄(루프) |
 
-- 제공 캐릭터가 아자토스가 아니거나(예: 주인공) 여러 명이면, 같은 방식으로 `<Name>Rig.tscn`을 추가한다. 상태 목록은 대본에서 다시 뽑아 이 표에 덧붙인다(Q-15).
+- 제공 캐릭터가 아이자토스가 아니거나(예: 주인공) 여러 명이면, 같은 방식으로 `<Name>Rig.tscn`을 추가한다. 상태 목록은 대본에서 다시 뽑아 이 표에 덧붙인다(Q-15).
 - `dialogue.json`의 `direction` 항목에 `"cue":"rig:yawn"`처럼 상태 이름을 붙인다. M4 계약 테스트가 모든 `rig:*` 큐가 위 상태 목록 안에 있는지 검사한다.
 - 담당: 트랙 B (`Scenes/Characters/`, `Game/Characters/`, `Art/Final/Characters/`)
 

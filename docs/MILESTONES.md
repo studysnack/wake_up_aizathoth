@@ -40,7 +40,7 @@
 | B · M2 | `Core/Common/`, `Core/Puzzles/`, `tests/Core.Tests/P0*`, `Game/Puzzles/`, `Scenes/Puzzles/` |
 | B · M4-b | `Game/Story/`, `Scenes/Story/`, `Game/InGame/`, `Scenes/InGame/`, `Game/Characters/`, `Scenes/Characters/`, `Art/Final/Characters/`(리깅 캐릭터, ARCHITECTURE §10.3), `Fonts/`, `Audio/Sfx/`, `Game/Debug/Scenarios/FullAutoplay*.cs` |
 | B · M5-b | `Core/Puzzles/P03*`, `Game/Puzzles/`, `Scenes/Puzzles/`, `tests/Core.Tests/P03*` |
-| **사용자 (`main`)** | `AGENTS.md`, `CLAUDE.md`, `ARCHITECTURE.md`, `docs/MILESTONES.md`, `docs/spec_v0.2.md`, `docs/script_v0.4.md`, `scripts/`, `wake_up_aizathoth.csproj`, `.gitignore`, `Art/Incoming/`, `docs/puzzles/`, `reference/` |
+| **사용자 (`main`)** | `AGENTS.md`, `CLAUDE.md`, `ARCHITECTURE.md`, `docs/MILESTONES.md`, `docs/spec_v0.2.md`, `docs/spec_v0.3.md`, `docs/script_v0.4.md`, `docs/script_v0.5.md`, `scripts/`, `wake_up_aizathoth.csproj`, `.gitignore`, `Art/Incoming/`, `docs/puzzles/`, `reference/` |
 
 - B에게 프로젝트 설정이 필요하면(예: 새 Input 액션) HANDOFF의 "다른 트랙에 요청"에 적는다. A가 다음 커밋에서 반영한다. 에디터가 바꿔 놓은 `project.godot`은 B가 커밋 전에 `git restore project.godot`으로 되돌린다.
 - 연결점은 런타임 경로 로드로 푼다(ARCHITECTURE §1 에셋 슬롯 원칙, `IScreen` 계약). A의 `Title`은 B의 `Scenes/Characters/AzathothRig.tscn`을 런타임에 불러오고, 없으면 플레이스홀더를 쓴다. A의 `SceneRouter`는 B의 `OpeningCutscene`·`InGame`을 같은 방식으로 불러오고, 없으면 `StubScreen`을 쓴다. B의 `PuzzleShell` 상단 HUD는 `HudSlot`만 두고, A의 `WaveformHud`는 `Main.tscn`의 `Hud` 레이어에 둔다.
@@ -155,7 +155,7 @@
 - **M4-b** (트랙 B, 2단계 또는 3단계): 화면(`OpeningCutscene`, `InGame`, 캐릭터 리그 래퍼), Pass 조건 2~4. M3 병합 전에는 "M4-b 단독 범위"(트랙 배치)까지만 한다.
 
 **입력**
-- `docs/script_v0.4.md` 원문 + 부록 A·B, 기획서 §3, §4. ARCHITECTURE §1(화면 3개, `IScreen`), §5.2, §10.3(리그 상태 목록). HANDOFF Q-01, Q-02, Q-15
+- `docs/script_v0.5.md` 원문(v0.4 보존, D-28) + 부록 A·B, 기획서 §3, §4. ARCHITECTURE §1(화면 3개, `IScreen`), §5.2, §10.3(리그 상태 목록). HANDOFF Q-01, Q-02, Q-15
 - 스킬: `godot-csharp`, `godot-animation` (+ 보조 `godot-ui-control`, `game-ui-ux`, `godot-signals-groups`, `game-feel`)
 
 **산출물**

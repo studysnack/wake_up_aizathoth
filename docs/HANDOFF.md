@@ -4,7 +4,7 @@
 > 마지막 갱신(공통): 2026-12-19 · Claude Code (Claude Opus 5.5)
 > 다음 행동: `git branch --show-current`로 자기 트랙을 확인한다(AGENTS.md §10.1). 사용자의 1단계 승인 없이는 아무것도 시작하지 않는다. 승인을 받으면 아래 자기 트랙 절의 "다음 작업"부터 진행한다.
 
-읽는 순서: `AGENTS.md` → **이 문서** → `ARCHITECTURE.md` → `docs/MILESTONES.md` → `docs/spec_v0.2.md`, `docs/script_v0.4.md`
+읽는 순서: `AGENTS.md` → **이 문서** → `ARCHITECTURE.md` → `docs/MILESTONES.md` → `docs/spec_v0.3.md`, `docs/script_v0.5.md` (원문 `v0.2`·`v0.4` 보존)
 
 ## 트랙 표 (각 트랙은 자기 행만 수정)
 
@@ -31,7 +31,7 @@
   - **시작 화면을 사용자 시안(2026-12-19, 1280×800)대로 재배치(D-A12):** 캐릭터 슬롯 왼쪽 (0, 40) 1080×1160, 로고 슬롯 `Logo` 오른쪽 위 (640, 110) 1120×620, 메뉴 오른쪽 아래 (1020, 730)에 손글씨 메뉴 지그재그(들여쓰기 60/240/0/180/30/210), 연습 목록은 `PracticePanel`(어두운 패널) 안 (1040, 230). 임시 배경은 흰색→옅은 회색, 임시 캐릭터는 무채색. 메뉴 글자는 **영어 6개**(사용자 선택): `> START` / `> LOAD`(이어하기) / `> PUZZLES`(엔딩 후) / `> SETTING` / `> CREDITS` / `> EXIT`, 상자 없이 글자만, 마우스·키보드 포커스 시 빨간색
   - 글꼴·배치(**디자이너 확인 2026-12-19: 시안 손글씨를 따라 하지 말고 분위기에 맞는 글꼴과 배치로**): 오른쪽 한 세로축(x 1140)에 로고 → 빨간 짧은 선 → 메뉴. 로고 = 작은 빨간 이탤릭 `wake up`(**Cormorant Garamond Italic**) 위에 자간 넓은 `AIZATHOTH`(**Cormorant SC Light**), 메뉴 = **Cormorant SC Regular** 자간 넓힘·상자 없음, 고른 항목만 빨강 + 왼쪽 가는 선(마우스를 올리면 포커스). 색은 먹색 + 짙은 빨강(0.62,0.07,0.08) 하나. 모두 OFL 1.1(google/fonts), 파일·라이선스는 `Scenes/Title/Fonts/`. 손글씨 글꼴(Permanent Marker, 나눔손글씨 붓·펜)은 삭제. 창 제목·제작진은 `GameTitle` = "wake up aizathoth"
   - 로고 이미지 슬롯: `res://Art/Final/Backgrounds/title_logo.png`(투명 PNG)가 있으면 글꼴 로고 대신 그 이미지를 `Logo` 슬롯(1120×620)에 맞춰 그린다
-  - **미리보기 화면(D-A13, 사용자 요청 "초반 스토리 씬과 인게임 느낌"):** `StubScreen`(A 소유 대체 화면)을 키웠다. C01·C02 = 검은 화면에 연출 지시(회색)와 독백을 대본 원문 그대로 자동 진행(타자 속도 = 설정 `text_speed_cps`). D01~D03·E01 = 사용자 인게임 시안 이미지(`Art/Final/Backgrounds/ingame_mockup.png`, 1280×800) 배경 + 책상 위 반투명 회색 대사창(이름·대사), 선택지는 대사창 위, 읽은 선택지는 흐리게, `[선택지 k로 복귀.]`·`[Dxx로 진행.]` 동작, D01·E01은 첫 선택지 전까지 자동. P01~P04 = 배경 어둡게 + 왼쪽 퍼즐 자리 + "완료". 오른쪽 위 = 일시정지·건너뛰기. 대본은 `Game/Debug/ScriptLines.cs`가 `docs/script_v0.4.md` 부록 B 표를 읽는다(원문 그대로, option의 `〔진행 → …〕`만 숨김; 내보낸 게임에는 docs가 없어 빈 화면)
+  - **미리보기 화면(D-A13, 사용자 요청 "초반 스토리 씬과 인게임 느낌"):** `StubScreen`(A 소유 대체 화면)을 키웠다. C01·C02 = 검은 화면에 연출 지시(회색)와 독백을 대본 원문 그대로 자동 진행(타자 속도 = 설정 `text_speed_cps`). D01~D03·E01 = 사용자 인게임 시안 이미지(`Art/Final/Backgrounds/ingame_mockup.png`, 1280×800) 배경 + 책상 위 반투명 회색 대사창(이름·대사), 선택지는 대사창 위, 읽은 선택지는 흐리게, `[선택지 k로 복귀.]`·`[Dxx로 진행.]` 동작, D01·E01은 첫 선택지 전까지 자동. P01~P04 = 배경 어둡게 + 왼쪽 퍼즐 자리 + "완료". 오른쪽 위 = 일시정지·건너뛰기. 대본은 `Game/Debug/ScriptLines.cs`가 `docs/script_v0.5.md` 부록 B 표를 읽는다(원문 그대로, option의 `〔진행 → …〕`만 숨김; 내보낸 게임에는 docs가 없어 빈 화면)
   - 시나리오 `preview_story` 추가: START → C01 → C02 → D01 선택지 → ②(복귀, 읽음 1) → ①(D02로) → 건너뛰기 → D03 → P01(편성 [1,1,1,1]). 창 실행이면 `user://scenarios/preview_story/*.png` 저장
   - 파형 HUD 위치: 사용자 인게임 시안(오른쪽 위 = 메뉴 자리)에 맞춰 `Main.tscn` `Hud/WaveformHud`를 (1356, 24) → **(48, 32)**(왼쪽 위 = 퍼즐 영역 위쪽, 기획서 §4 "퍼즐 상단에 … 악기 아이콘과 파형")로 옮김(MCP)
 - **Pass 조건 증거 (M5-a 준비분, 기준 MILESTONES M5):**
@@ -86,7 +86,7 @@
   - (트랙 B) 퍼즐 완료 시 `GameState.ReportPuzzleResult(stageId, metric, value)`로 기록하고, `MusicDirector.MuteStem(stage.Mute)` 후 0.6초 뒤 `Finish(stage.Next)`. 참고 구현은 `Game/Debug/StubScreen.cs`
   - (트랙 B) 화면 배치는 1920×1200 기준(D-26). 대사 진행 속도는 `GameState.Settings.TextSpeedCps`
   - (트랙 B) `Scenes/Characters/AzathothRig.tscn`의 루트는 `Play(string)`, `HasState(string)`을 가져야 한다. 타이틀이 이름으로 호출한다(`sleep_idle`, `awake_gaze`)
-- **문서 변경 제안:** ARCHITECTURE §1에 `ScreenBase`(D-A06)를 명시. MILESTONES M3 Pass 1에 "정식 테스트 프로젝트 병합 전에는 임시 프로젝트로 실행" 단서 추가. MILESTONES M5 Pass 2의 "MCP `game-run` 820초"를 "실제 오디오 창 실행 820초 이상"으로 고침(D-23·D-A10: `game-run`은 headless·최대 60초). ARCHITECTURE §10.2에 로고 슬롯 `Art/Final/Backgrounds/title_logo.png`와 시작 화면 글꼴 위치 `Scenes/Title/Fonts/`를 추가. 기획서 §4 "타이틀은 중앙의 아자토스"를 사용자 시안(캐릭터 왼쪽)으로 해석 갱신(D-A12). 기획서 §4.2·ARCHITECTURE §1/§3·MILESTONES M3 Pass 3의 타이틀 `PUZZLES`(퍼즐 다시 보기) 버튼·목록 제거 반영(D-A16)
+- **문서 변경 제안:** ARCHITECTURE §1에 `ScreenBase`(D-A06)를 명시. MILESTONES M3 Pass 1에 "정식 테스트 프로젝트 병합 전에는 임시 프로젝트로 실행" 단서 추가. MILESTONES M5 Pass 2의 "MCP `game-run` 820초"를 "실제 오디오 창 실행 820초 이상"으로 고침(D-23·D-A10: `game-run`은 headless·최대 60초). ARCHITECTURE §10.2에 로고 슬롯 `Art/Final/Backgrounds/title_logo.png`와 시작 화면 글꼴 위치 `Scenes/Title/Fonts/`를 추가. 기획서 §4 "타이틀은 중앙의 아이자토스"를 사용자 시안(캐릭터 왼쪽)으로 해석 갱신(D-A12). 기획서 §4.2·ARCHITECTURE §1/§3·MILESTONES M3 Pass 3의 타이틀 `PUZZLES`(퍼즐 다시 보기) 버튼·목록 제거 반영(D-A16)
 - **트랙 결정 (D-A..):**
   - **D-A20** 최종 4스템 WAV 교체(사용자 제공 2026-12-19): `Audio/Stems/{bell,box,organ,piano}.wav`를 사용자 음원(44,100 Hz, 스테레오 2ch, 16비트, 정확히 3,528,000 프레임 = 80.000초, 각 14,112,044 bytes, 4개 일치)으로 교체하고 MCP `Reimport` + `edit/loop_mode=2`(Forward) 유지 확인. `MusicTestBench` headless 12초 및 실제 오디오 창 실행 900프레임 모두 `MUSIC_POS_MONOTONIC=true`, `sequence=4,3,2,1,0 restarts=0 final_db=-80`, 에러 0·경고 0 확인. `CreditsPanel` 음악 항목 갱신(제작자·라이선스 최종 문구는 M5 기입)
   - **D-A19** M4-b 통합 및 트랙 B 전달 사항 3건 반영(2026-12-19): (1) `PreviewStoryScenario`에 `!context.Router.IsStub` 시 `FullAutoplayStoryViews.RunPreviewFromOpening(context)` 분기 연동 → 전체 시나리오 `SCENARIO_DONE passed=5 failed=0` 통과. (2) `MusicDirector.ShutdownAsync()` 추가(`Stop()` 후 실제 오디오 믹스 2회 대기, 타임아웃 시 경고, 이후 스트림 해제)하고 `ScenarioRunner` 종료 및 `TitleScreen` 명시적 게임 종료 시 호출 → 4스템 WAV·ObjectDB 10개 잔류 0건 확인(`--verbose` 확인 시 B 소유 `StoryPlayer`의 `shift_chime.wav` 1건만 별도 잔류). (3) `CreditsPanel`에 `Noto Sans KR — Google LLC (SIL OFL 1.1)` 표기 추가
@@ -97,7 +97,7 @@
   - **D-A15** UI 공통 디자인(사용자 요청 "UI 개선", 2026-12-19): `Game/UI/UiKit.cs`의 코드 테마 두 개 — `UiKit.Dark`(오버레이·인게임 미리보기), `UiKit.Light`(시작 화면 위 퍼즐 목록). 먹색 + 빨강 하나, 상자 없는 글자 버튼(포커스 = 왼쪽 빨간 선, 마우스를 올리면 포커스 이동), 머리글 = 영문 소제목(Cormorant SC) + 한글 제목(고운바탕 굵게) + 짧은 빨간 선, 슬라이더·스위치 그림도 코드로 그림. 한글·본문 글꼴 = **고운바탕**(OFL). 글꼴은 모두 `Scenes/UI/Fonts/`로 모음. 테마는 A 소유 노드에만 붙인다(전역 테마 금지 — B 화면이 바뀜). B가 같은 모양을 원하면 `Theme = UiKit.Dark`를 쓰면 된다
   - **D-A14** 시작 화면은 사용자 시안의 손글씨(로고·지그재그 메뉴)를 따르지 않는다(디자이너 확인). 시안에서 유지하는 것은 캐릭터 왼쪽·글자 오른쪽 구도와 메뉴가 캐릭터를 가리지 않는 것뿐이다. 대체: D-A12의 글꼴 부분
   - **D-A13** 트랙 B 화면(M4-b)이 오기 전의 "느낌 보기"는 B 파일(`Scenes/Story/`, `Scenes/InGame/`)을 만들지 않고 A 소유 `StubScreen` 미리보기로 한다. 라우터가 B 화면이 생기면 자동으로 그쪽을 쓰므로 충돌이 없다. 대사 데이터도 B의 `data/dialogue.json` 대신 대본 부록 B를 직접 읽는 미리보기 전용 로더를 쓴다
-  - **D-A12** 시작 화면 배치는 사용자 시안을 따른다(기획서 §4 "아자토스를 가리지 않도록 한쪽에 세로 메뉴"와 일치: 캐릭터 왼쪽, 메뉴 오른쪽). 기획서의 "중앙의 아자토스"보다 사용자 시안이 새롭다. T1도 같은 구도. 시작 화면 전용 글꼴은 `Scenes/Title/Fonts/`에 둔다(공용 `Fonts/`는 트랙 B 소유이고 대사 글꼴 Q-12용)
+  - **D-A12** 시작 화면 배치는 사용자 시안을 따른다(기획서 §4 "아이자토스를 가리지 않도록 한쪽에 세로 메뉴"와 일치: 캐릭터 왼쪽, 메뉴 오른쪽). 기획서의 "중앙의 아이자토스"보다 사용자 시안이 새롭다. T1도 같은 구도. 시작 화면 전용 글꼴은 `Scenes/Title/Fonts/`에 둔다(공용 `Fonts/`는 트랙 B 소유이고 대사 글꼴 Q-12용)
   - **D-A11** 게임 제목(D-27) 표시 문자열은 `TitleScreen.GameTitle` 한 곳에서 읽는다. 저장 폴더는 `custom_user_dir_name=wake_up_aizathoth`로 고정해 표시 이름이 바뀌어도 세이브 위치가 바뀌지 않게 했다
   - **D-A01** 게임 스크립트 루트는 `Scripts/Game/`이 아니라 `Game/`이다. 이유: macOS(대소문자 구분 없는 APFS)에서 `Scripts/`와 보호 구역 `scripts/`가 같은 폴더가 된다. 에디터 `MoveResource`로 옮겨 `.uid`를 유지했고 씬 참조와 Autoload 경로를 갱신했다
   - **D-A02** WAV 형식: 22,050 Hz 모노 16비트, 4/4 72 BPM에서 1박 = 18,375 프레임으로 정확히 나누어떨어진다. 스템마다 최대 진폭 0.25로 정규화해서 4개를 합쳐도 클리핑이 없다
@@ -114,7 +114,7 @@
 - 확인 결과: `./scripts/verify.sh` PASS(빌드 경고 0, xUnit 29/29), MCP `script-build` 0 warnings, CLI headless `ScenarioRunner` 6600프레임 `SCENARIO_DONE passed=5 failed=0`(4스템 WAV 잔류 0건; `StoryPlayer`의 `shift_chime.wav` 1건만 B 쪽 후속 정리 후보)
 - **이어서 할 일**
   1. D-A19 통합 PR 생성·병합 후, M2 퍼즐 자료(`docs/puzzles/`, `reference/puzzles/`) 및 최종 에셋(`Art/Incoming/`, 최종 4스템 BGM) 도착 대기
-  2. **보류 아이디어 (M2 실제 퍼즐 적용 시 재제안):** 현재 퍼즐 영역 `900×580`(`x=60~960, y=260~840`)이 실제 퍼즐(특히 P03 사진+평면도)에서 좁으면 아래 방안 중 선택 제안 — A안(추천): 책상 위까지 확장 + `WaveformHud` 슬림화(`1100×980`, `x=48~1148, y=176~1156`, 아자토스 얼굴 노출 유지) / B안: 중앙 집중(`1440×940`) / C안: 파형 HUD 이동 + 좌측 풀하이트(`1100×1104`)
+  2. **보류 아이디어 (M2 실제 퍼즐 적용 시 재제안):** 현재 퍼즐 영역 `900×580`(`x=60~960, y=260~840`)이 실제 퍼즐(특히 P03 사진+평면도)에서 좁으면 아래 방안 중 선택 제안 — A안(추천): 책상 위까지 확장 + `WaveformHud` 슬림화(`1100×980`, `x=48~1148, y=176~1156`, 아이자토스 얼굴 노출 유지) / B안: 중앙 집중(`1440×940`) / C안: 파형 HUD 이동 + 좌측 풀하이트(`1100×1104`)
   3. 사용자 미답 질문: 문서 수정안 main 반영 여부, Q-01~Q-18, BGM 새 악기 4개 이름(정해지면 대본·기획서 새 버전 필요 — 악기 이름이 대본에 나옴)
 
 ## 트랙 B
@@ -202,7 +202,7 @@
 - M2 연동 시 PracticeAfterEndingScenario의 StubScreen 의존도 조정이 필요하다. 제작진에 Noto Sans KR(OFL 1.1) 표기를 부탁한다.
 - **문서 변경 제안:** —
 - **트랙 결정 (D-B..):**
-  - **D-B06** 스토리·인게임 화면(배경·테이블·이미지·UI 전부)을 트랙 A `UiKit.Dark` / `StubScreen` 디자인과 사용자 분리 배경으로 전면 교체(사용자 요청 2026-12-19, `track-b/m4b-ui-unify`): (1) `OpeningCutscene`+`DialoguePanel` 컷신 모드 = A의 순수 검은 화면 + 위쪽 중앙 회색 연출 지시 + 중앙 44px 독백 + 하단 힌트 + 오른쪽 위 단일 반투명 띠(`일시정지`/`건너뛰기`, 보라색 `FilmBackdrop` 제거). (2) `BedroomStage` = 보라색 우주·도형 책장·원형 악기 아이콘 4개 제거, 사용자 분리 에셋 레이어 적용 — 1) 책장 방 배경 `Art/Final/Backgrounds/bedroom_bg.jpg`(1280×800), 2) 0.5배속 Rigby2D 아자토스(`Position=(1225,965), Scale=(2.36,2.36)` — 사용자 시안 일치), 3) 캐릭터 위 레이어 앞쪽 나무 테이블 `Art/Final/Backgrounds/bedroom_desk.jpg`(1280×207 → 1920×311, `y=889~1200`), 4) 퍼즐 시 `0.38` 어둡게 덮기. 원본은 `Art/Incoming/2026-12-19_bedroom_bg/` 보존. (3) `EndingSequence` = 보라색 도형 `FilmBackdrop` 제거, `E01.012` 순수 검은 암전만 표시. (4) `DialoguePanel`·`ChoiceList`·`HistoryPanel`·`InGame`·`StoryPlayer` = A의 대사창(`40,892/1840×284`, 빨간 `▼`, 자동 문구 제거), 단일 반투명 상단 띠(상자 없는 `26px` 버튼), 중앙 선택지, `UiKit.Dark` 대화 기록·건너뛰기 확인창·한글 퍼즐 제목 카드로 100% 통일. 기존 공개 API·테스트 계약 유지
+  - **D-B06** 스토리·인게임 화면(배경·테이블·이미지·UI 전부)을 트랙 A `UiKit.Dark` / `StubScreen` 디자인과 사용자 분리 배경으로 전면 교체(사용자 요청 2026-12-19, `track-b/m4b-ui-unify`): (1) `OpeningCutscene`+`DialoguePanel` 컷신 모드 = A의 순수 검은 화면 + 위쪽 중앙 회색 연출 지시 + 중앙 44px 독백 + 하단 힌트 + 오른쪽 위 단일 반투명 띠(`일시정지`/`건너뛰기`, 보라색 `FilmBackdrop` 제거). (2) `BedroomStage` = 보라색 우주·도형 책장·원형 악기 아이콘 4개 제거, 사용자 분리 에셋 레이어 적용 — 1) 책장 방 배경 `Art/Final/Backgrounds/bedroom_bg.jpg`(1280×800), 2) 0.5배속 Rigby2D 아이자토스(`Position=(1225,965), Scale=(2.36,2.36)` — 사용자 시안 일치), 3) 캐릭터 위 레이어 앞쪽 나무 테이블 `Art/Final/Backgrounds/bedroom_desk.jpg`(1280×207 → 1920×311, `y=889~1200`), 4) 퍼즐 시 `0.38` 어둡게 덮기. 원본은 `Art/Incoming/2026-12-19_bedroom_bg/` 보존. (3) `EndingSequence` = 보라색 도형 `FilmBackdrop` 제거, `E01.012` 순수 검은 암전만 표시. (4) `DialoguePanel`·`ChoiceList`·`HistoryPanel`·`InGame`·`StoryPlayer` = A의 대사창(`40,892/1840×284`, 빨간 `▼`, 자동 문구 제거), 단일 반투명 상단 띠(상자 없는 `26px` 버튼), 중앙 선택지, `UiKit.Dark` 대화 기록·건너뛰기 확인창·한글 퍼즐 제목 카드로 100% 통일. 기존 공개 API·테스트 계약 유지
   - **D-B05** Rigby2D 리깅 캐릭터(`aizas.zip`) 수령 및 `addons/rigby2d` 설치(사용자 승인 2026-12-19, `track-b/m4b-rigby-aiza`): 공식 `jaisurya-dev-art/rigby2d` `v0.6.2`(MIT/Apache-2.0, SHA-256 일치)에서 macOS Universal(`librigby_godot.dylib`) + Windows x64(`rigby_godot.dll`)를 `addons/rigby2d/`에 설치하고 사용자 승인으로 `./scripts/verify.sh --init-baseline` 갱신(587항목). 원본 `Art/Incoming/2026-12-19_aizas/aizas.zip` 보존, 게임용 `Art/Final/Characters/Azathoth/`에 `aiza.skel`(7.7KB)·`aiza.atlas`(1.0KB)·`aiza.png`(4096×4096, 2.2MB) 이름 유지 배치. `AzathothRig.tscn`에 `RigbySkeleton2D`(`Position=(-40,360)`, `Scale=(0.3,0.3)`, `speed=0.5`) 연결, `CharacterRig.cs`에서 GDExtension 동적 호출(`play`/`get_animation_names`/`animation_completed`)로 11개 상태 매핑(`animation`=눈 감음 2초 / `animation2`=눈 뜸 2초, 0.5배속 재생). 기존 `AnimationPlayer` 매핑·플레이스홀더 폴백 유지
   - **D-B01** Q-01·Q-02 기본값을 적용했다. D01.001~014는 자동 진행하고 CH1에서 멈춘다. C02.001의 `music:silence`는 음악만 끄고, C02.004의 `music:arrangement`에서 bell 네 음으로 시작하는 전체 편성을 적용한다.
   - **D-B04** 실제 Godot AnimationPlayer를 지정한 경우에만 AnimationMap에서 재생할 클립을 찾고 완료 신호는 게임 상태 이름으로 전달한다. 미지정 시 기존 도형 리그를 쓴다.
@@ -255,8 +255,8 @@
 | ID | 결정 | 근거 / 상태 |
 |---|---|---|
 | D-01 | Godot 4.8 .NET, C# / .NET 10, 순수 2D 퍼즐, 1280×720, `public partial class`, PascalCase, Unity API 금지 (**해상도 부분 대체됨: D-26**) | 사용자 지시 2026-12-19 · 확정 |
-| D-02 | 기준 문서 우선순위: 대본 v0.4(대사·선택지·연기·연출 지시) > 기획서 v0.2(규칙·구조·계약) > 이 결정 로그 | 기획서 §2 · 확정 |
-| D-03 | 장면 ID 12개, 줄 ID는 `docs/script_v0.4.md` 부록 B(154행, 기계 생성) | 확정 |
+| D-02 | 기준 문서 우선순위: 대본 v0.5(v0.4 원문 보존, D-28) > 기획서 v0.3(v0.2 원문 보존, D-28) > 이 결정 로그 | 기획서 §2 · 확정 |
+| D-03 | 장면 ID 12개, 줄 ID는 `docs/script_v0.5.md` 부록 B(154행, 기계 생성; v0.4 보존) | 확정 |
 | D-04 | 폴더·네임스페이스는 ARCHITECTURE §2. `Core/`는 순수 C#. 테스트 프로젝트는 `tests/Core.Tests`(sln 제외). Godot csproj에는 M2에서 `Compile Remove="tests/**;tools/**"` 추가 | 확정 |
 | D-05 | 기획서 §5 검증판 4종을 사전 분석(프로젝트 밖 임시 스크립트): **모두 문서 주장과 일치** — P01 유일해 8,2,6,0 / 8 다음 6은 동률 · P03 유일해 (2,4) 북향 · P04 유일해 w3→6, w5→15, w4→18 | 2026-12-19 · 확정 |
 | D-06 | P01 기본값: 경로를 막는 것은 벽뿐이다(다른 종지기는 막지 않음). 검증판 결과는 두 해석에서 같다. | 기본값 · Q-07 확인 대기 |
@@ -281,6 +281,7 @@
 | D-25 | **대사 음성 없음.** 대사·독백을 소리로 읽어 주지 않는다(성우·TTS·낭독 없음, 텍스트 전용). 음성 파일, `Voice` 버스, 음성 음량 설정, 립싱크를 만들지 않는다. 연기 지시는 화면 연출·리그 큐의 근거로만 쓴다. 반영: AGENTS.md §1, ARCHITECTURE §5.2. 영향: 트랙 B M4(StoryPlayer·DialoguePanel·CharacterRig) | 2026-12-19 · 사용자 지시 |
 | D-26 | **화면 16:10, 기준 해상도 1920×1200**(FHD 이상). 기획서 §2의 1280×720(16:9)과 D-01·D-12의 해당 부분을 대체한다. 스트레치는 `canvas_items` + `keep` 유지(다른 비율은 레터박스). 화면 배치 좌표는 1920×1200 기준. 시작 배경 이미지 규격: 16:10, 최소 1920×1200, 권장 2560×1600. `project.godot` 변경은 트랙 A가 M3에서 MCP로 한다(main에는 M3 PR로 반영). 트랙 B의 화면(OpeningCutscene, InGame, 퍼즐 뷰)도 이 기준으로 배치한다 | 2026-12-19 · 사용자 지시 |
 | D-27 | **게임 제목 = wake up aizathoth**(폴더 이름 `wake_up_aizathoth`에서 `_`를 공백으로 바꾼 것, **제목에 `_` 금지**). 플레이어가 보는 곳(타이틀 화면, 제작진, `project.godot`의 `config/name` = 창 제목·앱 이름, 내보내기 제품 이름)에 이 제목을 쓴다. 폴더·파일 이름·코드 식별자·저장 폴더(`custom_user_dir_name`)는 `wake_up_aizathoth`를 유지한다. 기획서·대본 원문에 있는 「신이 잠든 사이」는 옛 가제로 보고 게임 화면·새 문서에 쓰지 않는다(원문 파일은 수정 금지라 그대로 둔다). 트랙 B 화면에 제목을 표시할 일이 있으면 이 값을 쓴다 | 2026-12-19 · 사용자 지시 |
+| D-28 | **캐릭터 이름 = 아이자토스**(옛 표기 「아자토스」 대체). 원문 보존 규칙(AGENTS §2.5)에 따라 `docs/spec_v0.2.md`·`docs/script_v0.4.md`는 그대로 보존하고, 이름을 반영한 새 버전 `docs/spec_v0.3.md`·`docs/script_v0.5.md`를 생성했다. 인게임 대사·화자 표기(`data/dialogue.json`), `HistoryPanel`, `ScriptLines`, `BedroomStage`, `DialogueContractTests`, `AGENTS.md`, `ARCHITECTURE.md`, `docs/MILESTONES.md`, `docs/HANDOFF.md`를 모두 `아이자토스`로 통일했다. 코드·파일 내부 식별자(`azathoth`, `AzathothRig`)는 D-27과 동일하게 유지한다 | 2026-12-19 · 사용자 지시 |
 
 ## 4. 잔여 확인 사항 (사용자 답변 필요. 답이 오기 전에는 "기본값"으로 진행)
 
@@ -296,8 +297,8 @@
 | Q-06 | P02 실제 판(격자 크기, 벽, 조명 영역, 인형 초기 위치)이 기획서에 없다. D-07 교환 해석이 맞는가? | M2는 예시 테스트 + "placeholder" 임시 판으로 진행하고, 실제 판은 요청 | M2 |
 | Q-07 | P01에서 다른 종지기가 경로를 막는가? | 막지 않음(D-06) | M2 |
 | Q-08 | 퍼즐이 아닌 장면의 편성을 `game_manifest.json`에 `scene_music` 키로 **추가**해도 되는가? (§7.2 기존 키 불변) | 승인 전에는 `ArrangementRules` 상수로 둔다 | M1, M3 |
-| Q-15 | 리깅 캐릭터의 **형식**(Godot `Skeleton2D` 씬 / Spine / Live2D / DragonBones / 기타)과 **대상 인물**(아자토스만? 주인공도?)과 애니메이션 목록 | 형식을 모르는 동안은 `CharacterRig` 래퍼 + 플레이스홀더. Spine·Live2D는 엔진 바이너리·확장 추가가 필요하므로 도착 시 사용자 승인 | M4-b, 메인 페이지 |
-| Q-16 | 시작 배경 이미지에 아자토스·악기가 **그려져 있는가**(그렇다면 T1 눈 뜬 버전도 필요), 해상도, 메뉴를 둘 쪽(좌/우) | 배경에는 인물이 없고, 캐릭터는 리그로 위에 얹는다. 메뉴는 왼쪽 | M3 Title |
+| Q-15 | 리깅 캐릭터의 **형식**(Godot `Skeleton2D` 씬 / Spine / Live2D / DragonBones / 기타)과 **대상 인물**(아이자토스만? 주인공도?)과 애니메이션 목록 | 형식을 모르는 동안은 `CharacterRig` 래퍼 + 플레이스홀더. Spine·Live2D는 엔진 바이너리·확장 추가가 필요하므로 도착 시 사용자 승인 | M4-b, 메인 페이지 |
+| Q-16 | 시작 배경 이미지에 아이자토스·악기가 **그려져 있는가**(그렇다면 T1 눈 뜬 버전도 필요), 해상도, 메뉴를 둘 쪽(좌/우) | 배경에는 인물이 없고, 캐릭터는 리그로 위에 얹는다. 메뉴는 왼쪽 | M3 Title |
 | Q-17 | D01~D03 대화와 E01 엔딩을 "인게임" 화면 안에서 진행해도 되는가? (초반 컷신 = C01·C02만) | 그렇게 진행(D-19) | M3, M4-b |
 | Q-18 | 제공될 퍼즐 설명 파일이 기획서 §5(퍼즐 4종·검증판)를 **대체**하는가, **보완**하는가? 퍼즐 개수·순서·악기 대응이 바뀌는가? | 도착하면 차이표를 작성하고 답을 받을 때까지 M2 보류 | M2, 매니페스트 |
 | Q-09 | 기획서 §7.3 M3 기준 "P03 종료 후 복귀 시 오르간·피아노만 재생" = "P03 **도중** 타이틀·종료 후 이어하기 → `[0,0,1,1]`"로 해석해도 되는가? (P03 해결 후에는 organ이 멎으므로 P04는 `[0,0,0,1]`) | 이 해석으로 테스트 작성 | M3 |
@@ -408,3 +409,4 @@ MCP: `ping` → `script-build` → `game-run`(scene, seconds) → `rql-query`(`a
 | 2026-12-19 | Antigravity (Gemini Neon) · track-b/m4b-ui-unify | 사용자 요청: 인게임 Rigby2D 아자토스 위치·크기를 시안 이미지와 일치하도록 조정(`BedroomStage.cs`: `Position=(1225,965)`, `Scale=(2.36,2.36)`) | verify PASS(587보호·29/29), 1920×1200 렌더 시안 대조 일치 확인 |
 | 2026-12-19 | Antigravity (Gemini Neon) · track-b/m4b-ui-unify | 사용자 요청: 대사 진행 시 같은 Rigby2D 클립이 0초로 초기화되지 않도록 `CharacterRig.cs`에서 동일 클립 재호출 생략·루프 연속 재생 처리 | verify PASS(587보호·29/29), `game-run` StoryViewsTest 1/1 에러 0·경고 0 |
 | 2026-12-19 | Antigravity (Gemini Neon) · track-a/m5a-prep | 사용자 요청: 메인 페이지 새 시안 구도 적용(`TitleScreen.cs`, `Title.tscn`: 순수 흰 배경, `CanvasGroup` 42% 반투명 클로즈업 Rigby2D `Scale=2.8, Pos=(387,1157)`, 로고 `670,130~1730,680`, 메뉴 `1160,730~1740,1140`) | verify PASS(587보호·29/29), `game-run` Main 3초 에러 0·경고 0, 1920×1200 렌더 시안 일치 확인 |
+| 2026-12-19 | Antigravity (Gemini Neon) · track-a/m5a-prep | 사용자 요청(D-28): 캐릭터 이름 `아자토스` → `아이자토스` 통일(`docs/script_v0.5.md`·`docs/spec_v0.3.md` 신규 생성 및 `v0.4`·`v0.2` 원문 보존, `data/dialogue.json`, `HistoryPanel`, `ScriptLines`, `BedroomStage`, `PreviewStoryScenario`, `Core.Tests`, `AGENTS.md`, `ARCHITECTURE.md`, `MILESTONES.md`, `HANDOFF.md`) | verify PASS(587보호·29/29·경고 0), `script-build` 0 warnings, `StoryViewsTest` 1/1, CLI `ScenarioRunner` 5/5 |

@@ -7,7 +7,7 @@ namespace WakeUpAizathoth.Game.InGame;
 /// <summary>
 /// 인게임 무대 레이어 순서:
 /// 1) 책장 방 배경 (bedroom_bg.jpg)
-/// 2) 리깅된 아자토스 캐릭터 (AzathothRig.tscn / Rigby2D)
+/// 2) 리깅된 아이자토스 캐릭터 (AzathothRig.tscn / Rigby2D)
 /// 3) 앞쪽 나무 테이블 (bedroom_desk.jpg — 캐릭터보다 위 레이어!)
 /// 4) 퍼즐 진입 시 어둡게 덮기 (_dim)
 /// </summary>
@@ -57,7 +57,7 @@ public partial class BedroomStage : Control
         AddChild(bg);
         bg.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 
-        // 2) 리깅된 아자토스 캐릭터 (배경 위, 테이블 아래).
+        // 2) 리깅된 아이자토스 캐릭터 (배경 위, 테이블 아래).
         Rig = GD.Load<PackedScene>("res://Scenes/Characters/AzathothRig.tscn").Instantiate<CharacterRig>();
         AddChild(Rig);
         Rig.Position = new Vector2(1225, 965);

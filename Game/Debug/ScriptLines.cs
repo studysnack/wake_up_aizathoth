@@ -9,13 +9,13 @@ namespace WakeUpAizathoth.Game.Debug;
 public sealed record ScriptRow(string Id, string Type, string Speaker, string Text);
 
 /// <summary>
-/// 미리보기 전용: docs/script_v0.4.md 부록 B(줄 ID 표)를 원문 그대로 읽는다.
+/// 미리보기 전용: docs/script_v0.5.md 부록 B(줄 ID 표)를 원문 그대로 읽는다.
 /// 정식 대사 데이터(data/dialogue.json + Core/Story, 트랙 B M4-a)가 생기면 그 화면들이 이 미리보기를 대신한다.
 /// 내보낸 게임에는 docs/가 들어가지 않으므로 그때는 빈 목록이다.
 /// </summary>
 public static class ScriptLines
 {
-    public const string ScriptPath = "res://docs/script_v0.4.md";
+    public const string ScriptPath = "res://docs/script_v0.5.md";
 
     private static readonly Regex RowPattern = new(@"^\| `([^`]+)` \| (\w+) \| (\w*) \| (.*) \| \d+ \|$");
 
@@ -40,7 +40,7 @@ public static class ScriptLines
 
     public static string SpeakerName(string speaker) => speaker switch
     {
-        "azathoth" => "아자토스",
+        "azathoth" => "아이자토스",
         "protagonist" => "주인공",
         _ => string.Empty,
     };
