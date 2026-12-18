@@ -35,6 +35,13 @@ public sealed class PreviewStoryScenario : IScenario
             return;
         }
 
+        if (!context.Router.IsStub)
+        {
+            context.Check(await FullAutoplayStoryViews.RunPreviewFromOpening(context),
+                "story screens should reach P01 from the opening");
+            return;
+        }
+
         await context.Seconds(2.5);
         Shot(context, "c01");
 

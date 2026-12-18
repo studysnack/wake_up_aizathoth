@@ -10,8 +10,8 @@
 
 | 트랙 | 브랜치 접두어 | 현재 단계 | 현재 브랜치 | 상태 | PR |
 |---|---|---|---|---|---|
-| A | `track-a/` | 3 (M5-a 준비) | `track-a/m5a-prep` | M5-a 준비 완료 + 미리보기 · PR 병합 (M1 #1, M3 #2, #3, #5) | [#5](https://github.com/studysnack/wake_up_aizathoth/pull/5) |
-| B | `track-b/` | 2 (M4-b) | `track-b/m4b-story-views` | M4-a(#4)·M4-b PR 병합 진행 · M2 자료 대기 | [#4](https://github.com/studysnack/wake_up_aizathoth/pull/4) (M4-a) |
+| A | `track-a/` | 3 (M5-a 준비·통합) | `track-a/m5a-prep` | M5-a 준비 + M4-b 통합 완료 · PR 병합 (M1 #1, M3 #2, #3, #5, #6, #7, #8) | [#8](https://github.com/studysnack/wake_up_aizathoth/pull/8) |
+| B | `track-b/` | 2 (M4-b 완료) | `track-b/m4b-story-views` | M4-a(#4)·M4-b(#9) 병합 완료 · M2 퍼즐 자료 대기 | [#9](https://github.com/studysnack/wake_up_aizathoth/pull/9) (M4-b) |
 
 단계 배치와 파일 소유권: `docs/MILESTONES.md` §트랙 배치. 편집 규칙: AGENTS.md §10.3.
 
@@ -88,6 +88,7 @@
   - (트랙 B) `Scenes/Characters/AzathothRig.tscn`의 루트는 `Play(string)`, `HasState(string)`을 가져야 한다. 타이틀이 이름으로 호출한다(`sleep_idle`, `awake_gaze`)
 - **문서 변경 제안:** ARCHITECTURE §1에 `ScreenBase`(D-A06)를 명시. MILESTONES M3 Pass 1에 "정식 테스트 프로젝트 병합 전에는 임시 프로젝트로 실행" 단서 추가. MILESTONES M5 Pass 2의 "MCP `game-run` 820초"를 "실제 오디오 창 실행 820초 이상"으로 고침(D-23·D-A10: `game-run`은 headless·최대 60초). ARCHITECTURE §10.2에 로고 슬롯 `Art/Final/Backgrounds/title_logo.png`와 시작 화면 글꼴 위치 `Scenes/Title/Fonts/`를 추가. 기획서 §4 "타이틀은 중앙의 아자토스"를 사용자 시안(캐릭터 왼쪽)으로 해석 갱신(D-A12). 기획서 §4.2·ARCHITECTURE §1/§3·MILESTONES M3 Pass 3의 타이틀 `PUZZLES`(퍼즐 다시 보기) 버튼·목록 제거 반영(D-A16)
 - **트랙 결정 (D-A..):**
+  - **D-A19** M4-b 통합 및 트랙 B 전달 사항 3건 반영(2026-12-19): (1) `PreviewStoryScenario`에 `!context.Router.IsStub` 시 `FullAutoplayStoryViews.RunPreviewFromOpening(context)` 분기 연동 → 전체 시나리오 `SCENARIO_DONE passed=5 failed=0` 통과. (2) `MusicDirector.ShutdownAsync()` 추가(`Stop()` 후 실제 오디오 믹스 2회 대기, 타임아웃 시 경고, 이후 스트림 해제)하고 `ScenarioRunner` 종료 및 `TitleScreen` 명시적 게임 종료 시 호출 → 4스템 WAV·ObjectDB 10개 잔류 0건 확인(`--verbose` 확인 시 B 소유 `StoryPlayer`의 `shift_chime.wav` 1건만 별도 잔류). (3) `CreditsPanel`에 `Noto Sans KR — Google LLC (SIL OFL 1.1)` 표기 추가
   - **D-A18** 설정 정렬 및 UI/UX 편의성 일괄 개선(사용자 요청 2026-12-19): `SettingsPanel` `전체 화면` 행을 위 슬라이더·화질 행과 같은 3열(`라벨 120` | `스위치` | `켬/끔 110`) 좌측 정렬로 통일하고 화질 버튼 호버/포커스 여백 흔들림 제거. 모달(`OverlayPanel`·`Main`)에 닫기 시 아래 창/타이틀 포커스 복구, 상하 키보드 포커스 순환 트랩, 어두운 배경 클릭 닫기(확인창 제외), `ConfirmDialog` 기본 포커스를 위험 동작 대신 `취소`로 변경, `TitleScreen` 메뉴 상하 순환, 설정·제작진 `Esc 닫기` 힌트 추가. `PauseSettingsScenario`에 포커스 자동 검증 3건 추가
   - **D-A17** 화질(해상도) 설정 추가(사용자 요청 2026-12-19): 16:10 고정 3단계 — `FHD`(1920×1200, 기본), `QHD`(2560×1600), `4K`(3840×2400). 다른 화면비는 지원하지 않음. `Core/Progress/SaveModels.cs`에 `ResolutionPreset`·`SettingsData.Resolution`(`settings.json` 키 `"resolution"`, 기존 파일에 키가 없어도 `FHD`로 하위 호환, 잘못된 값은 경고+폴백). `GameState`가 창 모드 진입·변경 시 `DisplayServer.WindowSetSize` + 화면 중앙 배치 적용(전체 화면 해제 시에도 선택한 크기 반영). `SettingsPanel` 화면 구역에 `FHD`/`QHD`/`4K` 버튼과 현재 픽셀 크기 표기 추가
   - **D-A16** 타이틀 `PUZZLES` 버튼·목록 제거 및 인게임 미리보기 배지 제거(사용자 지시 2026-12-19): `TitleScreen`과 `Scenes/Title/Title.tscn`에서 `PUZZLES` 버튼과 `PracticePanel`·`PracticeList`를 완전히 제거(메뉴 영어 5개: `START`/`LOAD`/`SETTING`/`CREDITS`/`EXIT`), 이에 맞춰 `Game/Debug/Scenarios/PracticeAfterEndingScenario.cs`도 삭제(`Core/Progress`의 순수 단위 테스트는 유지). `StubScreen` 오른쪽 위 반투명 띠에서 `"미리보기 · {sceneId}"` 배지 라벨만 제거하고 `일시정지`·`건너뛰기` 버튼은 유지
@@ -108,13 +109,12 @@
   - **D-A09** `MusicDirector`는 스템 WAV의 C# 래퍼를 `SetSyncStream` 직후 `Dispose`하고, `_ExitTree`에서 재생기를 정리한다. 짧은 실행(45프레임)에서 종료 시 "10 ObjectDB instances leaked / 4 resources still in use"가 나던 것을 없앴다(3회 실행 모두 0). `--write-movie` 녹화 모드에서는 여전히 나오지만 화면 확인용 도구 경로에만 해당한다
 
 ### 트랙 A — 진행 중 (2026-12-19)
-- 브랜치 `track-a/m5a-prep`, PR #7로 main 병합 완료(310c934, 트랙 B M4-a 포함). 이후 `OverlayPanel.SetDimVisible` + D-A16(미리보기 배지·`PUZZLES` 제거) + D-A17(16:10 화질 FHD·QHD·4K) + D-A18(전체 화면 좌측 정렬, 모달 포커스 복구·트랩, 확인창 취소 기본 포커스, 바깥 클릭 닫기) 반영 완료
-- 확인 결과: `./scripts/verify.sh` PASS(빌드 경고 0, xUnit 29/29), MCP `script-build` 0 warnings, `game-run` ScenarioRunner 60초 `SCENARIO_DONE passed=4 failed=0`(에러 0·경고 0)
+- 브랜치 `track-a/m5a-prep`, PR #8(523caba)·트랙 B M4-b PR #9(b00e260) 병합 완료. 이어서 D-A19(M4-b 통합: `PreviewStoryScenario` 연동, `MusicDirector.ShutdownAsync` 4스템 정리, `CreditsPanel` Noto Sans KR 표기) 반영 완료
+- 확인 결과: `./scripts/verify.sh` PASS(빌드 경고 0, xUnit 29/29), MCP `script-build` 0 warnings, CLI headless `ScenarioRunner` 6600프레임 `SCENARIO_DONE passed=5 failed=0`(4스템 WAV 잔류 0건; `StoryPlayer`의 `shift_chime.wav` 1건만 B 쪽 후속 정리 후보)
 - **이어서 할 일**
-  1. 현재 `track-a/m5a-prep` 변경분 커밋·push → `gh pr create --base main --head track-a/m5a-prep` → 병합(트랙 A PR 병합은 사용자가 위임함)
-  2. 남은 개선 후보: 시작 화면 START 등 메뉴 글자에 키보드 포커스 표시 확인, 컷신(C01·C02) 장면 전환 페이드, 트랙 B 요청(`MusicDirector` 종료 시 4스템 해제 대기, `CreditsPanel`에 Noto Sans KR 표기)
-  3. **보류 아이디어 (M2 실제 퍼즐 적용 시 재제안):** 현재 퍼즐 영역 `900×580`(`x=60~960, y=260~840`)이 실제 퍼즐(특히 P03 사진+평면도)에서 좁으면 아래 방안 중 선택 제안 — A안(추천): 책상 위까지 확장 + `WaveformHud` 슬림화(`1100×980`, `x=48~1148, y=176~1156`, 아자토스 얼굴 노출 유지) / B안: 중앙 집중(`1440×940`) / C안: 파형 HUD 이동 + 좌측 풀하이트(`1100×1104`)
-  4. 사용자 미답 질문: 문서 수정안 main 반영 여부, Q-01~Q-18, BGM 새 악기 4개 이름(정해지면 대본·기획서 새 버전 필요 — 악기 이름이 대본에 나옴)
+  1. D-A19 통합 PR 생성·병합 후, M2 퍼즐 자료(`docs/puzzles/`, `reference/puzzles/`) 및 최종 에셋(`Art/Incoming/`, 최종 4스템 BGM) 도착 대기
+  2. **보류 아이디어 (M2 실제 퍼즐 적용 시 재제안):** 현재 퍼즐 영역 `900×580`(`x=60~960, y=260~840`)이 실제 퍼즐(특히 P03 사진+평면도)에서 좁으면 아래 방안 중 선택 제안 — A안(추천): 책상 위까지 확장 + `WaveformHud` 슬림화(`1100×980`, `x=48~1148, y=176~1156`, 아자토스 얼굴 노출 유지) / B안: 중앙 집중(`1440×940`) / C안: 파형 HUD 이동 + 좌측 풀하이트(`1100×1104`)
+  3. 사용자 미답 질문: 문서 수정안 main 반영 여부, Q-01~Q-18, BGM 새 악기 4개 이름(정해지면 대본·기획서 새 버전 필요 — 악기 이름이 대본에 나옴)
 
 ## 트랙 B
 
@@ -394,3 +394,4 @@ MCP: `ping` → `script-build` → `game-run`(scene, seconds) → `rql-query`(`a
 | 2026-12-19 | Antigravity (Gemini Neon) · track-a/m5a-prep | 사용자 요청(D-A17): 16:10 화질 설정(FHD 1920×1200 / QHD 2560×1600 / 4K 3840×2400) 추가(`SaveModels`, `GameState`, `SettingsPanel`, 단위 테스트·시나리오 검증) | verify PASS(29/29, 경고 0), `script-build` 0 warnings, `game-run` ScenarioRunner 4/4·Main 3초 에러 0·경고 0 |
 | 2026-12-19 | Antigravity (Gemini Neon) · track-a/m5a-prep | 사용자 요청(D-A18): 설정 `전체 화면` 좌측 정렬 수정 + UI/UX 전수 점검·수정(모달 포커스 복구·트랩, 확인창 취소 기본 포커스, 바깥 클릭 닫기, 메뉴 순환, 힌트 통일) | verify PASS(29/29, 경고 0), `script-build` 0 warnings, `game-run` ScenarioRunner 4/4(포커스 검사 3건 포함) 에러 0·경고 0 |
 | 2026-12-19 | Antigravity (Gemini Neon) · track-b/m4b-story-views | 트랙 B 인수인계: main PR #8 동기화·검증 후 사용자 승인으로 M4-b PR 생성·병합(M2는 퍼즐 자료 대기 보류) | verify PASS(29/29, 경고 0), `script-build` 0 warnings, `game-run` StoryViewsTest 60초 1/1 에러 0·경고 0 |
+| 2026-12-19 | Antigravity (Gemini Neon) · track-a/m5a-prep | M4-b 통합(D-A19): `PreviewStoryScenario` 실제 화면 분기 연동, `MusicDirector.ShutdownAsync` 4스템 종료 정리(`ScenarioRunner`·`TitleScreen`), `CreditsPanel` Noto Sans KR 표기 추가 | verify PASS(29/29, 경고 0), `script-build` 0 warnings, CLI ScenarioRunner 5/5 통과(4스템 WAV 잔류 0건) |
