@@ -29,6 +29,13 @@ public partial class MusicDirector : Node
     private AudioStreamSynchronized _sync;
     private int _playCalls;
 
+    // 루프 경계 측정 (M5 Pass 조건 2): 오디오 시계(재생 위치)와 벽시계의 차이가 루프마다 얼마나 벌어지는지.
+    private const double DriftBaselineAfterSeconds = 1.0;
+    private ulong _playStartUsec;
+    private double _lastAudioTime;
+    private int _loopCount;
+    private double? _baselineOffset;
+
     /// <summary>스템 이름 (매니페스트 순서: bell, box, organ, piano).</summary>
     public string[] StemNames { get; private set; } = { "bell", "box", "organ", "piano" };
 
@@ -96,6 +103,37 @@ public partial class MusicDirector : Node
         _player = new AudioStreamPlayer { Name = "StemPlayer", Stream = _sync, Bus = MusicBus };
         AddChild(_player);
         GD.Print($"MUSIC ready stems={string.Join(",", StemNames)} length={_sync.GetLength():F3}");
+    }
+
+    /// <summary>지금까지 지난 루프 경계 수 (재생 시작 이후).</summary>
+    public int LoopCount => _loopCount;
+
+    public override void _Process(double delta)
+    {
+        if (_player == null || !_player.Playing || _sync == null)
+        {
+            return;
+        }
+
+        // Godot 권장 보정: 마지막 믹스 이후 경과 시간을 더하고 출력 지연을 뺀다.
+        double audioTime = _player.GetPlaybackPosition() + AudioServer.GetTimeSinceLastMix() - AudioServer.GetOutputLatency();
+        double length = _sync.GetLength();
+        double wall = (Time.GetTicksUsec() - _playStartUsec) / 1_000_000.0;
+
+        if (length > 0 && audioTime + length * 0.5 < _lastAudioTime)
+        {
+            _loopCount++;
+            double offset = wall - (_loopCount * length + audioTime);
+            double driftMs = _baselineOffset.HasValue ? (offset - _baselineOffset.Value) * 1000.0 : 0.0;
+            GD.Print($"MUSIC_LOOP n={_loopCount} drift_ms={driftMs.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)}");
+        }
+        else if (!_baselineOffset.HasValue && _loopCount == 0 && audioTime >= DriftBaselineAfterSeconds)
+        {
+            // 재생 시작 지연(첫 믹스·출력 지연)은 상수이므로 1초 지점의 차이를 기준으로 삼고, 이후 벌어짐만 잰다.
+            _baselineOffset = wall - audioTime;
+        }
+
+        _lastAudioTime = audioTime;
     }
 
     public override void _ExitTree()
@@ -242,6 +280,10 @@ public partial class MusicDirector : Node
 
         _playCalls++;
         _player.Play();
+        _playStartUsec = Time.GetTicksUsec();
+        _lastAudioTime = 0.0;
+        _loopCount = 0;
+        _baselineOffset = null;
     }
 
     private static bool IsValidStem(int stem) => stem >= 0 && stem < StemCount;

@@ -93,10 +93,23 @@ public partial class MusicTestBench : Control
 
         string sequence = string.Join(",", _sequence);
         int finalDb = (int)Math.Round(_music.GetStemDb(3));
-        GD.Print($"MUSIC_POS_MONOTONIC={(monotonic ? "true" : "false")}");
+
+        // Dummy 드라이버(headless game-run)는 믹싱을 하지 않아 재생 위치가 멈춘다. 그때는 단조 증가를 잴 수 없으므로
+        // 통과로 치지 않고 "건너뜀"으로 남긴다. 단조 증가 판정은 실제 오디오 실행에서만 한다(HANDOFF D-23).
+        string driver = AudioServer.GetDriverName();
+        bool canMeasurePosition = driver != "Dummy";
+        if (canMeasurePosition)
+        {
+            GD.Print($"MUSIC_POS_MONOTONIC={(monotonic ? "true" : "false")}");
+        }
+        else
+        {
+            GD.Print($"MUSIC_POS_MONOTONIC=skipped driver={driver}");
+        }
+
         GD.Print($"MUSIC_SELFTEST_DONE sequence={sequence} restarts={_music.Restarts} final_db={finalDb}");
 
-        if (sequence != "4,3,2,1,0" || _music.Restarts != 0 || finalDb != -80 || !monotonic)
+        if (sequence != "4,3,2,1,0" || _music.Restarts != 0 || finalDb != -80 || (canMeasurePosition && !monotonic))
         {
             GD.PushError($"MUSIC_SELFTEST_FAIL sequence={sequence} restarts={_music.Restarts} final_db={finalDb} monotonic={monotonic}");
         }
@@ -104,27 +117,28 @@ public partial class MusicTestBench : Control
 
     private void BuildButtons()
     {
-        var box = new VBoxContainer { Name = "Buttons", Position = new Vector2(24, 200) };
+        var box = new VBoxContainer { Name = "Buttons", Position = new Vector2(24, 240) };
         AddChild(box);
         string[] labels = { "Complete P01 (bell)", "Complete P02 (box)", "Complete P03 (organ)", "Complete P04 (piano)" };
         for (int i = 0; i < labels.Length; i++)
         {
             int stem = i;
             var button = new Button { Text = labels[i] };
-            button.Pressed += () =>
+            // Godot 연결은 버튼이 해제될 때 함께 끊긴다(C# 이벤트 += 와 달리 -= 해제가 필요 없음, AGENTS §3).
+            button.Connect(BaseButton.SignalName.Pressed, Callable.From(() =>
             {
                 _lastMuted = stem;
                 _music.MuteStem(stem);
-            };
+            }));
             box.AddChild(button);
         }
 
         var duplicate = new Button { Text = "Duplicate last signal" };
-        duplicate.Pressed += () => _music.MuteStem(_lastMuted);
+        duplicate.Connect(BaseButton.SignalName.Pressed, Callable.From(() => _music.MuteStem(_lastMuted)));
         box.AddChild(duplicate);
 
         var reset = new Button { Text = "Reset [1,1,1,1]" };
-        reset.Pressed += () => _music.ApplyArrangement(new[] { 1, 1, 1, 1 }, "TEST");
+        reset.Connect(BaseButton.SignalName.Pressed, Callable.From(() => _music.ApplyArrangement(new[] { 1, 1, 1, 1 }, "TEST")));
         box.AddChild(reset);
     }
 }
