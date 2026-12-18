@@ -4,141 +4,216 @@ using WakeUpAizathoth.Game.UI;
 
 namespace WakeUpAizathoth.Game.Story;
 
-/// <summary>대사창 및 스토리 화면 공용 컨트롤. 트랙 A UiKit.Dark / StubScreen 디자인 언어로 통일.</summary>
-public partial class DialoguePanel : Panel
+/// <summary>
+/// 대사창·컷신 중앙 독백·오른쪽 위 단일 반투명 띠.
+/// 트랙 A StubScreen / UiKit.Dark 디자인 그대로 구현한다(D-B06).
+/// </summary>
+public partial class DialoguePanel : Control
 {
     public static readonly Color Accent = UiKit.Accent;
     public static readonly Color TextLight = new(0.96f, 0.96f, 0.97f);
+    public static readonly Color DirectionGray = new(0.66f, 0.66f, 0.70f);
     public static readonly Color AzathothName = new(0.94f, 0.58f, 0.58f);
     public static readonly Color ProtagonistName = new(0.74f, 0.80f, 0.88f);
 
-    private Label _name, _line, _prompt;
+    private PanelContainer _dialogBox;
+    private Label _name, _line, _nextMark;
+    private Label _openingDirection, _openingText, _openingHint;
+    private Label _activeLabel;
     private double _shown;
     private bool _automatic;
-    public bool Revealing => _line.VisibleCharacters >= 0 && _line.VisibleCharacters < _line.Text.Length;
 
-    public static StyleBoxFlat Surface(Color fill, Color edge)
+    public bool Revealing => _activeLabel != null && _activeLabel.VisibleCharacters >= 0 && _activeLabel.VisibleCharacters < _activeLabel.Text.Length;
+
+    /// <summary>트랙 A StubScreen.BuildTopRight와 동일한 오른쪽 위 단일 반투명 어두운 띠.</summary>
+    public static (PanelContainer Strip, HBoxContainer Bar) CreateTopRightStrip(Control parent)
     {
-        var box = new StyleBoxFlat { BgColor = fill, BorderColor = edge };
-        box.SetBorderWidthAll(1);
-        box.SetCornerRadiusAll(3);
-        box.SetContentMarginAll(14);
-        return box;
+        var strip = new PanelContainer
+        {
+            AnchorLeft = 1,
+            AnchorRight = 1,
+            OffsetLeft = -28,
+            OffsetRight = -28,
+            OffsetTop = 24,
+            GrowHorizontal = GrowDirection.Begin,
+        };
+        var stripStyle = new StyleBoxFlat { BgColor = new Color(0.04f, 0.04f, 0.06f, 0.55f) };
+        stripStyle.SetCornerRadiusAll(4);
+        stripStyle.ContentMarginLeft = 6;
+        stripStyle.ContentMarginRight = 6;
+        stripStyle.ContentMarginTop = 4;
+        stripStyle.ContentMarginBottom = 4;
+        strip.AddThemeStyleboxOverride("panel", stripStyle);
+        parent.AddChild(strip);
+
+        var bar = new HBoxContainer();
+        bar.AddThemeConstantOverride("separation", 4);
+        strip.AddChild(bar);
+        return (strip, bar);
     }
 
-    public static Label Caption(Control parent, Vector2 at, Vector2 size, int font, Color color)
+    /// <summary>트랙 A StubScreen 상단 띠용 상자 없는 글자 버튼(26px, FocusMode=None).</summary>
+    public static Button AddStripButton(HBoxContainer bar, string text, System.Action click)
     {
-        var label = new Label { Position = at, Size = size, AutowrapMode = TextServer.AutowrapMode.WordSmart,
-            MouseFilter = MouseFilterEnum.Ignore };
-        label.AddThemeFontSizeOverride("font_size", font);
-        label.AddThemeColorOverride("font_color", color);
-        parent.AddChild(label);
-        return label;
-    }
-
-    public static Button ActionButton(Control parent, string text, Vector2 at, Vector2 size, System.Action click)
-    {
-        var button = new Button { Text = text, Position = at, Size = size, FocusMode = FocusModeEnum.None,
-            MouseDefaultCursorShape = CursorShape.PointingHand };
-        button.AddThemeFontSizeOverride("font_size", 24);
-        button.AddThemeColorOverride("font_color", UiKit.TextColor);
-        button.AddThemeColorOverride("font_hover_color", UiKit.Accent);
-        button.AddThemeColorOverride("font_pressed_color", UiKit.Accent);
-        button.AddThemeColorOverride("font_disabled_color", new Color(UiKit.MutedText, 0.5f));
-        button.AddThemeStyleboxOverride("normal", BarButtonBox(0.62f, false));
-        button.AddThemeStyleboxOverride("hover", BarButtonBox(0.82f, true));
-        button.AddThemeStyleboxOverride("pressed", BarButtonBox(0.90f, true));
-        button.AddThemeStyleboxOverride("disabled", BarButtonBox(0.45f, false));
-        button.Connect(BaseButton.SignalName.Pressed, Callable.From(click));
-        parent.AddChild(button);
+        Button button = UiKit.MakeButton(text, click, 0);
+        button.FocusMode = FocusModeEnum.None;
+        button.Alignment = HorizontalAlignment.Center;
+        button.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        button.AddThemeFontSizeOverride("font_size", 26);
+        bar.AddChild(button);
         return button;
     }
 
-    private static StyleBoxFlat BarButtonBox(float alpha, bool accentEdge)
+    private static Label MakeText(int size, Color color, HorizontalAlignment align)
     {
-        var box = new StyleBoxFlat
+        var label = new Label
         {
-            BgColor = new Color(0.04f, 0.04f, 0.06f, alpha),
-            BorderColor = accentEdge ? UiKit.Accent : UiKit.Hairline,
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+            HorizontalAlignment = align,
+            MouseFilter = MouseFilterEnum.Ignore,
         };
-        box.SetBorderWidthAll(1);
-        if (accentEdge) box.BorderWidthLeft = 3;
-        box.SetCornerRadiusAll(4);
-        box.ContentMarginLeft = 16;
-        box.ContentMarginRight = 16;
-        box.ContentMarginTop = 6;
-        box.ContentMarginBottom = 6;
-        return box;
+        label.AddThemeFontSizeOverride("font_size", size);
+        label.AddThemeColorOverride("font_color", color);
+        return label;
     }
 
     public override void _Ready()
     {
         Theme = UiKit.Dark;
-        // A 시안(StubScreen)의 책상 영역 반투명 먹회색 대사창.
-        Position = new(40, 892);
-        Size = new(1840, 284);
+        SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         MouseFilter = MouseFilterEnum.Ignore;
-        var style = new StyleBoxFlat { BgColor = new Color(0.17f, 0.17f, 0.20f, 0.78f), BorderColor = new Color(1, 1, 1, 0.12f) };
+
+        // 1) 트랙 A StubScreen.BuildOpening: 검은 화면 위 중앙 연출 지시 + 큰 독백 + 하단 힌트.
+        _openingDirection = MakeText(26, DirectionGray, HorizontalAlignment.Center);
+        _openingDirection.Position = new Vector2(260, 220);
+        _openingDirection.Size = new Vector2(1400, 200);
+        _openingDirection.Visible = false;
+        AddChild(_openingDirection);
+
+        _openingText = MakeText(44, TextLight, HorizontalAlignment.Center);
+        _openingText.Position = new Vector2(260, 520);
+        _openingText.Size = new Vector2(1400, 200);
+        _openingText.Visible = false;
+        AddChild(_openingText);
+
+        _openingHint = MakeText(20, new Color(0.45f, 0.45f, 0.50f), HorizontalAlignment.Center);
+        _openingHint.Text = "자동 진행 · 클릭 / Space: 다음 · Esc: 일시정지";
+        _openingHint.Position = new Vector2(260, 1120);
+        _openingHint.Size = new Vector2(1400, 40);
+        _openingHint.Visible = false;
+        AddChild(_openingHint);
+
+        // 2) 트랙 A StubScreen.BuildDialogBox: 책상 영역 반투명 먹회색 대사창 + 빨간 ▼ 깜빡임.
+        _dialogBox = new PanelContainer
+        {
+            Position = new Vector2(40, 892),
+            Size = new Vector2(1840, 284),
+            MouseFilter = MouseFilterEnum.Ignore,
+            Visible = false,
+        };
+        var style = new StyleBoxFlat { BgColor = new Color(0.17f, 0.17f, 0.20f, 0.74f) };
         style.SetCornerRadiusAll(6);
         style.SetBorderWidthAll(1);
-        AddThemeStyleboxOverride("panel", style);
+        style.BorderColor = new Color(1, 1, 1, 0.12f);
+        style.ContentMarginLeft = 60;
+        style.ContentMarginRight = 60;
+        style.ContentMarginTop = 30;
+        style.ContentMarginBottom = 30;
+        _dialogBox.AddThemeStyleboxOverride("panel", style);
+        AddChild(_dialogBox);
 
-        _name = Caption(this, new(60, 28), new(700, 48), 30, AzathothName);
+        var column = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+        column.AddThemeConstantOverride("separation", 12);
+        _dialogBox.AddChild(column);
+
+        _name = MakeText(30, AzathothName, HorizontalAlignment.Left);
         Font bold = UiKit.LoadFont(UiKit.BodyBoldFontPath, 2);
         if (bold != null) _name.AddThemeFontOverride("font", bold);
-
-        _line = Caption(this, new(60, 82), new(1720, 168), 36, TextLight);
+        _line = MakeText(36, TextLight, HorizontalAlignment.Left);
         _line.AddThemeConstantOverride("line_spacing", 10);
+        _line.SizeFlagsVertical = SizeFlags.ExpandFill;
+        column.AddChild(_name);
+        column.AddChild(_line);
 
-        _prompt = Caption(this, new(1500, 224), new(290, 40), 24, UiKit.Accent);
-        _prompt.HorizontalAlignment = HorizontalAlignment.Right;
+        _nextMark = MakeText(26, UiKit.Accent, HorizontalAlignment.Right);
+        _nextMark.Text = "▼";
+        _nextMark.AutowrapMode = TextServer.AutowrapMode.Off;
+        _nextMark.Position = new Vector2(1808, 1122);
+        _nextMark.Visible = false;
+        AddChild(_nextMark);
 
         Tween blink = CreateTween().SetLoops();
-        blink.TweenProperty(_prompt, "modulate:a", 0.25f, 0.55);
-        blink.TweenProperty(_prompt, "modulate:a", 1.0f, 0.55);
+        blink.TweenProperty(_nextMark, "modulate:a", 0.25f, 0.55);
+        blink.TweenProperty(_nextMark, "modulate:a", 1.0f, 0.55);
     }
 
     public void Present(DialogueEntry entry, string speaker, bool automatic)
     {
         _automatic = automatic;
+        _openingDirection.Visible = false;
+        _openingText.Visible = false;
+        _openingHint.Visible = false;
+
+        _dialogBox.Visible = true;
         _name.Text = speaker;
         _name.AddThemeColorOverride("font_color", entry.Speaker == "azathoth" ? AzathothName : ProtagonistName);
         _line.Text = entry.Text;
         _line.HorizontalAlignment = entry.Type == "monologue" ? HorizontalAlignment.Center : HorizontalAlignment.Left;
         _line.VisibleCharacters = 0;
+        _activeLabel = _line;
         _shown = 0;
-        UpdatePrompt();
+        UpdateNextMark();
         Show();
+    }
+
+    public void PresentOpening(DialogueEntry entry)
+    {
+        _automatic = true;
+        _dialogBox.Visible = false;
+        _nextMark.Visible = false;
+        _openingDirection.Visible = true;
+        _openingText.Visible = true;
+        _openingHint.Visible = true;
+
+        if (entry.Type == "direction")
+        {
+            _openingDirection.Text = entry.Text;
+            _openingText.Text = string.Empty;
+            _activeLabel = null;
+        }
+        else
+        {
+            _openingText.Text = entry.Text;
+            _openingText.VisibleCharacters = 0;
+            _activeLabel = _openingText;
+            _shown = 0;
+        }
+        Show();
+    }
+
+    public void ClearOpening()
+    {
+        _openingDirection.Text = string.Empty;
+        _openingText.Text = string.Empty;
+        _activeLabel = null;
     }
 
     public void Reveal()
     {
-        _line.VisibleCharacters = -1;
-        UpdatePrompt();
+        if (_activeLabel != null) _activeLabel.VisibleCharacters = -1;
+        UpdateNextMark();
     }
 
     public void Tick(double seconds, int speed)
     {
         if (!Revealing) return;
         _shown += seconds * speed;
-        _line.VisibleCharacters = (int)_shown;
-        if (!Revealing) UpdatePrompt();
+        _activeLabel.VisibleCharacters = (int)_shown;
+        if (!Revealing) UpdateNextMark();
     }
 
-    private void UpdatePrompt()
+    private void UpdateNextMark()
     {
-        if (_automatic)
-        {
-            _prompt.Text = "자동 진행";
-            _prompt.AddThemeFontSizeOverride("font_size", 20);
-            _prompt.AddThemeColorOverride("font_color", UiKit.MutedText);
-            _prompt.Visible = true;
-            return;
-        }
-
-        _prompt.Text = "▼";
-        _prompt.AddThemeFontSizeOverride("font_size", 26);
-        _prompt.AddThemeColorOverride("font_color", UiKit.Accent);
-        _prompt.Visible = !Revealing;
+        _nextMark.Visible = _dialogBox.Visible && !_automatic && !Revealing;
     }
 }
