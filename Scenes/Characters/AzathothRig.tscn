@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://brjcir0aekaak"]
+
+[ext_resource type="Script" uid="uid://k4j4aqib6s3q" path="res://Game/Characters/CharacterRig.cs" id="1_jig4a"]
+
+[node name="AzathothRig" type="Node2D" unique_id=944978957]
+script = ExtResource("1_jig4a")
