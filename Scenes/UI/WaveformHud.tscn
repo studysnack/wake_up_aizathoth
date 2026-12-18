@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://ddupewc16f8mt"]
+
+[ext_resource type="Script" uid="uid://dcyoegegfduwi" path="res://Game/UI/WaveformHud.cs" id="1_jl83e"]
+
+[node name="WaveformHud" type="Control" unique_id=89717868]
+custom_minimum_size = Vector2(360, 128)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 480.0
+offset_bottom = 160.0
+script = ExtResource("1_jl83e")
