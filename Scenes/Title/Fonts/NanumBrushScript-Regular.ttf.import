@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://du8dpfi35p1q5"
-path="res://.godot/imported/PermanentMarker-Regular.ttf-10005cbe2408613c411f55976de2c456.fontdata"
+uid="uid://8yf52l542w1"
+path="res://.godot/imported/NanumBrushScript-Regular.ttf-813f39cdc148b13661e55a7c9c0a401f.fontdata"
 
 [deps]
 
-source_file="res://Scenes/Title/Fonts/PermanentMarker-Regular.ttf"
-dest_files=["res://.godot/imported/PermanentMarker-Regular.ttf-10005cbe2408613c411f55976de2c456.fontdata"]
+source_file="res://Scenes/Title/Fonts/NanumBrushScript-Regular.ttf"
+dest_files=["res://.godot/imported/NanumBrushScript-Regular.ttf-813f39cdc148b13661e55a7c9c0a401f.fontdata"]
 
 [params]
 

@@ -10,7 +10,7 @@
 
 | 트랙 | 브랜치 접두어 | 현재 단계 | 현재 브랜치 | 상태 | PR |
 |---|---|---|---|---|---|
-| A | `track-a/` | 3 (M5-a 준비) | `track-a/m5a-prep` | M5-a 준비 완료 · PR 병합 (M1 #1, M3 #2, M5-a 준비 #3) | [#3](https://github.com/studysnack/wake_up_aizathoth/pull/3) |
+| A | `track-a/` | 3 (M5-a 준비) | `track-a/m5a-prep` | M5-a 준비 완료 + 미리보기 · PR 병합 (M1 #1, M3 #2, #3, #5) | [#5](https://github.com/studysnack/wake_up_aizathoth/pull/5) |
 | B | `track-b/` | 1 (M4-a) | `track-b/m4a-story-data` | M4-a 완료 · PR 병합 대기 | [#4](https://github.com/studysnack/wake_up_aizathoth/pull/4) |
 
 단계 배치와 파일 소유권: `docs/MILESTONES.md` §트랙 배치. 편집 규칙: AGENTS.md §10.3.
@@ -29,8 +29,10 @@
   - 제목 D-27: 타이틀·제작진 = `TitleScreen.GameTitle` = "wake up aizathoth", `config/name` = "wake up aizathoth", 저장 폴더 고정 `use_custom_user_dir=true`, `custom_user_dir_name=wake_up_aizathoth`(macOS: `~/Library/Application Support/wake_up_aizathoth`), Windows 프리셋 제품 이름도 같은 제목
   - `MusicTestBench`: 버튼 위치를 커진 HUD 아래(y=240)로 옮김. 버튼 연결을 C# `+=` 람다에서 `Connect(BaseButton.SignalName.Pressed, Callable.From(...))`로 바꿈(AGENTS §3, 해제 누락 제거). 오디오 드라이버가 `Dummy`(headless `game-run`)이면 재생 위치 검사를 `MUSIC_POS_MONOTONIC=skipped driver=Dummy`로 남기고 실패로 치지 않음(통과로도 치지 않음, D-23). 그래서 `game-run` 자체 테스트가 에러 0으로 끝난다
   - **시작 화면을 사용자 시안(2026-12-19, 1280×800)대로 재배치(D-A12):** 캐릭터 슬롯 왼쪽 (0, 40) 1080×1160, 로고 슬롯 `Logo` 오른쪽 위 (640, 110) 1120×620, 메뉴 오른쪽 아래 (1020, 730)에 손글씨 메뉴 지그재그(들여쓰기 60/240/0/180/30/210), 연습 목록은 `PracticePanel`(어두운 패널) 안 (1040, 230). 임시 배경은 흰색→옅은 회색, 임시 캐릭터는 무채색. 메뉴 글자는 **영어 6개**(사용자 선택): `> START` / `> LOAD`(이어하기) / `> PUZZLES`(엔딩 후) / `> SETTING` / `> CREDITS` / `> EXIT`, 상자 없이 글자만, 마우스·키보드 포커스 시 빨간색
-  - 글꼴(사용자가 글자 이미지를 주지 않으므로 시안 느낌의 오픈 라이선스 글꼴을 찾아 배치): 로고 = **Permanent Marker**(Font Diner, Apache 2.0) 검은 글씨 + 빨간 외곽선 30px, 메뉴 = **나눔손글씨 펜 NanumPenScript**(NAVER, OFL 1.1, 한글 포함, `▷`가 없어 `>` 사용). 파일과 라이선스 원문은 `Scenes/Title/Fonts/`(google/fonts 공식 저장소에서 받음). 제작진 화면에 글꼴 크레딧 추가
+  - 글꼴(사용자가 글자 이미지를 주지 않으므로 시안 느낌의 오픈 라이선스 글꼴을 찾아 배치): 로고 = **나눔손글씨 붓 NanumBrushScript**(NAVER, OFL 1.1) 가는 검은 붓글씨 + 빨간 외곽선 52px, 시안의 대소문자대로 `wake Up` / `AiZAthoth`(`TitleScreen.LogoTop/LogoBottom`; 창 제목·제작진은 `GameTitle` = "wake up aizathoth"). 처음 쓴 Permanent Marker는 사용자가 "어색하다"고 해서 6개 후보(PIL로 비교 시트)를 비교한 뒤 교체·삭제. 메뉴 = **나눔손글씨 펜 NanumPenScript**(NAVER, OFL 1.1, 한글 포함, `▷`가 없어 `>` 사용). 파일과 라이선스 원문은 `Scenes/Title/Fonts/`(google/fonts 공식 저장소에서 받음). 제작진 화면에 글꼴 크레딧
   - 로고 이미지 슬롯: `res://Art/Final/Backgrounds/title_logo.png`(투명 PNG)가 있으면 글꼴 로고 대신 그 이미지를 `Logo` 슬롯(1120×620)에 맞춰 그린다
+  - **미리보기 화면(D-A13, 사용자 요청 "초반 스토리 씬과 인게임 느낌"):** `StubScreen`(A 소유 대체 화면)을 키웠다. C01·C02 = 검은 화면에 연출 지시(회색)와 독백을 대본 원문 그대로 자동 진행(타자 속도 = 설정 `text_speed_cps`). D01~D03·E01 = 사용자 인게임 시안 이미지(`Art/Final/Backgrounds/ingame_mockup.png`, 1280×800) 배경 + 책상 위 반투명 회색 대사창(이름·대사), 선택지는 대사창 위, 읽은 선택지는 흐리게, `[선택지 k로 복귀.]`·`[Dxx로 진행.]` 동작, D01·E01은 첫 선택지 전까지 자동. P01~P04 = 배경 어둡게 + 왼쪽 퍼즐 자리 + "완료". 오른쪽 위 = 일시정지·건너뛰기. 대본은 `Game/Debug/ScriptLines.cs`가 `docs/script_v0.4.md` 부록 B 표를 읽는다(원문 그대로, option의 `〔진행 → …〕`만 숨김; 내보낸 게임에는 docs가 없어 빈 화면)
+  - 시나리오 `preview_story` 추가: START → C01 → C02 → D01 선택지 → ②(복귀, 읽음 1) → ①(D02로) → 건너뛰기 → D03 → P01(편성 [1,1,1,1]). 창 실행이면 `user://scenarios/preview_story/*.png` 저장
   - 파형 HUD 위치: 사용자 인게임 시안(오른쪽 위 = 메뉴 자리)에 맞춰 `Main.tscn` `Hud/WaveformHud`를 (1356, 24) → **(48, 32)**(왼쪽 위 = 퍼즐 영역 위쪽, 기획서 §4 "퍼즐 상단에 … 악기 아이콘과 파형")로 옮김(MCP)
 - **Pass 조건 증거 (M5-a 준비분, 기준 MILESTONES M5):**
   - 조건 1: `./scripts/verify.sh` → `[verify] PASS`(빌드 경고 0). 임시 xUnit 프로젝트로 **테스트 19/19 통과**(M3 17 + Waveform 2)
@@ -78,6 +80,7 @@
     - **왼쪽 = 퍼즐 영역:** x 0~약 1000, y 0~880. 퍼즐을 풀 때 배경을 약간 어둡게 하고 퍼즐 판을 이곳에 둔다. 파형 HUD(A 소유, `Main.tscn` Hud 레이어)는 이 영역 맨 위 (48, 32), 540×192에 있다 → 퍼즐 판·목표 줄은 그 아래(y ≥ 240)에 배치
     - **오른쪽 위 = 메뉴:** x 약 1500~1900, y 0~100에 필요한 메뉴 버튼(일시정지·설정 등)
     - 나머지 장면 예상 이미지는 사용자가 추가로 보낼 예정
+    - 시안 이미지는 `Art/Final/Backgrounds/ingame_mockup.png`(캐릭터가 그려진 한 장)로 넣어 두었다. 진짜 배경·리그가 올 때까지 B의 InGame도 이 파일을 임시 배경으로 써도 된다. A의 `StubScreen` 미리보기(D-A13)에 대사창·선택지·퍼즐 자리 배치 예시가 있다
   - (트랙 B) 시작 화면 리그: 시안에서 캐릭터는 화면 왼쪽(타이틀 `CharacterSlot` (0, 40) 1080×1160)에 크게 들어가고 로고가 오른쪽 머리카락에 살짝 겹친다. `AzathothRig.tscn` 루트가 `Node2D`면 슬롯 가운데에 놓인다. 시작 화면 전용 글꼴(`Scenes/Title/Fonts/`)은 A 소유이고, 대사용 한글 글꼴(Q-12)은 B가 `Fonts/`에 따로 정한다(나눔손글씨 펜이 어울리면 같은 파일을 `Fonts/`에 복사해 써도 된다, OFL)
   - (트랙 B) 화면 루트는 `WakeUpAizathoth.Game.Main.ScreenBase`를 상속하고 `Enter(sceneId, mode)`를 구현한다. 장면이 끝나면 `Finish(nextSceneId)`. 경로는 `res://Scenes/Story/OpeningCutscene.tscn`, `res://Scenes/InGame/InGame.tscn`(있으면 StubScreen 대신 자동으로 쓰인다)
   - (트랙 B) 퍼즐 완료 시 `GameState.ReportPuzzleResult(stageId, metric, value)`로 기록하고, `MusicDirector.MuteStem(stage.Mute)` 후 0.6초 뒤 `Finish(stage.Next)`. 참고 구현은 `Game/Debug/StubScreen.cs`
@@ -86,6 +89,7 @@
 - **문서 변경 제안:** ARCHITECTURE §1에 `ScreenBase`(D-A06)를 명시. MILESTONES M3 Pass 1에 "정식 테스트 프로젝트 병합 전에는 임시 프로젝트로 실행" 단서 추가. MILESTONES M5 Pass 2의 "MCP `game-run` 820초"를 "실제 오디오 창 실행 820초 이상"으로 고침(D-23·D-A10: `game-run`은 headless·최대 60초). ARCHITECTURE §10.2에 로고 슬롯 `Art/Final/Backgrounds/title_logo.png`와 시작 화면 글꼴 위치 `Scenes/Title/Fonts/`를 추가. 기획서 §4 "타이틀은 중앙의 아자토스"를 사용자 시안(캐릭터 왼쪽)으로 해석 갱신(D-A12)
 - **트랙 결정 (D-A..):**
   - **D-A10** 루프 밀림 측정: 오디오 시각 = `GetPlaybackPosition() + GetTimeSinceLastMix() - GetOutputLatency()`. 재생 위치가 루프 길이 절반 넘게 되돌아가면 경계로 센다. drift = (벽시계 − (n×80초 + 오디오 시각)) − 기준값. 기준값은 재생 1초 지점의 차이(시작 지연은 상수라 뺀다). headless `game-run`은 Dummy 드라이버라 재생 위치가 멈추고 최대 60초라서, M1(D-23)처럼 **실제 오디오 창 실행**(`Godot --path . res://Scenes/Debug/MusicTestBench.tscn --max-fps 60 --quit-after 51600`, 약 860초)으로 잰다. `--max-fps 60`이 없으면 120 Hz 화면에서 프레임 수 기준 종료가 일찍 와서 4회에서 끝난다
+  - **D-A13** 트랙 B 화면(M4-b)이 오기 전의 "느낌 보기"는 B 파일(`Scenes/Story/`, `Scenes/InGame/`)을 만들지 않고 A 소유 `StubScreen` 미리보기로 한다. 라우터가 B 화면이 생기면 자동으로 그쪽을 쓰므로 충돌이 없다. 대사 데이터도 B의 `data/dialogue.json` 대신 대본 부록 B를 직접 읽는 미리보기 전용 로더를 쓴다
   - **D-A12** 시작 화면 배치는 사용자 시안을 따른다(기획서 §4 "아자토스를 가리지 않도록 한쪽에 세로 메뉴"와 일치: 캐릭터 왼쪽, 메뉴 오른쪽). 기획서의 "중앙의 아자토스"보다 사용자 시안이 새롭다. T1도 같은 구도. 시작 화면 전용 글꼴은 `Scenes/Title/Fonts/`에 둔다(공용 `Fonts/`는 트랙 B 소유이고 대사 글꼴 Q-12용)
   - **D-A11** 게임 제목(D-27) 표시 문자열은 `TitleScreen.GameTitle` 한 곳에서 읽는다. 저장 폴더는 `custom_user_dir_name=wake_up_aizathoth`로 고정해 표시 이름이 바뀌어도 세이브 위치가 바뀌지 않게 했다
   - **D-A01** 게임 스크립트 루트는 `Scripts/Game/`이 아니라 `Game/`이다. 이유: macOS(대소문자 구분 없는 APFS)에서 `Scripts/`와 보호 구역 `scripts/`가 같은 폴더가 된다. 에디터 `MoveResource`로 옮겨 `.uid`를 유지했고 씬 참조와 Autoload 경로를 갱신했다
@@ -319,6 +323,7 @@ MCP: `ping` → `script-build` → `game-run`(scene, seconds) → `rql-query`(`a
 | 2026-12-19 | Claude Code (Opus 5.5) · main | 사용자 지시: 게임 제목을 `wake_up_aizathoth`로 확정(D-27), AGENTS §1의 가제 표기 제거, 모든 브랜치에 전달 | main 커밋·push, 트랙 브랜치에 반영 |
 | 2026-12-19 | Claude Code (Opus 5.5) · main | 사용자 지시: 제목에 `_`를 넣지 않음 → D-27을 "wake up aizathoth"로 고침, 모든 브랜치에 전달 | main 커밋·push, 트랙 브랜치에 반영 |
 | 2026-12-19 | Claude Code (Opus 5.5) · track-a/m5a-prep | M5-a 준비: 내보내기 프리셋(macOS·Windows, 템플릿 설치, release exit 0), 루프 경계 로그(10회 최대 10.8 ms), 음소거 파형(점선+"정지", 테스트 2개), 제목 D-27 반영, 파형 HUD 왼쪽 위, 시작 화면 시안 반영(손글씨 로고·영어 메뉴, 오픈 라이선스 글꼴) | verify PASS, 테스트 19/19, ScenarioRunner 4/4·에러 0, PR #3 |
+| 2026-12-19 | Claude Code (Opus 5.5) · track-a/m5a-prep | 사용자 요청: 초반 스토리·인게임 미리보기(StubScreen, 대본 원문, 시안 배경, 선택지·복귀), 시작 화면 로고 글꼴을 나눔손글씨 붓 + 시안 대소문자로 교체 | verify PASS, ScenarioRunner 5/5(`preview_story` 추가)·에러 0, 창 실행 스크린샷 확인, PR #5 |
 | 2026-12-19 | Codex (GPT-6) · track-b/m4a-story-data | 승인된 M4-a 대본 데이터, 순수 C# 모델과 진행 로직, xUnit 프로젝트 및 필수 테스트 9개 구현 | `[verify] PASS`, 9/9 통과. 사용자 지시로 커밋·푸시 보류. PR 미생성 |
 | 2026-12-19 | Codex (GPT-6) · track-b/m4a-story-data | M4-a 커밋·푸시 승인. M3와 트랙 A 전달 사항 반영 | [verify] PASS, M4-a 9개 + M3 17개 통과. 로컬 커밋 완료. GitHub 인증 후 PR 게시 예정 |
 | 2026-12-19 | Codex (GPT-6) · track-b/m4a-story-data | GitHub 인증 완료, 트랙 A M5-a 준비분 반영 | M4-a 9개, M3 17개, 파형 2개를 포함한 통합 검증 |
