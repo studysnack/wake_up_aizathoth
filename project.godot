@@ -14,10 +14,15 @@ config/name="wake_up_aizathoth"
 config/features=PackedStringArray("4.8", "C#", "Forward Plus")
 config/icon="res://icon.svg"
 
+[autoload]
+
+MusicDirector="*res://Game/Autoload/MusicDirector.cs"
+
 [display]
 
+window/size/viewport_width=1280
+window/size/viewport_height=720
 window/stretch/mode="canvas_items"
-window/stretch/aspect="expand"
 
 [dotnet]
 
