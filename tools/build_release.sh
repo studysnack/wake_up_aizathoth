@@ -11,14 +11,17 @@ GODOT=/Applications/Godot_mono.app/Contents/MacOS/Godot
 
 rm -rf build/macos build/windows-export build/windows-onefile
 mkdir -p build/macos build/windows-export build/windows-onefile
+touch build/.gdignore  # Godot 에디터가 빌드 결과물을 가져오지 않게 한다
 
 "$GODOT" --headless --path . --export-release "macOS" build/macos/wake_up_aizathoth.app
 "$GODOT" --headless --path . --export-release "Windows Desktop" build/windows-export/wake_up_aizathoth.exe
 test -f build/windows-export/rigby_godot.dll
 
-# bin/obj는 저장소가 아니라 build/ 아래에 만든다.
+# bin/obj(.cs 포함)는 저장소 밖 임시 폴더에 만든다. 저장소 안에 두면 게임 프로젝트가 그 .cs까지 컴파일해 빌드가 깨진다.
+ARTIFACTS=$(mktemp -d)
 dotnet publish tools/windows_launcher/Launcher.csproj -c Release -o build/windows-onefile \
-  --artifacts-path build/launcher-artifacts -p:PayloadDir="$PWD/build/windows-export/"
+  --artifacts-path "$ARTIFACTS" -p:PayloadDir="$PWD/build/windows-export/"
+rm -rf "$ARTIFACTS"
 
 # 내보낸 macOS 앱이 에러 없이 켜지는지 확인한다(헤드리스, 4초).
 LOG=$(mktemp)
