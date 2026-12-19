@@ -128,10 +128,33 @@ jobs:
           }
           if ($failed) { exit 1 }
 
+      - name: Debug single-file exe shows logs in its console
+        shell: pwsh
+        run: |
+          if (-not (Test-Path build\windows-export-debug\wake_up_aizathoth.console.exe)) { throw "console wrapper missing" }
+          dotnet publish tools/windows_launcher/Launcher.csproj -c Release -o build/windows-debug `
+            --artifacts-path "$env:RUNNER_TEMP\launcher-debug" -p:PayloadDir="$PWD\build\windows-export-debug\" -p:ConsoleLauncher=true
+          Move-Item build\windows-debug\wake_up_aizathoth.exe build\windows-debug\wake_up_aizathoth_debug.exe
+          $out = Join-Path $env:RUNNER_TEMP "debug-console.txt"
+          $p = Start-Process -FilePath "build\windows-debug\wake_up_aizathoth_debug.exe" -ArgumentList "--headless", "--", "--start=P02", "--autoquit=4" `
+            -RedirectStandardOutput $out -RedirectStandardInput "NUL" -Wait -PassThru -NoNewWindow
+          $text = Get-Content $out -Raw
+          Write-Host $text
+          if ($p.ExitCode -ne 0) { throw "exit code $($p.ExitCode)" }
+          if ($text -notmatch "PUZZLE_ANSWER P02") { throw "console did not show puzzle answers" }
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: wake_up_aizathoth-windows-onefile
           path: build/windows-onefile/wake_up_aizathoth.exe
+          if-no-files-found: warn
+          retention-days: 7
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wake_up_aizathoth-windows-debug
+          path: build/windows-debug/wake_up_aizathoth_debug.exe
           if-no-files-found: warn
           retention-days: 7
