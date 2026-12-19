@@ -114,6 +114,8 @@ public partial class StoryPlayer : Control
         Present();
     }
 
+    public void SetOpeningVisualMode(bool hasIllustration) => _panel.SetOpeningVisualMode(hasIllustration);
+
     private void Present()
     {
         DialogueEntry entry = _cursor.Current;

@@ -45,6 +45,14 @@ public sealed class FullAutoplayStoryViews : IScenario
             var view = screen.Puzzles.Current;
             c.Check(view != null && screen.Puzzles.PuzzleId == stage, $"{stage} puzzle mounted");
             if (view == null) return;
+            if (view is WakeUpAizathoth.Game.Puzzles.P03Eye eye)
+            {
+                // 오답 한 번: 같은 사진 유지 + 비교 사진 표시 + 실수 1회 집계를 확인한다.
+                int wrong = System.Array.FindIndex(eye.Puzzle.Board.Cells, k => k == 0);
+                if (wrong == eye.Puzzle.Current.Cell) wrong = System.Array.FindLastIndex(eye.Puzzle.Board.Cells, k => k == 0);
+                eye.Pick(wrong);
+                c.Check(eye.Puzzle.Misses == 1 && eye.Puzzle.Compare != null && eye.Puzzle.Found == 0, "P03 wrong guess keeps photo and shows compare");
+            }
             for (int f = 0; f < 3; f++) await c.Frame();
             await Capture(c, stage);
             view.DebugSolve();

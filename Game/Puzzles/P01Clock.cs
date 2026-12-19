@@ -211,7 +211,7 @@ public partial class P01Clock : PuzzleView
             var who = _p.ResponderAt(cell);
             if (who.Tie)
             {
-                for (int k = -1; k <= 1; k++) DrawCircle(rect.GetCenter() + new Vector2(k * s * 0.12f, s * 0.36f), s * 0.03f, Fade(Ivory, 0.55f));
+                for (int k = -1; k <= 1; k++) DrawCircle(rect.GetCenter() + new Vector2(k * s * 0.12f, -s * 0.36f), s * 0.03f, Fade(Ivory, 0.6f));
             }
             else if (who.Who >= 0) DrawRect(rect, Fade(RingerColors[who.Who], 0.22f));
         }
