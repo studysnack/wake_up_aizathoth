@@ -162,20 +162,12 @@ public partial class P02Masks : PuzzleView
     public override void DebugSolve()
     {
         Settle();
-        var h = MaskExchangeSolver.Search(_p.Board, _p.Me, Masks.Key(_p.Hats), Masks.Key(Masks.Identity(_p.Hats.Length)));
-        if (h is not { } hint) return;
-        int lastZone = _p.Board.Zone[_p.Me];
-        foreach (int cell in hint.TouchCells)
+        var clicks = _p.SolutionClicks();
+        if (clicks == null) return;
+        foreach (int cell in clicks)
         {
-            // 같은 조명에 연달아 들어서야 하면 먼저 조명 밖 이웃으로 한 걸음 나간다.
-            if (_p.Board.Zone[cell] == lastZone && lastZone >= 0)
-            {
-                int outside = _p.Board.Neighbors(_p.Me).FirstOrDefault(x => _p.Board.IsFree(x) && _p.Board.Zone[x] < 0, -1);
-                if (outside >= 0) { Walk(outside); Settle(); }
-            }
             Walk(cell);
             Settle();
-            lastZone = _p.Board.Zone[_p.Me];
             if (IsFinished) return;
         }
     }

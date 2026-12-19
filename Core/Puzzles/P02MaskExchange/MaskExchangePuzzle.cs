@@ -156,7 +156,58 @@ public sealed class MaskExchangePuzzle
     {
         if (IsSolved) return null;
         var h = MaskExchangeSolver.Search(Board, Me, Masks.Key(Hats), Masks.Key(Masks.Identity(Hats.Length)));
-        if (h is { } hint && hint.NextCell != previousTip) HintsUsed++;
-        return h;
+        if (h is not { } found) return null;
+        // 화면에 짚어 줄 칸은 실제로 그 칸을 눌렀을 때 최소 해대로 걸어가는 첫 클릭이다.
+        var clicks = SolutionClicks();
+        if (clicks is { Count: > 0 }) found = found with { NextCell = clicks[0] };
+        if (found.NextCell != previousTip) HintsUsed++;
+        return found;
+    }
+
+    /// <summary>
+    /// 지금 상태에서 그대로 누르면 최소 교환 수로 풀리는 바닥 칸 클릭 순서. 각 클릭은 다음 조명 진입까지만 맡고,
+    /// 이 게임의 실제 길찾기(PlanPath)로 걸었을 때 최소 해와 같은 가면 배치가 되는지 시뮬레이션으로 확인한다.
+    /// 이미 풀렸으면 빈 목록, 해가 없으면 null.
+    /// </summary>
+    public List<int>? SolutionClicks()
+    {
+        if (IsSolved) return new List<int>();
+        var h = MaskExchangeSolver.Search(Board, Me, Masks.Key(Hats), Masks.Key(Masks.Identity(Hats.Length)));
+        if (h is not { } found) return null;
+        var path = found.Path;
+        var touch = new bool[path.Count];
+        var keys = new string[path.Count];
+        var hats = Hats.ToArray();
+        for (int k = 0; k < path.Count; k++)
+        {
+            int prev = k == 0 ? Me : path[k - 1];
+            touch[k] = Board.Touches(prev, path[k]);
+            if (touch[k]) hats = Masks.Swap(hats, Board.Zone[path[k]]);
+            keys[k] = Masks.Key(hats);
+        }
+
+        var clicks = new List<int>();
+        var cur = new MaskExchangePuzzle(Board, Me, Hats);
+        int i = 0;
+        while (i < path.Count)
+        {
+            int t = i;
+            while (t < path.Count - 1 && !touch[t]) t++;
+            int accepted = -1;
+            for (int j = t; j >= i && accepted < 0; j--)
+            {
+                var trial = new MaskExchangePuzzle(Board, cur.Me, cur.Hats);
+                var r = trial.Move(path[j]);
+                if (r.Outcome == MoveOutcome.Walked && trial.Me == path[j] && Masks.Key(trial.Hats) == keys[j])
+                {
+                    accepted = j;
+                    cur = trial;
+                }
+            }
+            if (accepted < 0) return null;
+            clicks.Add(path[accepted]);
+            i = accepted + 1;
+        }
+        return clicks;
     }
 }

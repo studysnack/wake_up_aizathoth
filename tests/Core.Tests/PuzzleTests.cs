@@ -170,7 +170,26 @@ public class PuzzleTests
         var h = p.Hint()!.Value;
         Assert.Equal(p.Par, h.Left);
         Assert.Equal(p.Par, h.TouchCells.Count);
-        Assert.Equal(p.Par + 1, PuzzleAnswerSheet.ForP02(p, new[] { "a", "b", "c", "d" }).Count);
+        var clicks = p.SolutionClicks()!;
+        Assert.Equal(clicks.Count + 1, PuzzleAnswerSheet.ForP02(p, new[] { "a", "b", "c", "d" }).Count);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(7)]
+    [InlineData(11)]
+    [InlineData(2026)]
+    public void P02_SolutionClicks_SolveWithParSwaps(int seed)
+    {
+        // 정답 클릭을 실제 길찾기로 그대로 누르면 최소 교환 수로 풀려야 한다(다른 조명을 스쳐 가면이 어긋나면 안 됨).
+        var p = MaskExchangeGenerator.Generate(MaskExchangeLevel.Hard, new Random(seed));
+        var clicks = p.SolutionClicks()!;
+        Assert.Equal(clicks[0], p.Hint()!.Value.NextCell);
+        foreach (int c in clicks) Assert.Equal(MoveOutcome.Walked, p.Move(c).Outcome);
+        Assert.True(p.IsSolved);
+        Assert.Equal(p.Par, p.Swaps);
     }
 
     // ---------- P03: 기획서 §5 검증판 ----------

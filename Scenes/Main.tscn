@@ -27,6 +27,7 @@ mouse_filter = 1
 layer = 10
 
 [node name="WaveformHud" parent="Hud" unique_id=89717868 instance=ExtResource("3_vy5pj")]
+visible = false
 offset_left = 48.0
 offset_top = 32.0
 offset_right = 588.0

@@ -93,10 +93,17 @@ public sealed class FullAutoplayStoryViews : IScenario
         {
             await Capture(c, scene);
             if (scene == "C02") c.Check(AudioServer.IsBusMute(bus), "C02 starts muted");
+            var shots = new System.Collections.Generic.HashSet<string> { "C01.006", "C02.004", "C02.008" };
             for (int i = 0; i < 1200 && !c.Router.IsTransitioning; i++)
             {
                 intro.Player.Advance();
                 await c.Frame();
+                if (shots.Remove(intro.Player.EntryId) && OS.GetCmdlineUserArgs().Contains("--capture-story"))
+                {
+                    // 일러스트 페이드인이 끝난 뒤 찍는다(컷신 배치 확인용).
+                    for (int f = 0; f < 70; f++) await c.Frame();
+                    await Capture(c, intro.Player.EntryId);
+                }
             }
             if (!await c.WaitScene(StoryOrder.Next(scene))) return false;
         }

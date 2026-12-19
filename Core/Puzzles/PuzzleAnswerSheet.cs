@@ -41,12 +41,16 @@ public static class PuzzleAnswerSheet
         int n = puzzle.Board.Size;
         var hint = MaskExchangeSolver.Search(puzzle.Board, puzzle.Me, Masks.Key(puzzle.Hats), Masks.Key(Masks.Identity(puzzle.Hats.Length)));
         if (hint is not { } h) return new List<string> { "P02 해 없음" };
-        var lines = new List<string> { $"P02 최소 {h.Left}회 — 아래 조명 칸에 차례로 들어선다(같은 인형이 연달아 나오면 한 걸음 나갔다 다시 들어선다)" };
-        for (int i = 0; i < h.TouchCells.Count; i++)
+        var clicks = puzzle.SolutionClicks();
+        if (clicks == null) return new List<string> { "P02 해 없음" };
+        var lines = new List<string> { $"P02 최소 {h.Left}회 — 아래 바닥 칸을 차례로 누른다" };
+        var sim = new MaskExchangePuzzle(puzzle.Board, puzzle.Me, puzzle.Hats);
+        for (int i = 0; i < clicks.Count; i++)
         {
-            int cell = h.TouchCells[i], who = puzzle.Board.Zone[cell];
-            string name = who >= 0 && who < names.Count ? names[who] : $"#{who + 1}";
-            lines.Add($"  {i + 1}. {name} 조명 {Cell(cell, n)}");
+            var r = sim.Move(clicks[i]);
+            var who = r.SwappedWith.Select(w => w >= 0 && w < names.Count ? names[w] : $"#{w + 1}").ToList();
+            string note = who.Count > 0 ? $" ({string.Join(", ", who)} 조명 진입 → 가면 교환)" : " (걸음만)";
+            lines.Add($"  {i + 1}. {Cell(clicks[i], n)}{note}");
         }
         return lines;
     }
