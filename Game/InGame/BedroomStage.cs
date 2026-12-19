@@ -15,6 +15,36 @@ public partial class BedroomStage : Control
 {
     public const string BackgroundPath = "res://Art/Final/Backgrounds/bedroom_bg.jpg";
     public const string DeskPath = "res://Art/Final/Backgrounds/bedroom_desk.jpg";
+    public const string ShadePath = "res://Art/Final/Characters/Azathoth/aiza_shade.png";
+
+    private const float ReferenceWidth = 1920f;
+    private const float ReferenceHeight = 1200f;
+    private static readonly Vector2 ShadeOrigin = new(140f, -160f);
+    private static readonly Vector2 ShadeSize = new(1700f, 1700f);
+    private const float ShadeStrength = 0.90f;
+
+    private const string CharacterShadeShaderCode = """
+shader_type canvas_item;
+render_mode unshaded;
+
+uniform sampler2D screen_texture : hint_screen_texture, repeat_disable, filter_linear_mipmap;
+uniform sampler2D shade_texture : source_color, repeat_disable, filter_linear;
+uniform vec2 shade_uv_origin = vec2(0.072917, -0.133333);
+uniform vec2 shade_uv_size = vec2(0.885417, 1.416667);
+uniform float shade_strength : hint_range(0.0, 1.0) = 0.90;
+
+void fragment() {
+    vec4 c = textureLod(screen_texture, SCREEN_UV, 0.0);
+    if (c.a > 0.0001) {
+        c.rgb /= c.a;
+    }
+    vec2 shade_uv = clamp((SCREEN_UV - shade_uv_origin) / shade_uv_size, vec2(0.0), vec2(1.0));
+    vec4 shade = texture(shade_texture, shade_uv);
+    float mask = clamp(shade.a * shade_strength, 0.0, 1.0);
+    c.rgb = mix(c.rgb, shade.rgb, mask);
+    COLOR = c;
+}
+""";
 
     public CharacterRig Rig { get; private set; }
     public int Stopped { get; set; }
@@ -29,8 +59,28 @@ public partial class BedroomStage : Control
     }
     public bool Aligned { get; set; }
 
+    /// <summary>
+    /// 세상 붕괴(P04 해결 후 · E01): 책장 배경과 테이블을 없애고 음영을 빼 검은 허공에 눈뜬 아이자토스만 남긴다.
+    /// 끄면 원래 침실로 돌아가고 잠든 모습으로 복귀한다.
+    /// </summary>
+    public bool Collapsed
+    {
+        get => _collapsed;
+        set
+        {
+            if (_collapsed == value) return;
+            _collapsed = value;
+            ApplyCollapse(true);
+        }
+    }
+
     private bool _puzzleActive;
+    private bool _collapsed;
     private ColorRect _dim;
+    private TextureRect _bg;
+    private TextureRect _desk;
+    private CanvasGroup _rigGroup;
+    private ShaderMaterial _shadeMaterial;
 
     public override void _Ready()
     {
@@ -44,7 +94,7 @@ public partial class BedroomStage : Control
         // 1) 책장 방 배경 (맨 아래).
         bool hasSeparatedBg = ResourceLoader.Exists(BackgroundPath);
         string bgPath = hasSeparatedBg ? BackgroundPath : StubScreen.InGameBackgroundPath;
-        var bg = new TextureRect
+        var bg = _bg = new TextureRect
         {
             ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
@@ -58,8 +108,22 @@ public partial class BedroomStage : Control
         bg.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 
         // 2) 리깅된 아이자토스 캐릭터 (배경 위, 테이블 아래).
+        // CanvasGroup으로 캐릭터 실루엣만 합성한 뒤 aiza_shade.png 음영을 캐릭터 영역에만 클리핑 적용한다.
+        var rigGroup = _rigGroup = new CanvasGroup { Name = "AzathothShadeGroup", Visible = hasSeparatedBg };
+        if (ResourceLoader.Exists(ShadePath))
+        {
+            var shader = new Shader { Code = CharacterShadeShaderCode };
+            var mat = new ShaderMaterial { Shader = shader };
+            mat.SetShaderParameter("shade_texture", GD.Load<Texture2D>(ShadePath));
+            mat.SetShaderParameter("shade_uv_origin", new Vector2(ShadeOrigin.X / ReferenceWidth, ShadeOrigin.Y / ReferenceHeight));
+            mat.SetShaderParameter("shade_uv_size", new Vector2(ShadeSize.X / ReferenceWidth, ShadeSize.Y / ReferenceHeight));
+            mat.SetShaderParameter("shade_strength", ShadeStrength);
+            rigGroup.Material = _shadeMaterial = mat;
+        }
+        AddChild(rigGroup);
+
         Rig = GD.Load<PackedScene>("res://Scenes/Characters/AzathothRig.tscn").Instantiate<CharacterRig>();
-        AddChild(Rig);
+        rigGroup.AddChild(Rig);
         Rig.Position = new Vector2(1225, 965);
         Rig.Scale = new Vector2(2.36f, 2.36f);
         Rig.Visible = hasSeparatedBg;
@@ -67,7 +131,7 @@ public partial class BedroomStage : Control
         // 3) 앞쪽 나무 테이블 (캐릭터보다 위 레이어! 1280x207 → 1920x311, y=889~1200).
         if (ResourceLoader.Exists(DeskPath))
         {
-            var desk = new TextureRect
+            var desk = _desk = new TextureRect
             {
                 Texture = GD.Load<Texture2D>(DeskPath),
                 ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
@@ -88,5 +152,18 @@ public partial class BedroomStage : Control
         };
         AddChild(_dim);
         _dim.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        ApplyCollapse(false);
+    }
+
+    private void ApplyCollapse(bool animate)
+    {
+        if (_rigGroup == null) return;
+        if (_bg != null) _bg.Visible = !_collapsed;
+        if (_desk != null) _desk.Visible = !_collapsed;
+        // 머티리얼은 노드에 붙인 채 강도만 0으로 내린다(떼어 두면 종료 시 리소스가 남는다).
+        _shadeMaterial?.SetShaderParameter("shade_strength", _collapsed ? 0.0f : ShadeStrength);
+        if (Rig == null) return;
+        if (_collapsed) Rig.Play(animate ? "eyes_open" : "awake_gaze");
+        else if (Rig.State is "eyes_open" or "awake_gaze") Rig.Play("sleep_idle");
     }
 }
