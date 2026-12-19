@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Windows 단일 실행 파일 런처. Godot Windows 내보내기(.exe, PCK·.NET 내장)와 GDExtension rigby_godot.dll을
+    리소스로 품고, 실행 시 임시 폴더에 풀어 실행한 뒤 정리한다. 빌드: tools/build_release.sh
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <AssemblyName>wake_up_aizathoth</AssemblyName>
+    <PayloadDir Condition="'$(PayloadDir)' == ''">$(MSBuildThisFileDirectory)../../build/windows-export/</PayloadDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="$(PayloadDir)wake_up_aizathoth.exe" LogicalName="Payload.wake_up_aizathoth.exe" />
+    <EmbeddedResource Include="$(PayloadDir)rigby_godot.dll" LogicalName="Payload.rigby_godot.dll" />
+  </ItemGroup>
+</Project>

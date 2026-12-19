@@ -152,6 +152,8 @@ public partial class InGame : StubScreen
     private void OnPresented(string id, string cue)
     {
         if (_pause != null) _pause.Visible = cue is not ("blackout" or "final_silence");
+        // E01.001(= P04.OUTRO 마지막 지문): 기타 정지 → 짧은 숨소리 → 3초 정적(spec §4.2·§7.4). 이어하기로 E01에 들어와도 같다.
+        if (cue == "final_silence") Player.Sound("breath");
         if (cue.StartsWith("rig:")) { if (!Stage.Collapsed) Stage.Rig.Play(cue[4..]); } // 붕괴 후에는 눈뜬 모습 유지
         else if (_id.StartsWith("D") && Stage.Rig.State == "talk_sleepy") Stage.Rig.Play("sleep_idle");
         _records.Visible = id == "D03.026";
@@ -246,7 +248,6 @@ public partial class InGame : StubScreen
             if (note.Cue?.StartsWith("rig:") == true) Stage.Rig.Play(note.Cue[4..]);
             Stage.Aligned = _id == "P04";
             if (Stage.Aligned) Stage.Collapsed = true; // 마지막 법칙이 무너지면 세상이 붕괴한다.
-            if (Stage.Aligned) Player.Sound("breath");
             _remaining = Stage.Aligned ? 1.6 : 0.5;
             return;
         }
