@@ -19,6 +19,8 @@ public sealed class FullAutoplayStoryViews : IScenario
     {
         CheckMappedRig(c);
         var title = (TitleScreen)c.Router.CurrentScreen;
+        for (int f = 0; f < 30; f++) await c.Frame();
+        await Capture(c, "T0");
         ScenarioContext.Press(title.StartButton);
         if (!await c.WaitScene("C01")) return;
         var intro = (OpeningCutscene)c.Router.CurrentScreen;
@@ -45,6 +47,19 @@ public sealed class FullAutoplayStoryViews : IScenario
             var view = screen.Puzzles.Current;
             c.Check(view != null && screen.Puzzles.PuzzleId == stage, $"{stage} puzzle mounted");
             if (view == null) return;
+            // 퍼즐이 처음 뜨면 설명(고장 기록)이 먼저 열려 있고, 상단 버튼으로 닫고 다시 열 수 있다.
+            c.Check(screen.Puzzles.RecordsOpen && screen.RecordsButton.Visible && !screen.RecordsButton.Disabled, $"{stage} rules shown first");
+            for (int f = 0; f < 3; f++) await c.Frame();
+            await Capture(c, stage + ".RULES");
+            ScenarioContext.Press(screen.Puzzles.RecordsCloseButton);
+            await c.Frame();
+            c.Check(!screen.Puzzles.RecordsOpen, $"{stage} rules close button");
+            ScenarioContext.Press(screen.RecordsButton);
+            await c.Frame();
+            c.Check(screen.Puzzles.RecordsOpen && screen.RecordsButton.Text == "닫기", $"{stage} rules reopen via top button");
+            ScenarioContext.Press(screen.RecordsButton);
+            await c.Frame();
+            c.Check(!screen.Puzzles.RecordsOpen && screen.RecordsButton.Text == "고장 기록", $"{stage} rules close via top button");
             if (view is WakeUpAizathoth.Game.Puzzles.P03Eye eye)
             {
                 // 오답 한 번: 같은 사진 유지 + 비교 사진 표시 + 실수 1회 집계를 확인한다.

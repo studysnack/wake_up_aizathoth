@@ -21,6 +21,8 @@ public partial class InGame : StubScreen
     private MusicDirector _music;
     private PanelContainer _topStrip;
     private Button _records, _pause;
+    /// <summary>상단 띠의 '고장 기록'(퍼즐 설명) 버튼. 시나리오 검사용.</summary>
+    public Button RecordsButton => _records;
     private double _solvedHold = -1;
     private int _solvedMetric;
     private string _id;
@@ -114,7 +116,9 @@ public partial class InGame : StubScreen
             _records.Show();
             string title = TitleScreen.PuzzleTitles.TryGetValue(sceneId, out string name) ? name : sceneId;
             Puzzles.Load(sceneId, title);
-            _records.Text = "고장 기록";
+            // 퍼즐이 처음 뜨면 설명(고장 기록)을 먼저 보여 준다. 닫으면 판이 그대로 있다(spec §4 P01~P04 고장 기록/닫기).
+            Puzzles.SetRecords(true);
+            _records.Text = Puzzles.RecordsOpen ? "닫기" : "고장 기록";
             Player.HistoryButton.Hide();
         }
         else
