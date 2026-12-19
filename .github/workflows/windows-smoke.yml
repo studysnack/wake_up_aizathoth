@@ -108,6 +108,26 @@ jobs:
           }
           if ($failed) { exit 1 }
 
+      - name: Debug build prints puzzle answers (P01~P04)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force build\windows-export-debug | Out-Null
+          & $env:GODOT --headless --path . --export-debug "Windows Desktop" build/windows-export-debug/wake_up_aizathoth.exe
+          if (-not (Test-Path build\windows-export-debug\wake_up_aizathoth.exe)) { throw "debug export produced no exe" }
+          $log = Join-Path $env:APPDATA "wake_up_aizathoth\logs\godot.log"
+          $failed = $false
+          foreach ($id in @("P01", "P02", "P03", "P04")) {
+            Remove-Item (Split-Path $log) -Recurse -Force -ErrorAction SilentlyContinue
+            $p = Start-Process -FilePath "build\windows-export-debug\wake_up_aizathoth.exe" -ArgumentList "--headless", "--", "--start=$id", "--autoquit=4" -Wait -PassThru
+            $text = if (Test-Path $log) { Get-Content $log -Raw } else { "" }
+            $answers = ([regex]::Matches($text, "PUZZLE_ANSWER")).Count
+            Write-Host "=== $id exit=$($p.ExitCode) answers=$answers"
+            ($text -split "`n") | Where-Object { $_ -match "DEBUG_START|ROUTE|PUZZLE_ANSWER|ERROR" } | ForEach-Object { Write-Host $_ }
+            if ($p.ExitCode -ne 0 -or $answers -lt 2 -or $text -notmatch "PUZZLE_ANSWER $id") { $failed = $true }
+            if ($text -match "(?m)^(SCRIPT )?ERROR") { Write-Host "error lines found"; $failed = $true }
+          }
+          if ($failed) { exit 1 }
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:

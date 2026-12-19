@@ -44,6 +44,8 @@ public partial class Main : Node
         Router.Configure(this, GetNode<Control>("ScreenHost"), GetNode<Control>("InputBlocker/Blocker"), GetNode<ColorRect>("InputBlocker/Fader"));
         Router.Routed += OnRouted;
         _hud.Visible = false;
+        // 창 닫기·Cmd+Q도 타이틀의 '종료'처럼 음악을 정리한 뒤 끝낸다(바로 끝내면 오디오 리소스 잔류 에러).
+        GetTree().AutoAcceptQuit = false;
         CallDeferred(MethodName.StartAtTitle);
     }
 
@@ -161,7 +163,55 @@ public partial class Main : Node
         }
     }
 
-    private void StartAtTitle() => Router.GoToTitle(RouteMode.Story);
+    public override void _Notification(int what)
+    {
+        if (what == NotificationWMCloseRequest) QuitGracefully();
+    }
+
+    private bool _quitting;
+
+    /// <summary>음악을 정리하고 종료한다. 창 닫기·Cmd+Q·타이틀 '종료'가 모두 이 길로 끝난다.</summary>
+    public async void QuitGracefully()
+    {
+        if (_quitting) return;
+        _quitting = true;
+        MusicDirector music = GetNodeOrNull<MusicDirector>("/root/MusicDirector");
+        if (music != null) await music.ShutdownAsync();
+        if (IsInsideTree()) GetTree().Quit();
+    }
+
+    private void StartAtTitle()
+    {
+        // 디버그 빌드 전용 테스트 단축: `-- --start=P03` 처럼 주면 그 장면으로 바로 들어간다(배포 빌드는 무시).
+        if (OS.IsDebugBuild())
+        {
+            foreach (string arg in OS.GetCmdlineUserArgs())
+            {
+                // `--autoquit=4`: 4초 뒤 창 닫기와 같은 정상 종료 경로로 끝낸다(CI·자동 확인용).
+                if (arg.StartsWith(AutoQuitArg, StringComparison.Ordinal)
+                    && double.TryParse(arg[AutoQuitArg.Length..], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double seconds))
+                {
+                    GetTree().CreateTimer(Math.Max(0.1, seconds), processAlways: true).Timeout += QuitGracefully;
+                }
+            }
+            foreach (string arg in OS.GetCmdlineUserArgs())
+            {
+                if (!arg.StartsWith(DebugStartArg, StringComparison.Ordinal)) continue;
+                string id = arg[DebugStartArg.Length..].Trim().ToUpperInvariant();
+                if (StoryOrder.IsKnown(id) && !StoryOrder.IsTitle(id))
+                {
+                    GD.Print($"DEBUG_START {id}");
+                    Router.GoTo(id, RouteMode.Story);
+                    return;
+                }
+                GD.PushWarning($"DEBUG_START unknown scene '{id}'");
+            }
+        }
+        Router.GoToTitle(RouteMode.Story);
+    }
+
+    private const string DebugStartArg = "--start=";
+    private const string AutoQuitArg = "--autoquit=";
 
     private void OnRouted(string fromSceneId, string toSceneId, int mode)
     {

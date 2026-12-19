@@ -318,17 +318,8 @@ public partial class TitleScreen : ScreenBase
         Shell.Confirm("게임을 종료할까요?", "종료", "취소", QuitGame);
     }
 
-    private async void QuitGame()
+    private void QuitGame()
     {
-        MusicDirector music = GetNodeOrNull<MusicDirector>("/root/MusicDirector");
-        if (music != null)
-        {
-            await music.ShutdownAsync();
-        }
-
-        if (IsInsideTree())
-        {
-            GetTree().Quit();
-        }
+        Shell.QuitGracefully();
     }
 }

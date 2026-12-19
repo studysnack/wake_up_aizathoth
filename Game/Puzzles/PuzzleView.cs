@@ -93,12 +93,14 @@ public abstract partial class PuzzleView : Control
     // ---------- 그리기 도우미 ----------
     protected void Text(string text, Vector2 center, int size, Color color, float width = 400)
     {
+        if (size <= 0 || string.IsNullOrEmpty(text)) return; // 첫 배치 전(판 크기 0)에는 글자 크기가 0이 되어 엔진 에러가 난다.
         Vector2 pos = new(center.X - width / 2, center.Y + size * 0.35f);
         DrawString(BoardFont, pos, text, HorizontalAlignment.Center, width, size, color);
     }
 
     protected void TextLeft(string text, Vector2 pos, int size, Color color)
     {
+        if (size <= 0 || string.IsNullOrEmpty(text)) return;
         DrawString(BoardFont, pos, text, HorizontalAlignment.Left, -1, size, color);
     }
 
