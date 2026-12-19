@@ -62,6 +62,9 @@ public partial class ScenarioRunner : Node
             {
                 await music.ShutdownAsync();
             }
+
+            // 정리가 끝나면 스스로 끝낸다(--quit-after가 정리 도중 끊어 종료 누수가 나던 문제). 실패가 있으면 종료 코드 1.
+            GetTree().Quit(passed == selected.Count ? 0 : 1);
         }
         catch (Exception e)
         {
