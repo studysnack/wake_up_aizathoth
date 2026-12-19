@@ -60,7 +60,7 @@ void fragment() {
     public bool Aligned { get; set; }
 
     /// <summary>
-    /// 세상 붕괴(P04 해결 후 · E01): 책장 배경과 테이블을 없애고 음영을 빼 검은 허공에 눈뜬 아이자토스만 남긴다.
+    /// 세상 붕괴(P04 해결 후 · E01): 책장 배경과 테이블을 없애고 음영을 빼 흰 허공에 눈뜬 아이자토스만 남긴다.
     /// 끄면 원래 침실로 돌아가고 잠든 모습으로 복귀한다.
     /// </summary>
     public bool Collapsed
@@ -77,6 +77,7 @@ void fragment() {
     private bool _puzzleActive;
     private bool _collapsed;
     private ColorRect _dim;
+    private ColorRect _void;
     private TextureRect _bg;
     private TextureRect _desk;
     private CanvasGroup _rigGroup;
@@ -87,7 +88,7 @@ void fragment() {
         MouseFilter = MouseFilterEnum.Ignore;
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 
-        var black = new ColorRect { Color = Colors.Black, MouseFilter = MouseFilterEnum.Ignore };
+        var black = _void = new ColorRect { Color = Colors.Black, MouseFilter = MouseFilterEnum.Ignore };
         AddChild(black);
         black.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 
@@ -160,6 +161,8 @@ void fragment() {
         if (_rigGroup == null) return;
         if (_bg != null) _bg.Visible = !_collapsed;
         if (_desk != null) _desk.Visible = !_collapsed;
+        // 세상이 무너진 뒤에는 흰 허공만 남는다(사용자 지시 2026-12-19).
+        if (_void != null) _void.Color = _collapsed ? Colors.White : Colors.Black;
         // 머티리얼은 노드에 붙인 채 강도만 0으로 내린다(떼어 두면 종료 시 리소스가 남는다).
         _shadeMaterial?.SetShaderParameter("shade_strength", _collapsed ? 0.0f : ShadeStrength);
         if (Rig == null) return;

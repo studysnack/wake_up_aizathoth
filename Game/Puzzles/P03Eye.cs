@@ -26,6 +26,7 @@ public partial class P03Eye : PuzzleView
     private bool _solvedPending;
     private int _hover = -1;
     private Button _retry;
+    public Button RetryButton => _retry;
     private Control _photoA, _photoB;
 
     public P03Eye(Random rng)
@@ -40,7 +41,7 @@ public partial class P03Eye : PuzzleView
     public override bool Busy => _reveal != null;
     public override bool HasUndo => false;
     public override bool CanUndo => false;
-    public override string ExtraLabel => "판 돌리기";
+    public override string ExtraLabel => _p.IsFailed ? "재도전" : "판 돌리기";
     public override string Goal => "목표: 사진을 찍은 눈의 자리를 3번 맞힌다. 누적 3번 틀리면 실패.";
     public override string CountText => $"찾음 {_p.Found}/{FindObserverPuzzle.Goal}  ·  놓침 {_p.Misses}/{FindObserverPuzzle.Lives}";
     public override string[] Rules => new[]
@@ -59,6 +60,22 @@ public partial class P03Eye : PuzzleView
         _retry = UiKit.MakeButton("재도전", Retry, 160);
         _retry.Alignment = HorizontalAlignment.Center;
         _retry.Visible = false;
+        // 판 위에 겹치므로 불투명한 진홍 패널로 그린다(투명 글자 버튼이 눈 표시에 묻히던 버그).
+        foreach (string state in new[] { "normal", "hover", "pressed", "focus" })
+        {
+            var box = new StyleBoxFlat
+            {
+                BgColor = state == "hover" ? Crimson.Lightened(0.15f) : Crimson.Darkened(0.25f),
+                BorderColor = Brass,
+                ContentMarginLeft = 16, ContentMarginRight = 16, ContentMarginTop = 8, ContentMarginBottom = 8,
+            };
+            box.SetBorderWidthAll(3);
+            box.SetCornerRadiusAll(8);
+            _retry.AddThemeStyleboxOverride(state, box);
+        }
+        foreach (string c in new[] { "font_color", "font_hover_color", "font_pressed_color", "font_focus_color" })
+            _retry.AddThemeColorOverride(c, Ivory);
+        _retry.AddThemeFontSizeOverride("font_size", 28);
         AddChild(_retry);
         _photoA = new Control { ClipContents = true, MouseFilter = MouseFilterEnum.Ignore };
         _photoB = new Control { ClipContents = true, MouseFilter = MouseFilterEnum.Ignore, Visible = false };
@@ -123,7 +140,11 @@ public partial class P03Eye : PuzzleView
     {
         if (_retry == null) return;
         _retry.Size = new Vector2(240, 64);
-        _retry.Position = PlanOrigin + new Vector2(PlanCell * _p.Board.Size / 2 - 120, PlanCell * _p.Board.Size / 2 + 40);
+        // 눈 표시(정답 칸)를 가리지 않도록 그 반대쪽 절반의 가운데에 둔다.
+        int n = _p.Board.Size;
+        bool eyeTop = _p.IsFailed && Disp(_p.Current.Cell).R < n / 2;
+        float y = PlanCell * n * (eyeTop ? 0.75f : 0.25f) - 32;
+        _retry.Position = PlanOrigin + new Vector2(PlanCell * n / 2 - 120, y);
         foreach (var (photo, index) in new[] { (_photoA, 0), (_photoB, 1) })
         {
             var r = PhotoRect(index);
@@ -173,6 +194,7 @@ public partial class P03Eye : PuzzleView
                 Say("거긴 아닙니다. 두 사진을 비교해 보세요.");
                 break;
             case GuessOutcome.Failed:
+                Layout();
                 _retry.Visible = true;
                 _retry.GrabFocus();
                 Say("세 번 놓쳤다. 눈 표시가 관객이 있던 자리. 재도전하세요.");
@@ -221,6 +243,7 @@ public partial class P03Eye : PuzzleView
 
     public override void Extra()
     {
+        if (_p.IsFailed) { Retry(); Touch(); return; }
         _p.Rotate();
         Touch();
     }
