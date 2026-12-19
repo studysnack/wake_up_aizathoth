@@ -136,8 +136,10 @@ jobs:
             --artifacts-path "$env:RUNNER_TEMP\launcher-debug" -p:PayloadDir="$PWD\build\windows-export-debug\" -p:ConsoleLauncher=true
           Move-Item build\windows-debug\wake_up_aizathoth.exe build\windows-debug\wake_up_aizathoth_debug.exe
           $out = Join-Path $env:RUNNER_TEMP "debug-console.txt"
+          $empty = Join-Path $env:RUNNER_TEMP "empty-input.txt"
+          New-Item -ItemType File -Force $empty | Out-Null
           $p = Start-Process -FilePath "build\windows-debug\wake_up_aizathoth_debug.exe" -ArgumentList "--headless", "--", "--start=P02", "--autoquit=4" `
-            -RedirectStandardOutput $out -RedirectStandardInput "NUL" -Wait -PassThru -NoNewWindow
+            -RedirectStandardOutput $out -RedirectStandardInput $empty -Wait -PassThru -NoNewWindow
           $text = Get-Content $out -Raw
           Write-Host $text
           if ($p.ExitCode -ne 0) { throw "exit code $($p.ExitCode)" }
