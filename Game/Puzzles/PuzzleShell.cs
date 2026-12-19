@@ -27,6 +27,7 @@ public partial class PuzzleShell : Control
 
     public PuzzleView Current { get; private set; }
     public bool RecordsOpen => _records != null && _records.Visible;
+    public Button RecordsCloseButton { get; private set; }
     public string PuzzleId => _id;
 
     public override void _Ready()
@@ -111,9 +112,15 @@ public partial class PuzzleShell : Control
         _recordsBody = UiKit.MakeLabel("", 15, UiKit.TextColor);
         _recordsBody.SizeFlagsVertical = SizeFlags.ExpandFill;
         col.AddChild(_recordsBody);
-        var close = MakeButton("닫기", () => SetRecords(false));
-        close.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
-        col.AddChild(close);
+        var foot = new HBoxContainer();
+        foot.AddThemeConstantOverride("separation", 16);
+        col.AddChild(foot);
+        var note = UiKit.MakeLabel("이 설명은 오른쪽 위 '고장 기록' 버튼으로 언제든 다시 볼 수 있습니다.", 13, UiKit.MutedText);
+        note.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        note.VerticalAlignment = VerticalAlignment.Center;
+        foot.AddChild(note);
+        RecordsCloseButton = MakeButton("닫고 시작하기", () => SetRecords(false));
+        foot.AddChild(RecordsCloseButton);
     }
 
     public void SetRecords(bool open)

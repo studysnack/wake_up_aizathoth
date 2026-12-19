@@ -167,36 +167,16 @@ public partial class MusicDirector : Node
 
         ReleaseStreams();
 
-        double start = Time.GetTicksUsec() / 1_000_000.0;
-        double lastMix = start;
-        int mixes = 0;
-        while (mixes < 3 && Time.GetTicksUsec() / 1_000_000.0 - start < timeoutSeconds)
-        {
-            if (!IsInsideTree())
-            {
-                return;
-            }
-
-            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-            double stamp = Time.GetTicksUsec() / 1_000_000.0 - AudioServer.GetTimeSinceLastMix();
-            if (stamp <= lastMix + 0.001)
-            {
-                continue;
-            }
-
-            lastMix = stamp;
-            mixes++;
-        }
-
-        // 마지막 믹스에서 지울 표시가 된 재생 객체는 메인 스레드 갱신에서 치워진다.
-        for (int i = 0; i < 2 && IsInsideTree(); i++)
+        // 오디오 서버가 해제된 재생 객체를 치우도록 실제 시간으로 잠시 기다린다(믹스 주기 수십 ms의 몇 배).
+        // 프레임 수가 아니라 실제 시간이어야 한다: 헤드리스는 프레임이 거의 공짜이고, --fixed-fps 창 모드는
+        // 마지막 믹스 시각으로 믹스를 세면 맞지 않아 시간 초과 경고가 났다.
+        double waitSeconds = Math.Min(0.25, Math.Max(0.0, timeoutSeconds));
+        ulong start = Time.GetTicksUsec();
+        int frames = 0;
+        while (IsInsideTree() && (frames < 2 || (Time.GetTicksUsec() - start) / 1_000_000.0 < waitSeconds))
         {
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-        }
-
-        if (mixes < 3)
-        {
-            GD.PushWarning("MUSIC shutdown timed out waiting for audio mix");
+            frames++;
         }
     }
 
