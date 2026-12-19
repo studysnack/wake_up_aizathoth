@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>앗!</title>
+<meta name="claude:search" content="스치면 모자가 바뀌는 퍼즐 게임 '앗!'. 노란 옷을 입은 나를 움직여 사람 옆 칸에 들어서면 그 사람과 모자가 맞바뀐다. 모두가 자기 옷과 같은 색 모자를 쓰면 끝난다. 좁은 길에서는 원치 않아도 스치게 되어 순서를 잘 짜야 한다. 분홍 바탕에 크림색 마당과 덤불이 나오고 네 가지 난이도가 있다.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<style>
+/* 분홍 담장 안 잔치 마당. 사람 옆 칸은 그 사람 옷 색으로 물들어, 밟으면 스친다는 걸 보여준다. */
+:root{color-scheme:light dark;--bg:light-dark(#ff9cc0,#3a1230);--ink:light-dark(#2b1024,#ffeaf2);--sub:light-dark(#6a2449,#dba0bd);--card:light-dark(#fff6ea,#54203f);--line:light-dark(#2b1024,#96587a);--tile:light-dark(#fff3dc,#6a4a58);--tile2:light-dark(#fbe8c8,#604150);--hot:light-dark(#c8174f,#ff8fb0);--hott:light-dark(#fff,#2b1024)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all}
+h1,h2{font-family:"Jua","IBM Plex Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
+button{font:inherit;font-weight:600;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:22px;min-height:44px;padding:6px 14px;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.go{background:var(--hot);color:var(--hott);border-color:var(--hot)}
+svg{display:block}
+main{max-width:520px;margin:auto;padding:14px 16px 34px;display:grid;gap:12px}
+#head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+#name{display:flex;align-items:baseline;gap:10px}h1{font-size:46px}#name p{margin:0;font-weight:600}
+#lv{display:flex;gap:5px}#lv button{padding:4px 11px}
+#yard{position:relative}#board{width:100%}
+#pad{position:absolute;inset:3.05%;display:grid}
+#pad button{all:unset;box-sizing:border-box;border-radius:10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#pad button:focus-visible{outline:4px solid var(--hot);outline-offset:-5px}
+@media(hover:hover){#pad button:hover{box-shadow:inset 0 0 0 3px #2b1024aa}}
+.mv{transition:transform .1s linear}.hat{transition:transform .26s cubic-bezier(.3,1.5,.5,1)}
+.hat.walk{transition:transform .1s linear}
+.pop{animation:pop .5s ease-out forwards}@keyframes pop{0%{opacity:0}20%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+#ring{animation:ring .7s infinite alternate}@keyframes ring{to{opacity:.3}}
+#msg{margin:0;min-height:50px;display:grid;place-items:center;text-align:center;font-weight:600}
+#msg.win{font:400 24px/1.25 "Jua","IBM Plex Sans KR",sans-serif}
+#btn{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+#stat{display:flex;justify-content:center;gap:24px;font-size:14px;font-weight:600;color:var(--sub)}#stat b{font-size:20px;color:var(--ink);margin-left:6px}
+#how{background:var(--card);border-radius:18px;padding:16px 18px}h2{font-size:24px;margin-bottom:6px}ul{margin:0;padding-left:1.15em}li{margin:5px 0}
+@media(max-width:480px){h1{font-size:38px}#name p{font-size:14px}#lv button{padding:4px 9px;font-size:15px}#btn button{padding:6px 11px;font-size:15px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div id="head"><div id="name"><h1>앗!</h1><p>스치면 모자가 바뀐다</p></div><div id="lv" role="group" aria-label="난이도"></div></div>
+  <div id="yard"><svg id="board" viewBox="0 0 460 460" aria-hidden="true"></svg><div id="pad" role="group" aria-label="마당"></div></div>
+  <p id="msg" aria-live="polite"></p>
+  <div id="btn"><button id="undo">되돌리기</button><button id="reset">처음으로</button><button id="hint">힌트</button><button id="new">새 판</button></div>
+  <div id="stat"><span>스친 횟수<b id="cn">0</b></span><span>최소<b id="pr">0</b></span><span>힌트<b id="hn">0</b></span></div>
+  <section id="how">
+    <h2>규칙은 하나</h2>
+    <ul>
+      <li>사람 <b>옆 칸에 들어서는 순간</b> 그 사람과 내 모자가 바뀝니다. 옆 칸은 그 사람 옷 색으로 물들어 있습니다.</li>
+      <li>나를 포함해 모두가 <b>옷과 같은 색 모자</b>를 쓰면 끝입니다. 내 옷은 노랑입니다.</li>
+      <li>가고 싶은 칸이나 사람을 누르면 걸어갑니다. 걸음은 공짜고, 스친 횟수만 셉니다.</li>
+      <li>같은 사람 옆에서 옆으로 움직이는 건 스친 게 아닙니다. 한 걸음 떨어졌다가 다시 붙어야 또 바뀝니다.</li>
+      <li>길목에 선 사람은 지나갈 때마다 바뀝니다. 그 모자까지 계산해서 순서를 짜야 합니다.</li>
+    </ul>
+  </section>
+</main>
+<script>
+{
+/* ===== 규칙 시작 ===== */
+const LEVEL=[{n:5,N:2,W:8,lo:3,hi:4,gap:1},{n:5,N:3,W:7,lo:5,hi:7,gap:2},{n:6,N:4,W:12,lo:8,hi:10,gap:3},{n:6,N:5,W:11,lo:12,hi:15,gap:5}];
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const near=(p,n)=>[p>=n?p-n:-1,p<n*n-n?p+n:-1,p%n?p-1:-1,p%n<n-1?p+1:-1].filter(x=>x>=0);
+// free: 걸을 수 있는 칸, zone[칸]: 그 칸과 맞닿은 사람(없으면 -1)
+function yard(n,ppl,walls){
+  const free=new Set([...Array(n*n).keys()].filter(p=>!ppl.includes(p)&&!walls.includes(p))),zone={};
+  for(const p of free)zone[p]=ppl.findIndex(q=>near(q,n).includes(p));
+  return{n,ppl,walls,free,zone};
+}
+// 모자 배치는 글자열: 0번째가 내가 쓴 모자, i번째가 사람 i의 모자
+const swap=(hats,i)=>{const a=[...hats];[a[0],a[i+1]]=[a[i+1],a[0]];return a.join('')};
+const touches=(Y,a,b)=>Y.zone[b]>=0&&Y.zone[b]!==Y.zone[a];
+// 스친 횟수가 적은 순서로 모든 상태를 훑는다. goal이 있으면 거기까지 가는 길의 첫 스침 칸을 돌려준다.
+function search(Y,from,hats,goal){
+  const key=(c,h)=>c+':'+h,seen=new Map([[key(from,hats),null]]),first=new Map();let layer=[[from,hats]];
+  for(let d=0;layer.length;d++){
+    const cur=layer;
+    for(let i=0;i<cur.length;i++){
+      const[c,h]=cur[i];if(!first.has(h))first.set(h,d);
+      if(h===goal){let k=key(c,h),next=null,before=null;while(seen.get(k)){const[q,cell]=seen.get(k);if(cell!==null){next=cell;before=+q.split(':')[0]}k=q}
+        // 같은 사람을 다시 스쳐야 하면, 먼저 한 걸음 떨어질 칸을 알려준다
+        return{left:d,next:next!==null&&Y.zone[next]===Y.zone[from]?before:next}}
+      for(const x of near(c,Y.n))if(Y.free.has(x)&&!touches(Y,c,x)){const k=key(x,h);if(!seen.has(k)){seen.set(k,[key(c,h),null]);cur.push([x,h])}}
+    }
+    layer=[];
+    for(const[c,h]of cur)for(const x of near(c,Y.n))if(Y.free.has(x)&&touches(Y,c,x)){const r=swap(h,Y.zone[x]),k=key(x,r);if(!seen.has(k)){seen.set(k,[key(c,h),x]);layer.push([x,r])}}
+  }
+  return goal?null:first;
+}
+// 길이 막히지 않았다면 필요했을 횟수
+function ideal(h){let s=0;const v={};for(let i=0;i<h.length;i++)if(!v[i]&&+h[i]!==i){let L=0,j=i;while(!v[j]){v[j]=1;L++;j=+h[j]}s+=L+(i?1:-1)}return s}
+function makePuzzle(L){
+  for(;;){
+    const c=shuffle([...Array(L.n*L.n).keys()]),ppl=[];
+    for(const p of c)if(ppl.length<L.N&&ppl.every(q=>Math.abs(Math.floor(q/L.n)-Math.floor(p/L.n))+Math.abs(q%L.n-p%L.n)>=3))ppl.push(p);
+    if(ppl.length<L.N)continue;
+    const Y=yard(L.n,ppl,c.filter(p=>!ppl.includes(p)).slice(0,L.W)),open=[...Y.free],seen=new Set([open[0]]);
+    for(const p of seen)for(const x of near(p,L.n))if(Y.free.has(x))seen.add(x);
+    if(seen.size<open.length||ppl.some((_,i)=>!open.some(p=>Y.zone[p]===i)))continue;
+    const st=open.filter(p=>Y.zone[p]<0);if(!st.length)continue;
+    const me=st[rnd(st.length)],id='012345'.slice(0,L.N+1),par=L.lo+rnd(L.hi-L.lo+1),ok=[];
+    search(Y,me,id).forEach((d,h)=>{if(d!==par)return;const s=[...h].map((_,i)=>h.indexOf(i)).join('');if(d-ideal(s)>=L.gap&&[...s].filter((x,i)=>+x===i).length<2)ok.push(s)});
+    if(ok.length)return{Y,me,hats:ok[rnd(ok.length)],par};
+  }
+}
+/* ===== 규칙 끝 ===== */
+const $=id=>document.getElementById(id),board=$('board'),KEY='at-1',LV=['맛보기','보통','어려움','지옥'];
+const COL=['#f7bd16','#e5383b','#2f72e4','#2c9b57','#8b4bd6','#3d3a46'],NAME=['나','빨강','파랑','초록','보라','검정'],DK='#2b1024',O=14,W=432;
+const josa=(w,a,b)=>w+((w.charCodeAt(w.length-1)-44032)%28?a:b);
+// 모자마다 모양도 다르다: 밀짚모자, 방울모자, 야구모자, 중절모, 왕관, 갓
+const HAT=['<ellipse cy="1" rx="19" ry="5"/><path d="M-10 0Q-10 -13 0 -13T10 0z"/><path d="M-10 -3H10" stroke="#fff"/>','<path d="M-12 3V-2Q-12 -14 0 -14T12 -2V3z"/><rect x="-13" y="-1" width="26" height="6" rx="3"/><circle cy="-16" r="4.500"/>','<path d="M-11 3V-2Q-11 -13 0 -13T11 -2V3z"/><path d="M4 1H19Q21 5 16 5H4z"/><circle cy="-13" r="1.800"/>','<ellipse cy="2" rx="17" ry="4.500"/><path d="M-10 1L-9 -12Q-4 -15 0 -11 4 -15 9 -12L10 1z"/><path d="M-10 -2H10" stroke="#fff"/>','<path d="M-12 4V-11L-6 -4 0 -14 6 -4 12 -11V4z"/><circle cx="-12" cy="-12" r="2"/><circle cy="-15" r="2"/><circle cx="12" cy="-12" r="2"/>','<ellipse cy="2" rx="22" ry="4.500"/><path d="M-8 1V-16H8V1z"/>'];
+const hatSvg=(i,s=1)=>`<g transform="scale(${s})" fill="${COL[i]}" stroke="${DK}" stroke-width="2" stroke-linejoin="round">${HAT[i]}</g>`;
+function body(i){
+  const ln=`fill="none" stroke="${DK}" stroke-width="1.800" stroke-linecap="round"`;
+  return`<path d="M-17 24Q-17 8 0 8T17 24z" fill="${COL[i]}" stroke="${DK}" stroke-width="2"/><circle cy="-1" r="12" fill="${['#ffe0bd','#f4c79c','#ffd9c2','#e0a878','#ffe0bd','#f1c49b'][i]}" stroke="${DK}" stroke-width="2"/><g class="no"><circle cx="-4.500" cy="-1" r="1.700" fill="${DK}"/><circle cx="4.500" cy="-1" r="1.700" fill="${DK}"/><path d="M-3 5.500Q0 3 3 5.500" ${ln}/></g><g class="yes"><path d="M-6.500 -.5Q-4.500 -3.500 -2.500 -.5M2.500 -.5Q4.500 -3.500 6.500 -.5M-3.500 3.500Q0 8 3.500 3.500" ${ln}/></g>`;
+}
+let g,Y,S,timers=[],tip=-1,walking=false;
+const at=c=>[O+(c%Y.n)*S+S/2,O+Math.floor(c/Y.n)*S+S/2],spotOf=i=>i?Y.ppl[i-1]:g.me;
+function build(){
+  const n=Y.n;S=W/n;let h=`<rect x="1" y="1" width="458" height="458" rx="20" style="fill:var(--hot)" stroke="${DK}" stroke-width="2"/><rect x="${O-3}" y="${O-3}" width="${W+6}" height="${W+6}" rx="10" fill="${DK}"/>`;
+  for(let p=0;p<n*n;p++){
+    const x=O+p%n*S,y=O+Math.floor(p/n)*S,z=Y.zone[p],i=Y.ppl.indexOf(p),b=(p%n+Math.floor(p/n))%2?'var(--tile)':'var(--tile2)',t=z>=0?z+1:i>=0?i+1:0;
+    h+=`<rect x="${x+1}" y="${y+1}" width="${S-2}" height="${S-2}" rx="7" style="fill:${t?`color-mix(in srgb,${COL[t]} ${i>=0?62:34}%,var(--tile))`:b}"/>`;
+    if(Y.walls.includes(p))h+=`<g transform="translate(${x+S/2} ${y+S/2}) scale(${S/72})"><ellipse cy="25" rx="26" ry="6" fill="#2b1024" opacity=".22"/><path d="M-27 20Q-35 4 -22 -4 -22 -22 -4 -21 8 -31 18 -18 33 -14 27 4 34 16 24 23 0 30 -27 20z" fill="#3f9a4b" stroke="${DK}" stroke-width="2.500" stroke-linejoin="round"/><path d="M-14 -6Q-8 -14 0 -10M6 4Q12 -4 19 0M-16 10Q-10 4 -3 8" fill="none" stroke="#7fcf6a" stroke-width="3.500" stroke-linecap="round"/></g>`;
+  }
+  h+='<g id="fx0"></g>';
+  const k=S/66;
+  for(let i=1;i<=Y.ppl.length;i++){const[x,y]=at(Y.ppl[i-1]);h+=`<g id="b${i}" transform="translate(${x} ${y+S*.08}) scale(${k})">${body(i)}</g>`}
+  h+=`<g class="mv" id="b0"><g transform="translate(0 ${S*.08}) scale(${k})">${body(0)}<text y="22.500" text-anchor="middle" style="font:13px Jua,sans-serif;fill:${DK}">나</text></g></g>`;
+  for(let i=0;i<=Y.ppl.length;i++)h+=`<g class="hat" id="h${i}">${hatSvg(i,k)}</g>`;
+  board.innerHTML=h+'<g id="fx"></g>';
+  $('pad').style.gridTemplate=`repeat(${n},minmax(0,1fr))/repeat(${n},minmax(0,1fr))`;
+  $('pad').replaceChildren(...Array.from({length:n*n},(_,p)=>{if(Y.walls.includes(p))return document.createElement('span');const b=document.createElement('button');b.id='c'+p;b.dataset.p=p;return b}));
+  $('lv').innerHTML=LV.map((t,i)=>`<button id="v${i}" data-v="${i}" aria-pressed="${i===g.lv}">${t}</button>`).join('');
+  $('pr').textContent=g.par;
+}
+const put=(id,c,dy=0)=>{const[x,y]=at(c);$(id).style.transform=`translate(${x}px,${y+dy}px)`};
+function place(step){ // 사람과 모자를 제자리에
+  put('b0',g.me);
+  [...g.hats].forEach((h,i)=>{const e=$('h'+h);e.setAttribute('class','hat'+(step&&i===0?' walk':''));put('h'+h,spotOf(i),-S*.1)});
+  [...g.hats].forEach((h,i)=>{const ok=+h===i,b=$('b'+i);b.querySelector('.yes').style.display=ok?'inline':'none';b.querySelector('.no').style.display=ok?'none':'inline'});
+}
+function say(t,w){$('msg').textContent=t;$('msg').className=w?'win':''}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state()))}catch{}};
+const state=()=>g?{...g,n:Y.n,ppl:Y.ppl,walls:Y.walls}:{};
+const halt=()=>{timers.forEach(clearTimeout);timers=[];for(const k of['fx','fx0'])$(k)?.replaceChildren()};
+function draw(){
+  halt();place();
+  Y.free.forEach(p=>$('c'+p).setAttribute('aria-label',`${Math.floor(p/Y.n)+1}행 ${p%Y.n+1}열${p===g.me?', 나 있음':Y.zone[p]>=0?`, ${NAME[Y.zone[p]+1]} 옆`:''}`));
+  Y.ppl.forEach((p,i)=>$('c'+p).setAttribute('aria-label',`${NAME[i+1]} 옷, ${NAME[g.hats[i+1]]} 모자`));
+  if(tip>=0&&!g.won){const[x,y]=at(tip);$('fx').innerHTML=`<rect id="ring" x="${x-S/2+4}" y="${y-S/2+4}" width="${S-8}" height="${S-8}" rx="9" fill="none" style="stroke:var(--hot)" stroke-width="6"/>`}
+  $('cn').textContent=g.count;$('hn').textContent=g.hints;
+  $('undo').disabled=g.won||!g.hist.length;$('reset').disabled=!g.hist.length;$('hint').disabled=g.won;$('new').className=g.won?'go':'';
+  save();
+}
+const solved=()=>[...g.hats].every((h,i)=>+h===i);
+function settle(){
+  walking=false;
+  if(solved()&&!g.won){g.won=true;draw();return say(`${g.count}번 스쳐서 모두 제 모자! `+(g.count===g.par&&!g.hints?'최소 횟수입니다':`최소는 ${g.par}번`),true)}
+  draw();
+}
+// 덜 스치는 길을 먼저, 같으면 짧은 길로
+function route(a,goal){
+  const D={[a]:0},P={},Q=[a];
+  while(Q.length){Q.sort((x,y)=>D[x]-D[y]);const c=Q.shift();if(goal(c)&&c!==a){const r=[c];let k=c;while(k!==a)r.unshift(k=P[k]);return r}
+    for(const x of near(c,Y.n))if(Y.free.has(x)){const d=D[c]+1+(touches(Y,c,x)?1000:0);if(D[x]===undefined||d<D[x]){D[x]=d;P[x]=c;if(!Q.includes(x))Q.push(x)}}}
+  return null;
+}
+function walk(p){
+  if(walking)settle();
+  if(g.won)return;tip=-1;halt();place();
+  const who=Y.ppl.indexOf(p);
+  if(who>=0&&Y.zone[g.me]===who)return say('이미 옆에 있습니다. 한 걸음 떨어졌다가 다시 붙어야 바뀝니다');
+  if(p===g.me)return;
+  const r=route(g.me,who>=0?c=>Y.zone[c]===who:c=>c===p);if(!r)return;
+  g.hist.push([g.me,g.hats,g.count]);walking=true;
+  // 상태는 바로 끝까지 계산해 두고, 화면만 한 걸음씩 따라간다
+  const steps=[];for(let i=1;i<r.length;i++){const t=touches(Y,r[i-1],r[i])?Y.zone[r[i]]:-1;if(t>=0){g.hats=swap(g.hats,t);g.count++}steps.push([r[i],g.hats,t])}
+  const end=r[r.length-1],hats=g.hats;g.me=end;save();
+  const met=steps.filter(s=>s[2]>=0).map(s=>NAME[s[2]+1]);say(met.length?`앗! ${met.join(', ')}${met.length>1?' 순서로 ':josa(met[0],'과 ','와 ').slice(met[0].length)}스쳤습니다`:'아무도 안 스쳤습니다');
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return settle();
+  let t=0;
+  steps.forEach(([c,h,who])=>{timers.push(setTimeout(()=>{
+    g.me=c;g.hats=h;place(who<0);g.me=end;g.hats=hats;
+    if(who>=0){const[x,y]=at(c),[a,b]=at(Y.ppl[who]);$('fx').innerHTML=`<g transform="translate(${(x+a)/2} ${(y+b)/2-S*.3})"><g class="pop"><text text-anchor="middle" style="font:${Math.round(S*.36)}px Jua,sans-serif;fill:#fff;stroke:${DK};stroke-width:6px;paint-order:stroke">앗!</text></g></g>`}
+  },t));t+=who>=0?330:110});
+  timers.push(setTimeout(settle,t+60));
+}
+$('pad').onclick=e=>{const p=e.target.dataset.p;if(p!==undefined)walk(+p)};
+$('pad').onkeydown=e=>{const s={ArrowLeft:-1,ArrowRight:1,ArrowUp:-Y.n,ArrowDown:Y.n}[e.key];if(!s)return;e.preventDefault();const p=walking?(settle(),g.me):g.me,q=p+s;if(near(p,Y.n).includes(q)&&Y.free.has(q)){walk(q);$('c'+q).focus()}};
+$('undo').onclick=()=>{if(walking)settle();if(g.won||!g.hist.length)return;[g.me,g.hats,g.count]=g.hist.pop();tip=-1;say('');draw()};
+$('reset').onclick=()=>{walking=false;[g.me,g.hats,g.count]=g.hist[0];g.hist=[];g.won=false;tip=-1;say(intro());draw()};
+$('hint').onclick=()=>{if(walking)settle();if(g.won)return;const r=search(Y,g.me,g.hats,'012345'.slice(0,g.hats.length));if(!r)return;if(tip!==r.next)g.hints++;tip=r.next;draw();say(`표시한 칸으로 가세요. 앞으로 최소 ${r.left}번 스치면 끝납니다${Y.zone[r.next]<0?'. 떨어졌다가 다시 붙을 차례입니다':''}`)};
+const intro=()=>g.lv?`최소 ${g.par}번 스치면 끝납니다`:'가고 싶은 칸을 누르세요. 물든 칸에 들어서면 모자가 바뀝니다';
+function fresh(lv){
+  walking=false;halt();const P=makePuzzle(LEVEL[lv]);Y=P.Y;
+  g={lv,me:P.me,hats:P.hats,par:P.par,count:0,hints:0,hist:[],won:false};tip=-1;build();draw();say(intro());
+}
+$('new').onclick=()=>fresh(g.lv);
+$('lv').onclick=e=>{const v=e.target.dataset.v;if(v!==undefined)fresh(+v)};
+function start(d){
+  const ok=d=>{if(!LEVEL[d?.lv]||!d.ppl||!d.walls||d.hats?.length!==d.ppl.length+1)return false;const{n,ppl,walls,...r}=d;Y=yard(n,ppl,walls);g=r;build();draw();say(g.won?'모두 제 모자!':intro(),g.won);if(!g.won&&solved())settle();return true};
+  try{if(ok(d))return}catch{}
+  try{if(ok(JSON.parse(localStorage.getItem(KEY))))return}catch{}
+  fresh(0);
+}
+const hot=window.claude?.hot;hot?.snapshot?.(state);
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+}
+</script>
+</body>
+</html>
