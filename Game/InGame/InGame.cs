@@ -1,24 +1,28 @@
 using Godot;
 using WakeUpAizathoth.Core.Progress;
 using WakeUpAizathoth.Game.Debug;
+using WakeUpAizathoth.Game.Puzzles;
 using WakeUpAizathoth.Game.Story;
 using WakeUpAizathoth.Game.UI;
 
 namespace WakeUpAizathoth.Game.InGame;
 
-/// <summary>퍼즐 화면이 들어오기 전까지 연습 모드에서는 M3의 대체 화면과 완료 동작을 보존한다.</summary>
+/// <summary>인게임: 침실 무대 + 대화 + 퍼즐(PuzzleShell). 연습 모드는 M3의 대체 화면과 완료 동작을 보존한다.</summary>
 public partial class InGame : StubScreen
 {
     public StoryPlayer Player { get; } = new();
     public BedroomStage Stage { get; } = new();
-    public Button AdvancePuzzleButton => _advance;
+    public PuzzleShell Puzzles { get; } = new();
+    /// <summary>퍼즐 성공 후 결과를 보여 주는 동안 남은 시간(초). 0 이하면 대기 없음.</summary>
+    public const double SolvedHoldSeconds = 1.4;
     private readonly EndingSequence _ending = new();
     private readonly Control _practice = new();
     private readonly Control _puzzles = new();
     private MusicDirector _music;
     private PanelContainer _topStrip;
-    private Button _advance, _records, _pause;
-    private Label _stageText;
+    private Button _records, _pause;
+    private double _solvedHold = -1;
+    private int _solvedMetric;
     private string _id;
     private double _remaining;
     private bool _showingResult;
@@ -46,20 +50,9 @@ public partial class InGame : StubScreen
         _puzzles.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         _puzzles.MouseFilter = MouseFilterEnum.Ignore;
 
-        // 트랙 A StubScreen 퍼즐 패널과 동일한 UiKit.Dark 디자인.
-        var puzzleCard = new PanelContainer { Position = new Vector2(60, 260), Size = new Vector2(900, 580) };
-        puzzleCard.AddThemeStyleboxOverride("panel", UiKit.PanelStyle());
-        _puzzles.AddChild(puzzleCard);
-        var column = new VBoxContainer();
-        column.AddThemeConstantOverride("separation", 12);
-        puzzleCard.AddChild(column);
-        VBoxContainer heading = UiKit.MakeHeading("", "PUZZLE");
-        _stageText = heading.GetChild<Label>(1);
-        column.AddChild(heading);
-        column.AddChild(UiKit.MakeLabel("실제 퍼즐은 M2 자료 도착 후 연결됩니다.", 17, UiKit.MutedText));
-        column.AddChild(new Control { SizeFlagsVertical = SizeFlags.ExpandFill });
-        _advance = UiKit.MakeButton("다음으로 (이 악기 멈추기)", AdvancePlaceholder, 360);
-        column.AddChild(_advance);
+        Puzzles.Name = "PuzzleShell";
+        _puzzles.AddChild(Puzzles);
+        Puzzles.Solved += OnPuzzleSolved;
 
         // 트랙 A StubScreen.BuildTopRight와 동일한 단일 반투명 어두운 띠.
         (_topStrip, HBoxContainer bar) = DialoguePanel.CreateTopRightStrip(this);
@@ -83,6 +76,7 @@ public partial class InGame : StubScreen
     {
         Player.SceneDone -= OnDone;
         Player.Presented -= OnPresented;
+        Puzzles.Solved -= OnPuzzleSolved;
         if (_pause != null) Player.HistoryVisibilityChanged -= OnHistoryVisibilityChanged;
     }
 
@@ -90,6 +84,7 @@ public partial class InGame : StubScreen
     {
         _id = sceneId;
         _showingResult = false;
+        _solvedHold = -1;
         _practice.Visible = mode == RouteMode.Practice;
         if (_pause != null) _pause.Visible = !_practice.Visible;
         _puzzles.Hide();
@@ -116,15 +111,14 @@ public partial class InGame : StubScreen
             _records.Disabled = false;
             _puzzles.Show();
             _records.Show();
-            _advance.Show();
-            _advance.GrabFocus();
             string title = TitleScreen.PuzzleTitles.TryGetValue(sceneId, out string name) ? name : sceneId;
-            _stageText.Text = $"{sceneId} · {title}";
+            Puzzles.Load(sceneId, title);
             _records.Text = "고장 기록";
             Player.HistoryButton.Hide();
         }
         else
         {
+            Puzzles.Clear();
             Player.StartScene(sceneId);
         }
         UpdateTopStripVisibility();
@@ -174,27 +168,28 @@ public partial class InGame : StubScreen
 
     private void ToggleRecords()
     {
-        bool open = _advance.Visible;
-        _advance.Visible = !open;
-        _records.Text = open ? "닫기" : "고장 기록";
-        string title = TitleScreen.PuzzleTitles.TryGetValue(_id, out string name) ? name : _id;
-        _stageText.Text = open ? "아직 열람할 고장 기록이 없습니다." : $"{_id} · {title}";
-        if (!open) _advance.GrabFocus();
+        if (!_puzzles.Visible || _showingResult) return;
+        Puzzles.ToggleRecords();
+        _records.Text = Puzzles.RecordsOpen ? "닫기" : "고장 기록";
     }
 
-    // M2 실제 퍼즐 연결 전 임시 진행 버튼: 기록(records.json)은 남기지 않고 악기 소멸·침실 변화 후 다음 장면으로 넘긴다.
-    public void AdvancePlaceholder()
+    // 퍼즐이 해결을 알리면 결과 한 줄을 잠시 보여 준 뒤 판정 값을 저장하고 침실 변화로 넘어간다. 신호는 한 번만 받는다.
+    private void OnPuzzleSolved(int metric)
     {
-        if (_showingResult || !_puzzles.Visible || !_advance.Visible || Shell?.Router.IsTransitioning == true) return;
-        BeginChange(false);
+        if (_showingResult || _solvedHold >= 0 || !_puzzles.Visible) return;
+        _solvedMetric = metric;
+        _solvedHold = SolvedHoldSeconds;
+        Puzzles.SetRecords(false);
+        _records.Hide();
+        UpdateTopStripVisibility();
     }
 
     // M2가 판정한 결과만 저장한다. 임시 화면은 이 경로로 들어오지 않는다.
     public void PuzzleSolved(int value)
     {
-        if (_showingResult || !_puzzles.Visible || Shell == null || Shell.Router.IsTransitioning) return;
-        var stage = Shell.State.Manifest.FindStage(_id);
-        Shell.State.ReportPuzzleResult(stage.Id, stage.Metric, value);
+        if (_showingResult || !_puzzles.Visible || Shell?.Router.IsTransitioning == true) return;
+        var stage = _state.Manifest.FindStage(_id);
+        _state.ReportPuzzleResult(stage.Id, stage.Metric, value);
         BeginChange(false);
     }
 
@@ -204,11 +199,10 @@ public partial class InGame : StubScreen
         _settled = false;
         _showingResult = true;
         _records.Hide();
-        _advance.Hide();
         _puzzles.Hide();
+        Puzzles.Clear();
         Stage.PuzzleActive = false;
         UpdateTopStripVisibility();
-        _stageText.Text = "";
         int stem = _state.Manifest.FindStage(_id).Mute;
         if (!previewOnly) _music.MuteStem(stem);
         _remaining = MusicDirector.FadeSeconds + .05;
@@ -217,7 +211,8 @@ public partial class InGame : StubScreen
     public override void _Input(InputEvent e)
     {
         if (_showingResult) GetViewport().SetInputAsHandled();
-        else if (_puzzles.Visible && !_advance.Visible && e.IsActionPressed("pause"))
+        else if (_solvedHold >= 0 && _puzzles.Visible) GetViewport().SetInputAsHandled();
+        else if (_puzzles.Visible && Puzzles.RecordsOpen && e.IsActionPressed("pause"))
         {
             ToggleRecords();
             GetViewport().SetInputAsHandled();
@@ -226,6 +221,18 @@ public partial class InGame : StubScreen
 
     public override void _Process(double delta)
     {
+        if (_puzzles.Visible && _records.Visible)
+            _records.Text = Puzzles.RecordsOpen ? "닫기" : "고장 기록";
+        if (_solvedHold >= 0)
+        {
+            _solvedHold -= delta;
+            if (_solvedHold < 0)
+            {
+                _solvedHold = -1;
+                PuzzleSolved(_solvedMetric);
+            }
+            return;
+        }
         if (!_showingResult) return;
         _remaining -= delta;
         if (_remaining > 0) return;

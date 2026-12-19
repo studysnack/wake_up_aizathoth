@@ -9,7 +9,7 @@ using PlayScreen = WakeUpAizathoth.Game.InGame.InGame;
 
 namespace WakeUpAizathoth.Game.Debug.Scenarios;
 
-/// <summary>M2 전의 화면 통합 검사. 퍼즐을 풀지 않으므로 full_autoplay와 구분한다.</summary>
+/// <summary>화면 통합 검사. 퍼즐은 코어 솔버의 해답을 실제 입력 경로로 넣어 푼다.</summary>
 public sealed class FullAutoplayStoryViews : IScenario
 {
     public string Name => "story_views";
@@ -42,8 +42,13 @@ public sealed class FullAutoplayStoryViews : IScenario
             ("P04", "E01", "[0,0,0,0]"),
         })
         {
-            c.Check(screen.AdvancePuzzleButton.Visible, $"{stage} advance button visible");
-            ScenarioContext.Press(screen.AdvancePuzzleButton);
+            var view = screen.Puzzles.Current;
+            c.Check(view != null && screen.Puzzles.PuzzleId == stage, $"{stage} puzzle mounted");
+            if (view == null) return;
+            for (int f = 0; f < 3; f++) await c.Frame();
+            await Capture(c, stage);
+            view.DebugSolve();
+            c.Check(view.IsFinished, $"{stage} solved by core solver");
             if (!await c.WaitScene(next, 8.0)) return;
             c.Check(c.MaskText() == expectedMask, $"{next} arrangement after {stage} (got {c.MaskText()})");
         }

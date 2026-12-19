@@ -8,9 +8,11 @@ public partial class CreditsPanel : OverlayPanel
     // (역할, 내용). 글꼴·엔진처럼 라이선스 표기가 필요한 항목은 빼지 않는다(M5 중단 조건).
     private static readonly (string Role, string Text)[] Entries =
     {
-        ("팀", "(M5에서 기입)"),
-        ("음악", "4스템 오리지널 음원 (제작자·라이선스 M5 기입)"),
-        ("미술", "임시 도형 (외부 에셋 수령 전)"),
+        ("팀", "Don`t sleep"),
+        // 제작자: 글자 길이순(사용자 지시, 2026-12-19)
+        ("제작", "송윤지(ihojin): 아트\n최승한(studysnack): 개발\n안제하(sugarbird11): 개발"),
+        ("음악", "안제하(sugarbird11)"),
+        ("미술", "송윤지(ihojin)"),
         ("엔진", "Godot Engine 4.8 .NET (MIT License)"),
         ("글꼴", "Cormorant Garamond · Cormorant SC — Cormorant Project Authors\n고운바탕 Gowun Batang — Gowun Batang Project Authors\nNoto Sans KR — Google LLC\n(모두 SIL Open Font License 1.1)"),
     };
