@@ -58,7 +58,7 @@ public static class PuzzleAnswerSheet
     public static List<string> ForP03(FindObserverPuzzle puzzle)
     {
         int n = puzzle.Board.Size;
-        var lines = new List<string> { "P03 관측자 자리 5곳 (판을 돌리기 전 기준, 북 = 위)" };
+        var lines = new List<string> { $"P03 관측자 자리 {FindObserverPuzzle.Goal}곳 (판을 돌리기 전 기준, 북 = 위)" };
         for (int i = 0; i < puzzle.Spots.Count; i++)
         {
             var s = puzzle.Spots[i];

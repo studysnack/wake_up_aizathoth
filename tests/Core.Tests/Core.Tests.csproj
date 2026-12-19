@@ -17,6 +17,6 @@
     <Using Include="Xunit" />
     <Compile Include="../../Core/**/*.cs" Link="Core/%(RecursiveDir)%(Filename)%(Extension)" />
     <None Include="../../data/*.json" Link="data/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../docs/script_v0.5.md" Link="docs/script_v0.5.md" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../docs/script_v0.6.md" Link="docs/script_v0.6.md" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

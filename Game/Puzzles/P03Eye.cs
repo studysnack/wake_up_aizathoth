@@ -10,12 +10,12 @@ namespace WakeUpAizathoth.Game.Puzzles;
 
 /// <summary>
 /// P03 · 눈을 감은 관객 (오카리나). 왼쪽은 관객의 눈에 비친 1인칭 사진(코드 렌더링), 오른쪽은 극장 평면도 각인.
-/// 사진을 찍은 빈칸을 찍는다. 5번 맞히면 해결, 누적 3번 틀리면 실패 → 재도전(새 판, 0승 0실수).
+/// 사진을 찍은 빈칸을 찍는다. 3번 맞히면 해결, 누적 3번 틀리면 실패 → 재도전(새 판, 0승 0실수).
 /// </summary>
 public partial class P03Eye : PuzzleView
 {
     private static readonly string[] ScreenDirNames = { "위쪽", "오른쪽", "아래쪽", "왼쪽" };
-    private static readonly string[] Captions = { "나 어디 있게?", "이번엔 못 찾을걸.", "또 옮겼다. 어디게?", "가까이 왔네… 아닌가?", "마지막이야. 어디게?" };
+    private static readonly string[] Captions = { "나 어디 있게?", "또 옮겼다. 어디게?", "마지막이야. 어디게?" };
     private const double RevealSeconds = 1.5;
     private const float VW = 360, VH = 250;
 
@@ -41,11 +41,11 @@ public partial class P03Eye : PuzzleView
     public override bool HasUndo => false;
     public override bool CanUndo => false;
     public override string ExtraLabel => "판 돌리기";
-    public override string Goal => "목표: 사진을 찍은 눈의 자리를 5번 맞힌다. 누적 3번 틀리면 실패.";
+    public override string Goal => "목표: 사진을 찍은 눈의 자리를 3번 맞힌다. 누적 3번 틀리면 실패.";
     public override string CountText => $"찾음 {_p.Found}/{FindObserverPuzzle.Goal}  ·  놓침 {_p.Misses}/{FindObserverPuzzle.Lives}";
     public override string[] Rules => new[]
     {
-        "목표 — 왼쪽 사진은 관객이 지금 보고 있는 장면이다. 오른쪽 평면도에서 관객이 서 있는 빈칸을 하나 찍는다. 5번 찾으면 오카리나가 멈춘다.",
+        "목표 — 왼쪽 사진은 관객이 지금 보고 있는 장면이다. 오른쪽 평면도에서 관객이 서 있는 빈칸을 하나 찍는다. 3번 찾으면 오카리나가 멈춘다.",
         "시야 — 관객은 상하좌우 중 한 방향만 본다. 4칸 너머는 어두워서 보이지 않고, 앞 석상에 가린 석상도 보이지 않는다. 멀어질수록 시야가 부채꼴로 넓어진다.",
         "석상 — 상아(●) 석상과 진홍(▲) 석상 두 가지. 바닥 칸을 세어 \"한 칸 앞 왼쪽에 진홍, 두 칸 앞에 상아\"처럼 읽고 같은 모양을 찾는다.",
         "유일함 — 사진과 맞는 자리는 언제나 한 칸뿐이다.",
@@ -167,7 +167,7 @@ public partial class P03Eye : PuzzleView
                 _reveal = r.Answer;
                 _revealTimer = RevealSeconds;
                 _solvedPending = r.Outcome == GuessOutcome.Solved;
-                Say(_solvedPending ? "다섯 번 다 찾아냈다." : "맞았다! 바로 거기.");
+                Say(_solvedPending ? "세 번 다 찾아냈다." : "맞았다! 바로 거기.");
                 break;
             case GuessOutcome.Wrong:
                 Say("거긴 아닙니다. 두 사진을 비교해 보세요.");

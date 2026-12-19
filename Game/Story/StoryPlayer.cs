@@ -114,6 +114,25 @@ public partial class StoryPlayer : Control
         Present();
     }
 
+    /// <summary>퍼즐 성공 후 대화(Pxx.OUTRO)를 재생한다. 끝나면 SceneDone(next). 대화가 없으면 false.</summary>
+    public bool StartOutro(string puzzleId)
+    {
+        var cursor = new StoryCursor(_model, puzzleId);
+        if (!cursor.StartOutro()) return false;
+        _cursor = cursor;
+        _history.Hide();
+        _panel.ClearOpening();
+        _silence = false;
+        _running = true;
+        BlockedInputs = 0;
+        Show();
+        GD.Print($"OUTRO_START id={puzzleId}");
+        Present();
+        return true;
+    }
+
+    public bool InOutro => _running && _cursor?.InOutro == true;
+
     public void SetOpeningVisualMode(bool hasIllustration) => _panel.SetOpeningVisualMode(hasIllustration);
 
     private void Present()

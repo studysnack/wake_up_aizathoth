@@ -234,7 +234,7 @@ public class PuzzleTests
     private static FindObserverPuzzle VPuzzle()
     {
         var b = VBoard();
-        return new FindObserverPuzzle(b, new[] { new Spot(b.Cell(2, 4), 0), new Spot(0, 2), new Spot(1, 2), new Spot(3, 2), new Spot(4, 2) });
+        return new FindObserverPuzzle(b, new[] { new Spot(b.Cell(2, 4), 0), new Spot(0, 2), new Spot(1, 2) });
     }
 
     [Fact]
@@ -257,10 +257,11 @@ public class PuzzleTests
     }
 
     [Fact]
-    public void P03_FiveCorrectSolves()
+    public void P03_ThreeCorrectSolves()
     {
         var p = VPuzzle();
-        for (int i = 0; i < 4; i++) Assert.Equal(GuessOutcome.Correct, p.Guess(p.Current.Cell).Outcome);
+        Assert.Equal(3, FindObserverPuzzle.Goal);
+        for (int i = 0; i < 2; i++) Assert.Equal(GuessOutcome.Correct, p.Guess(p.Current.Cell).Outcome);
         Assert.Equal(GuessOutcome.Solved, p.Guess(p.Current.Cell).Outcome);
         Assert.True(p.IsSolved);
     }
@@ -270,7 +271,7 @@ public class PuzzleTests
     {
         var p = FindObserverGenerator.Generate(FindObserverLevel.Hard, new Random(5));
         Assert.Equal(15, p.Board.Cells.Count(c => c != 0));
-        Assert.Equal(5, p.Spots.Select(s => s.Cell).Distinct().Count());
+        Assert.Equal(3, p.Spots.Select(s => s.Cell).Distinct().Count());
         foreach (var s in p.Spots)
         {
             var photo = p.Photo(s);
@@ -285,7 +286,7 @@ public class PuzzleTests
         var left = Enumerable.Range(0, 49).Where(c => p.Board.IsEmpty(c) && !p.IsBlocked(c)).ToList();
         Assert.Equal(4, left.Count);
         Assert.Contains(p.Current.Cell, left);
-        Assert.Equal(6, PuzzleAnswerSheet.ForP03(p).Count);
+        Assert.Equal(4, PuzzleAnswerSheet.ForP03(p).Count);
     }
 
     // ---------- P04 ----------

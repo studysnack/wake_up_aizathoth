@@ -10,7 +10,7 @@ public enum GuessOutcome
 {
     /// <summary>맞혔다. 다음 자리로 옮긴다.</summary>
     Correct,
-    /// <summary>다섯 번째 정답. 해결.</summary>
+    /// <summary>마지막(세 번째) 정답. 해결.</summary>
     Solved,
     /// <summary>틀렸다. 같은 사진 유지, 그 칸은 다시 고를 수 없다.</summary>
     Wrong,
@@ -25,17 +25,18 @@ public readonly record struct GuessResult(GuessOutcome Outcome, Spot Answer, Spo
 /// <summary>난이도: 판 크기, 석상 수, 사진에 보여야 할 최소 석상 수.</summary>
 public sealed record FindObserverLevel(int Size, int Statues, int MinVisible)
 {
-    /// <summary>본편 고정 난이도 `어려움` (D-30): 7×7, 석상 15개, 최소 4개 보임, 5승/3패.</summary>
+    /// <summary>본편 고정 난이도 `어려움` (D-30): 7×7, 석상 15개, 최소 4개 보임, 3승/3패(사용자 지시로 5승 → 3승, D-32).</summary>
     public static readonly FindObserverLevel Hard = new(7, 15, 4);
 }
 
 /// <summary>
-/// P03 · 눈을 감은 관객. 1인칭 사진을 보고 관측자가 선 빈칸을 찍는다. 5번 맞히면 해결, 누적 3번 틀리면 실패.
+/// P03 · 눈을 감은 관객. 1인칭 사진을 보고 관측자가 선 빈칸을 찍는다. 3번 맞히면 해결, 누적 3번 틀리면 실패.
 /// 참고 구현 `어디게.html`의 규칙(2단계 힌트, 판 90° 돌리기, 지옥 모드 좌우 반전 표시 플래그 포함).
 /// </summary>
 public sealed class FindObserverPuzzle
 {
-    public const int Goal = 5;
+    /// <summary>맞힐 자리 수. 기획서는 5였으나 사용자 지시로 3(D-32).</summary>
+    public const int Goal = 3;
     public const int Lives = 3;
 
     private readonly List<int> _wrong = new();
@@ -134,7 +135,7 @@ public sealed class FindObserverPuzzle
     }
 }
 
-/// <summary>참고 구현 `어디게.html`의 makePuzzle(): 판 하나에서 장면이 겹치지 않는 자리 다섯을, 쉬운 것부터 고른다.</summary>
+/// <summary>참고 구현 `어디게.html`의 makePuzzle(): 판 하나에서 장면이 겹치지 않는 자리 Goal개를, 쉬운 것부터 고른다.</summary>
 public static class FindObserverGenerator
 {
     public static FindObserverPuzzle Generate(FindObserverLevel level, Random rng, bool mirror = false)

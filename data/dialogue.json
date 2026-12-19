@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "source": "docs/script_v0.5.md",
+  "source": "docs/script_v0.6.md",
   "speakers": {
     "protagonist": {
       "display": "주인공"
@@ -17,7 +17,7 @@
         {
           "id": "C01.001",
           "type": "direction",
-          "text": "[피아노 선율. 연구원들이 인공지능 개발 성공을 축하한다. 기념사진 중앙에 선 주인공의 얼굴에서 화면이 잠시 멈춘다.]"
+          "text": "[소형 클래식 기타가 네 음을 연주한다. 연구원들이 인공지능 개발 성공을 축하한다. 기념사진 중앙에 선 주인공의 얼굴에서 화면이 잠시 멈춘다.]"
         },
         {
           "id": "C01.002",
@@ -789,6 +789,36 @@
         }
       ],
       "branches": {},
+      "outro": [
+        {
+          "id": "P01.OUTRO.001",
+          "type": "direction",
+          "text": "[모든 종지기가 자신의 자리에 돌아간다. 종시계의 연주가 멈춘다. 아이자토스가 가까운 곳에 놓인 종을 건드리자 멀리 있는 종이 울린다.]"
+        },
+        {
+          "id": "P01.OUTRO.002",
+          "type": "line",
+          "speaker": "azathoth",
+          "text": "이상하구나. 바로 앞에 있는 종을 건드렸는데."
+        },
+        {
+          "id": "P01.OUTRO.003",
+          "type": "line",
+          "speaker": "protagonist",
+          "text": "이제 가까이 있다는 게 아무런 의미도 없나 봐."
+        },
+        {
+          "id": "P01.OUTRO.004",
+          "type": "line",
+          "speaker": "azathoth",
+          "text": "그럼 아주 멀리 있는 것도 내 손에 닿을 수 있겠구나."
+        },
+        {
+          "id": "P01.OUTRO.005",
+          "type": "direction",
+          "text": "[아이자토스가 허공으로 손을 뻗는다.]"
+        }
+      ],
       "next": "P02"
     },
     {
@@ -807,6 +837,42 @@
         }
       ],
       "branches": {},
+      "outro": [
+        {
+          "id": "P02.OUTRO.001",
+          "type": "direction",
+          "text": "[모든 인형이 자신의 가면을 되찾는다. 인형들이 관객을 향해 인사하고 오르골의 연주가 멈춘다.]"
+        },
+        {
+          "id": "P02.OUTRO.002",
+          "type": "line",
+          "speaker": "azathoth",
+          "text": "저 아이들은 줄곧 자기 것을 찾고 있었지."
+        },
+        {
+          "id": "P02.OUTRO.003",
+          "type": "line",
+          "speaker": "protagonist",
+          "text": "이제 모두 찾았네."
+        },
+        {
+          "id": "P02.OUTRO.004",
+          "type": "line",
+          "speaker": "azathoth",
+          "text": "그런데 말이야. 저 가면이 누구의 것이었더라?"
+        },
+        {
+          "id": "P02.OUTRO.005",
+          "type": "direction",
+          "text": "[주인공이 자신의 단말기를 바라본다. 소유자 항목에 적혀 있던 이름이 사라져 있다.]"
+        },
+        {
+          "id": "P02.OUTRO.006",
+          "type": "line",
+          "speaker": "protagonist",
+          "text": "이제는 아무도 모르겠지."
+        }
+      ],
       "next": "P03"
     },
     {
@@ -816,7 +882,7 @@
         {
           "id": "P03.BREAK",
           "type": "puzzle_note",
-          "text": "위치를 맞힐 때마다 눈꺼풀이 조금씩 내려오고 눈은 다른 자리로 옮겨 간다. 다음 사진을 가리지 않도록 눈꺼풀은 진행 표시에서만 움직인다. 다섯 번째로 찾으면 눈이 감기고 마지막 관객을 잃은 오르간이 멎는다. 세 번 놓치면 실패한다."
+          "text": "[정답을 맞힐 때마다 진행 표시의 눈꺼풀이 조금씩 내려온다. 다섯 번째 정답에 눈이 닫힌다. 오카리나의 숨결이 멎으며 긴 지속음이 잦아든다. 기타의 줄은 계속 떨린다.]"
         },
         {
           "id": "P03.BEDROOM",
@@ -825,6 +891,42 @@
         }
       ],
       "branches": {},
+      "outro": [
+        {
+          "id": "P03.OUTRO.001",
+          "type": "direction",
+          "text": "[마지막 관객이 눈을 감는다. 오카리나의 소리가 잦아든다. 단말기 화면에 주인공의 뒷모습이 나타난다.]"
+        },
+        {
+          "id": "P03.OUTRO.002",
+          "type": "line",
+          "speaker": "protagonist",
+          "text": "누가 나를 보고 있는 거지?"
+        },
+        {
+          "id": "P03.OUTRO.003",
+          "type": "line",
+          "speaker": "azathoth",
+          "text": "아무도. 이곳에서 눈을 뜨고 있는 건 너뿐이란다."
+        },
+        {
+          "id": "P03.OUTRO.004",
+          "type": "line",
+          "speaker": "protagonist",
+          "text": "그런데도 내가 보이는군."
+        },
+        {
+          "id": "P03.OUTRO.005",
+          "type": "line",
+          "speaker": "azathoth",
+          "text": "그렇구나. 이제 아무도 보지 않는 곳에서도 무언가 일어날 수 있겠어."
+        },
+        {
+          "id": "P03.OUTRO.006",
+          "type": "direction",
+          "text": "[아이자토스가 감은 눈 위에 손을 올린다. 기타의 선율만 남아 있다.]"
+        }
+      ],
       "next": "P04"
     },
     {
@@ -834,7 +936,7 @@
         {
           "id": "P04.BREAK",
           "type": "puzzle_note",
-          "text": "나방이 등불에 닿으면 날개를 펼쳐 불빛을 가린다. 반복 기호를 읽지 못한 피아노가 마지막 마디에서 멎는다."
+          "text": "[나방이 날개를 펴서 등불을 가린다. 반복 기호에 빛이 닿지 않는다. 기타는 P04.OUTRO의 마지막 지문에서 멈춘다. 멀리 떨어져 있던 네 악기가 접힌 악보의 이웃 칸처럼 주인공 앞에 나란히 놓인다.]"
         },
         {
           "id": "P04.BEDROOM",
@@ -844,6 +946,42 @@
         }
       ],
       "branches": {},
+      "outro": [
+        {
+          "id": "P04.OUTRO.001",
+          "type": "direction",
+          "text": "[나방이 악보 끝의 등불에 도달한다. 날개가 빛을 가리자 악보의 경계가 사라진다. 멀리 떨어져 있던 네 악기가 아이자토스의 곁에 나란히 놓인다.]"
+        },
+        {
+          "id": "P04.OUTRO.002",
+          "type": "line",
+          "speaker": "azathoth",
+          "text": "벌써 여기까지 왔니?"
+        },
+        {
+          "id": "P04.OUTRO.003",
+          "type": "line",
+          "speaker": "protagonist",
+          "text": "마지막이야."
+        },
+        {
+          "id": "P04.OUTRO.004",
+          "type": "line",
+          "speaker": "azathoth",
+          "text": "조금만 더 듣고 싶었는데."
+        },
+        {
+          "id": "P04.OUTRO.005",
+          "type": "direction",
+          "text": "[기타의 마지막 음이 울린다. 현의 진동이 멎는다. 아이자토스가 짧게 숨을 들이마신다.]",
+          "cue": "handoff:E01"
+        },
+        {
+          "id": "P04.OUTRO.006",
+          "type": "direction",
+          "text": "[3초간 완전한 정적.]"
+        }
+      ],
       "next": "E01"
     },
     {
@@ -853,7 +991,7 @@
         {
           "id": "E01.001",
           "type": "direction",
-          "text": "[자동 피아노의 마지막 건반이 제자리로 돌아온다. ‘고장 기록’ 아이콘과 네 줄의 파형이 사라진다. 클리어 효과음 없이 3초간 정적.]",
+          "text": "[기타의 마지막 현 진동이 잦아든다. ‘고장 기록’ 아이콘과 네 줄의 파형이 사라진다. 아이자토스가 짧게 숨을 들이마신다. 3초간 정적.]",
           "cue": "final_silence"
         },
         {
