@@ -399,4 +399,72 @@ public class PuzzleTests
         var p = NearestCallGenerator.Generate(NearestCallLevel.Hard, new Random(seed));
         Assert.Equal(p.Ways == 1, p.ShortestIsUnique());
     }
+
+    // ---------- 디버그 정답표(PUZZLE_ANSWER): 찍힌 글을 그대로 따라 하면 풀려야 한다 ----------
+    private static List<int> CellsIn(IEnumerable<string> lines, int width) => lines
+        .Select(l => System.Text.RegularExpressions.Regex.Match(l, @"^\s+\d+\. (\d+)행(\d+)열"))
+        .Where(m => m.Success)
+        .Select(m => (int.Parse(m.Groups[1].Value) - 1) * width + int.Parse(m.Groups[2].Value) - 1)
+        .ToList();
+
+    [Theory]
+    [InlineData(1)] [InlineData(7)] [InlineData(42)] [InlineData(2026)]
+    public void AnswerSheet_P01_FollowingPrintedCellsSolvesAtPar(int seed)
+    {
+        var p = NearestCallGenerator.Generate(NearestCallLevel.Hard, new Random(seed));
+        var cells = CellsIn(PuzzleAnswerSheet.ForP01(p, new[] { "a", "b", "c" }), p.Yard.Width);
+        Assert.Equal(p.Par, cells.Count);
+        foreach (int c in cells) Assert.Equal(CallOutcome.Moved, p.TryCall(c).Outcome);
+        Assert.True(p.IsSolved);
+        Assert.Equal(p.Par, p.Calls);
+    }
+
+    [Theory]
+    [InlineData(1)] [InlineData(7)] [InlineData(42)] [InlineData(2026)]
+    public void AnswerSheet_P02_FollowingPrintedCellsSolvesAtPar(int seed)
+    {
+        var p = MaskExchangeGenerator.Generate(MaskExchangeLevel.Hard, new Random(seed));
+        var lines = PuzzleAnswerSheet.ForP02(p, new[] { "a", "b", "c", "d" });
+        foreach (int c in CellsIn(lines, p.Board.Size)) p.Move(c);
+        Assert.True(p.IsSolved);
+        Assert.Equal(p.Par, p.Swaps);
+        Assert.Contains($"최소 {p.Par}회", lines[0]);
+    }
+
+    [Theory]
+    [InlineData(1)] [InlineData(5)] [InlineData(42)] [InlineData(2026)]
+    public void AnswerSheet_P03_PrintedSpotsAreTheAnswers(int seed)
+    {
+        var p = FindObserverGenerator.Generate(FindObserverLevel.Hard, new Random(seed));
+        var lines = PuzzleAnswerSheet.ForP03(p);
+        var cells = CellsIn(lines, p.Board.Size);
+        Assert.Equal(FindObserverPuzzle.Goal, cells.Count);
+        for (int i = 0; i < cells.Count; i++)
+        {
+            Assert.Contains($"{TheaterSight.DirNames[p.Spots[i].Dir]}향", lines[i + 1]);
+            var r = p.Guess(cells[i]);
+            Assert.Equal(i + 1 < cells.Count ? GuessOutcome.Correct : GuessOutcome.Solved, r.Outcome);
+        }
+        Assert.True(p.IsSolved);
+    }
+
+    [Theory]
+    [InlineData(1)] [InlineData(9)] [InlineData(42)] [InlineData(2026)]
+    public void AnswerSheet_P04_FollowingPrintedStepsSolvesWithMinFolds(int seed)
+    {
+        var p = FoldScorePuzzle.Generate(FoldScoreLevel.Hard, new Random(seed));
+        p.SetWidth(p.Level.Hi); // 화면은 가장 넓게 접힌 채 시작한다(P04Roll).
+        var lines = PuzzleAnswerSheet.ForP04(p);
+        int min = int.Parse(System.Text.RegularExpressions.Regex.Match(lines[0], @"최소 (\d+)번").Groups[1].Value);
+        foreach (string line in lines.Skip(1))
+        {
+            var m = System.Text.RegularExpressions.Regex.Match(line, @"폭 (\d+)로 접고 (\d+)박");
+            Assert.True(m.Success, line);
+            p.SetWidth(int.Parse(m.Groups[1].Value));
+            Assert.Equal(FoldMoveOutcome.Moved, p.MoveTo(int.Parse(m.Groups[2].Value) - 1).Outcome);
+        }
+        Assert.True(p.IsSolved);
+        Assert.Equal(min, p.Folds);
+        Assert.Equal(p.Board.MinFolds, p.Folds);
+    }
 }

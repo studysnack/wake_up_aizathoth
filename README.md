@@ -147,6 +147,14 @@ cd wake_up_aizathoth
 # build/windows-onefile/wake_up_aizathoth.exe   ← 압축 해제 없이 바로 실행
 ```
 
+```bash
+./tools/build_release.sh --debug
+# build/macos-debug/wake_up_aizathoth_debug.app  (+ .command: 터미널에 로그를 띄워 실행)
+# build/windows-debug/wake_up_aizathoth_debug.exe
+```
+
+디버그 빌드는 퍼즐이 열릴 때마다 정답을 `PUZZLE_ANSWER`로 로그에 찍고, `-- --start=P03`처럼 원하는 장면으로 바로 들어갈 수 있다(배포 빌드는 둘 다 하지 않는다).
+
 내보내기 템플릿 `4.8.stable.mono`가 설치돼 있어야 한다. `build/`는 저장소에 올리지 않는다.
 Windows 단일 exe는 [GitHub Actions](https://github.com/studysnack/wake_up_aizathoth/actions/workflows/windows-smoke.yml)가 `main`에 push될 때마다 실제 Windows에서 만들고 실행해 보며, 결과물은 아티팩트로 7일간 받을 수 있다.
 
