@@ -37,14 +37,18 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force $env:CACHE_DIR | Out-Null
           $base = "https://github.com/godotengine/godot/releases/download/$env:GODOT_TAG"
-          $sums = (Invoke-WebRequest "$base/SHA512-SUMS.txt" -UseBasicParsing).Content -split "`n"
+          $sumsFile = Join-Path $env:RUNNER_TEMP "SHA512-SUMS.txt"
+          Invoke-WebRequest "$base/SHA512-SUMS.txt" -OutFile $sumsFile -UseBasicParsing
+          $sums = Get-Content $sumsFile
           foreach ($file in @("$env:GODOT_NAME.zip", $env:TEMPLATES)) {
             $path = Join-Path $env:CACHE_DIR $file
             if (-not (Test-Path $path)) {
               Write-Host "download $file"
               Invoke-WebRequest "$base/$file" -OutFile $path -UseBasicParsing
             }
-            $expected = ($sums | Where-Object { $_ -match [regex]::Escape($file) + '\s*$' } | Select-Object -First 1).Split(' ')[0].ToLower()
+            $line = $sums | Where-Object { ($_ -split '\s+')[1] -eq $file } | Select-Object -First 1
+            if (-not $line) { throw "no checksum line for $file" }
+            $expected = ($line -split '\s+')[0].ToLower()
             $actual = (Get-FileHash $path -Algorithm SHA512).Hash.ToLower()
             if ($expected -ne $actual) { throw "SHA-512 mismatch for $file" }
           }
