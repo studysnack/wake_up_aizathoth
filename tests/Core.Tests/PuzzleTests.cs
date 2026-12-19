@@ -21,6 +21,7 @@ public class PuzzleTests
         Assert.Equal((4, 1, C(8)), (s.MinCalls, s.WaysCapped2, s.FirstCell));
         var p = TBoard();
         Assert.Equal(new[] { C(8), C(2), C(6), C(0) }, p.SolutionCalls());
+        Assert.True(p.ShortestIsUnique()); // 힌트의 "가장 짧은 길은 딱 하나"는 전체 탐색의 경로 수와 같아야 한다.
         foreach (int c in new[] { C(8), C(2), C(6), C(0) }) Assert.Equal(CallOutcome.Moved, p.TryCall(c).Outcome);
         Assert.True(p.IsSolved);
         Assert.Equal(4, p.Calls);
@@ -388,5 +389,14 @@ public class PuzzleTests
             p.MoveTo(target);
         }
         Assert.Equal(4, PuzzleAnswerSheet.ForP04(new FoldScorePuzzle(p.Board, FoldScoreLevel.Hard)).Count(l => l.Contains("폭")));
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2026)]
+    public void P01_UniqueFlag_MatchesSolverWays(int seed)
+    {
+        var p = NearestCallGenerator.Generate(NearestCallLevel.Hard, new Random(seed));
+        Assert.Equal(p.Ways == 1, p.ShortestIsUnique());
     }
 }

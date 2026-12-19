@@ -68,6 +68,15 @@ public sealed class FullAutoplayStoryViews : IScenario
                 await c.Frame();
                 c.Check(!eye.Puzzle.IsOver && eye.Puzzle.Misses == 0 && eye.Puzzle.Found == 0 && !retry.Visible, "P03 retry resets to 0/0");
             }
+            if (view is WakeUpAizathoth.Game.Puzzles.P04Roll roll)
+            {
+                // 황동 슬라이더: 밀면 폭이 바뀌고(무료), 펼치면 슬라이더가 흐려진다.
+                var slider = roll.WidthSlider;
+                slider.Value = roll.Puzzle.Level.Lo;
+                c.Check(roll.Puzzle.Width == roll.Puzzle.Level.Lo && roll.Puzzle.Folds == 0, "P04 slider changes width for free");
+                slider.Value = roll.Puzzle.Level.Hi;
+                c.Check(roll.Puzzle.Width == roll.Puzzle.Level.Hi, "P04 slider back to widest");
+            }
             for (int f = 0; f < 3; f++) await c.Frame();
             await Capture(c, stage);
             view.DebugSolve();

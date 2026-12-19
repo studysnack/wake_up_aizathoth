@@ -1,0 +1,113 @@
+# Windows 실행 확인: Godot 4.8 .NET으로 Windows 내보내기 → 단일 exe 런처 → 두 실행 파일을 헤드리스로 켜서
+# 부팅 로그(ROUTE BOOT->)와 에러 0을 확인한다. 결과 단일 exe는 아티팩트로 올린다.
+name: windows-smoke
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      GODOT_TAG: 4.8-stable
+      GODOT_NAME: Godot_v4.8-stable_mono_win64
+      TEMPLATES: Godot_v4.8-stable_mono_export_templates.tpz
+      CACHE_DIR: C:\godot-cache
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Cache Godot editor and export templates
+        uses: actions/cache@v4
+        with:
+          path: C:\godot-cache
+          key: godot-${{ env.GODOT_TAG }}-mono-win64-v1
+
+      - name: Download Godot and templates (SHA-512 checked)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force $env:CACHE_DIR | Out-Null
+          $base = "https://github.com/godotengine/godot/releases/download/$env:GODOT_TAG"
+          $sums = (Invoke-WebRequest "$base/SHA512-SUMS.txt" -UseBasicParsing).Content -split "`n"
+          foreach ($file in @("$env:GODOT_NAME.zip", $env:TEMPLATES)) {
+            $path = Join-Path $env:CACHE_DIR $file
+            if (-not (Test-Path $path)) {
+              Write-Host "download $file"
+              Invoke-WebRequest "$base/$file" -OutFile $path -UseBasicParsing
+            }
+            $expected = ($sums | Where-Object { $_ -match [regex]::Escape($file) + '\s*$' } | Select-Object -First 1).Split(' ')[0].ToLower()
+            $actual = (Get-FileHash $path -Algorithm SHA512).Hash.ToLower()
+            if ($expected -ne $actual) { throw "SHA-512 mismatch for $file" }
+          }
+
+      - name: Install Godot and export templates
+        shell: pwsh
+        run: |
+          Expand-Archive (Join-Path $env:CACHE_DIR "$env:GODOT_NAME.zip") -DestinationPath C:\godot -Force
+          $console = Get-ChildItem C:\godot -Recurse -Filter "*_console.exe" | Select-Object -First 1
+          "GODOT=$($console.FullName)" | Out-File $env:GITHUB_ENV -Append
+          $dest = Join-Path $env:APPDATA "Godot\export_templates\4.8.stable.mono"
+          New-Item -ItemType Directory -Force $dest | Out-Null
+          $tmp = Join-Path $env:RUNNER_TEMP "templates"
+          Copy-Item (Join-Path $env:CACHE_DIR $env:TEMPLATES) "$tmp.zip"
+          Expand-Archive "$tmp.zip" -DestinationPath $tmp -Force
+          Copy-Item (Join-Path $tmp "templates\*") $dest -Recurse -Force
+          Get-ChildItem $dest | Select-Object -First 5 | ForEach-Object { $_.Name }
+
+      - name: Import project
+        shell: pwsh
+        run: |
+          & $env:GODOT --headless --path . --import
+          if ($LASTEXITCODE -ne 0) { Write-Host "import exit $LASTEXITCODE (first import may report non-zero)" }
+
+      - name: Export Windows build
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force build\windows-export | Out-Null
+          & $env:GODOT --headless --path . --export-release "Windows Desktop" build/windows-export/wake_up_aizathoth.exe
+          if (-not (Test-Path build\windows-export\wake_up_aizathoth.exe)) { throw "export produced no exe" }
+          if (-not (Test-Path build\windows-export\rigby_godot.dll)) { throw "rigby_godot.dll missing next to exe" }
+          Get-ChildItem build\windows-export | Format-Table Name, Length
+
+      - name: Build single-file launcher
+        shell: pwsh
+        run: |
+          dotnet publish tools/windows_launcher/Launcher.csproj -c Release -o build/windows-onefile `
+            --artifacts-path "$env:RUNNER_TEMP\launcher" -p:PayloadDir="$PWD\build\windows-export\"
+          Get-ChildItem build\windows-onefile | Format-Table Name, Length
+
+      - name: Smoke run (exported exe and single-file exe)
+        shell: pwsh
+        run: |
+          $log = Join-Path $env:APPDATA "wake_up_aizathoth\logs\godot.log"
+          $failed = $false
+          foreach ($exe in @("build\windows-export\wake_up_aizathoth.exe", "build\windows-onefile\wake_up_aizathoth.exe")) {
+            Remove-Item (Split-Path $log) -Recurse -Force -ErrorAction SilentlyContinue
+            Write-Host "=== $exe"
+            $p = Start-Process -FilePath $exe -ArgumentList "--headless", "--quit-after", "300" -Wait -PassThru
+            Write-Host "exit code $($p.ExitCode)"
+            if (-not (Test-Path $log)) { Write-Host "no log at $log"; $failed = $true; continue }
+            Get-Content $log
+            $text = Get-Content $log -Raw
+            if ($p.ExitCode -ne 0) { $failed = $true }
+            if ($text -notmatch "ROUTE BOOT->") { Write-Host "missing boot log"; $failed = $true }
+            if ($text -match "(?m)^(SCRIPT )?ERROR") { Write-Host "error lines found"; $failed = $true }
+          }
+          if ($failed) { exit 1 }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wake_up_aizathoth-windows-onefile
+          path: build/windows-onefile/wake_up_aizathoth.exe
+          if-no-files-found: warn
+          retention-days: 7

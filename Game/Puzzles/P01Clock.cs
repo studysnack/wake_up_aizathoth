@@ -166,7 +166,8 @@ public partial class P01Clock : PuzzleView
         int left = _p.Remaining();
         if (left < 0) { Say("여기서는 어떻게 불러도 다 못 보냅니다. 되돌리기를 누르세요."); return; }
         _tip = _p.Hint(_tip);
-        Say(_tip < 0 ? "" : $"표시한 칸을 부르세요. 여기서부터 최소 {left}번 남았습니다.");
+        Say(_tip < 0 ? "" : $"표시한 칸을 부르세요. 여기서부터 최소 {left}번 남았습니다."
+            + (_p.ShortestIsUnique() ? " 가장 짧은 길은 딱 하나." : ""));
     }
 
     public override void Extra()

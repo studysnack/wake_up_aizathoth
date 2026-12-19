@@ -5,3 +5,6 @@
 # dotnet test 산출물 (ARCHITECTURE.md §6.1)
 tests/**/bin/
 tests/**/obj/
+
+# 배포 빌드 결과물 (tools/build_release.sh) — 저장소에 넣지 않는다
+/build/
