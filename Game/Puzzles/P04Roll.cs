@@ -27,7 +27,12 @@ public partial class P04Roll : PuzzleView
     private Button _minus, _plus, _unfold;
     private Label _widthLabel;
 
-    public P04Roll(Random rng) => _p = FoldScorePuzzle.Generate(FoldScoreLevel.Hard, rng);
+    public P04Roll(Random rng)
+    {
+        _p = FoldScorePuzzle.Generate(FoldScoreLevel.Hard, rng);
+        _p.SetWidth(_p.Level.Hi); // 참고 구현처럼 가장 넓게 접힌 채 시작한다(접기는 움직일 때 센다).
+    }
+
     public P04Roll() : this(new Random()) { }
 
     public FoldScorePuzzle Puzzle => _p;
@@ -64,8 +69,10 @@ public partial class P04Roll : PuzzleView
         _controls.AddChild(_unfold);
         Layout();
         UpdateControls();
-        Say("펼친 악보는 구경만 할 수 있습니다. 폭 −/+ 로 접어 보세요.");
+        Say(Intro);
     }
+
+    private const string Intro = "폭 −/+ 로 접는 폭을 바꾸고, 밝은 칸을 눌러 기어가세요. 새 폭으로 움직일 때만 접기 1회입니다.";
 
     private Button SmallButton(string text, Action action)
     {
@@ -202,7 +209,8 @@ public partial class P04Roll : PuzzleView
     {
         Settle();
         _p.Restart();
-        Say("펼친 악보는 구경만 할 수 있습니다. 폭 −/+ 로 접어 보세요.");
+        _p.SetWidth(_p.Level.Hi);
+        Say(Intro);
         UpdateControls();
     }
 

@@ -85,23 +85,21 @@ public partial class DialoguePanel : Control
 
         // 1) 트랙 A StubScreen.BuildOpening: 검은 화면 위 중앙 연출 지시 + 큰 독백 + 하단 힌트.
         _openingDirection = MakeText(26, DirectionGray, HorizontalAlignment.Center);
-        _openingDirection.Position = new Vector2(260, 220);
-        _openingDirection.Size = new Vector2(1400, 200);
+        ApplySubtitleShadow(_openingDirection);
         _openingDirection.Visible = false;
         AddChild(_openingDirection);
 
         _openingText = MakeText(44, TextLight, HorizontalAlignment.Center);
-        _openingText.Position = new Vector2(260, 520);
-        _openingText.Size = new Vector2(1400, 200);
+        ApplySubtitleShadow(_openingText);
         _openingText.Visible = false;
         AddChild(_openingText);
 
         _openingHint = MakeText(20, new Color(0.45f, 0.45f, 0.50f), HorizontalAlignment.Center);
         _openingHint.Text = "자동 진행 · 클릭 / Space: 다음 · Esc: 일시정지";
-        _openingHint.Position = new Vector2(260, 1120);
         _openingHint.Size = new Vector2(1400, 40);
         _openingHint.Visible = false;
         AddChild(_openingHint);
+        SetOpeningVisualMode(false);
 
         // 2) 트랙 A StubScreen.BuildDialogBox: 책상 영역 반투명 먹회색 대사창 + 빨간 ▼ 깜빡임.
         _dialogBox = new PanelContainer
@@ -196,6 +194,40 @@ public partial class DialoguePanel : Control
         _openingDirection.Text = string.Empty;
         _openingText.Text = string.Empty;
         _activeLabel = null;
+    }
+
+    /// <summary>컷신 일러스트가 떠 있을 때는 자막을 하단 시네마 영역으로 내려 그림을 가리지 않는다.</summary>
+    public void SetOpeningVisualMode(bool hasIllustration)
+    {
+        if (_openingDirection == null || _openingText == null || _openingHint == null) return;
+        if (hasIllustration)
+        {
+            _openingDirection.Position = new Vector2(220, 858);
+            _openingDirection.Size = new Vector2(1480, 76);
+            _openingDirection.AddThemeFontSizeOverride("font_size", 24);
+            _openingText.Position = new Vector2(220, 942);
+            _openingText.Size = new Vector2(1480, 140);
+            _openingText.AddThemeFontSizeOverride("font_size", 40);
+            _openingHint.Position = new Vector2(260, 1134);
+        }
+        else
+        {
+            _openingDirection.Position = new Vector2(260, 220);
+            _openingDirection.Size = new Vector2(1400, 200);
+            _openingDirection.AddThemeFontSizeOverride("font_size", 26);
+            _openingText.Position = new Vector2(260, 520);
+            _openingText.Size = new Vector2(1400, 200);
+            _openingText.AddThemeFontSizeOverride("font_size", 44);
+            _openingHint.Position = new Vector2(260, 1120);
+        }
+    }
+
+    private static void ApplySubtitleShadow(Label label)
+    {
+        label.AddThemeColorOverride("font_shadow_color", new Color(0, 0, 0, 0.85f));
+        label.AddThemeConstantOverride("shadow_offset_x", 0);
+        label.AddThemeConstantOverride("shadow_offset_y", 2);
+        label.AddThemeConstantOverride("shadow_outline_size", 4);
     }
 
     public void Reveal()
