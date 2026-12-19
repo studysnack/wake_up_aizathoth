@@ -120,6 +120,35 @@ public static class NearestCallSolver
         return -1;
     }
 
+    /// <summary>
+    /// pos에서 끝까지 가는 최소 호출 순서의 수(2에서 자른다). 1이면 "가장 짧은 길은 딱 하나"(spec §5 P01).
+    /// 이미 끝났으면 1, 막다른 길이면 0.
+    /// </summary>
+    public static int CountShortest(ClockYard yard, short[] left, IReadOnlyList<int> pos)
+    {
+        var memo = new Dictionary<int, int>();
+        int Count(int[] p)
+        {
+            int m = yard.FreeCount, key = Pack(p, m), t = left[key];
+            if (t == 0) return 1;
+            if (t < 0) return 0;
+            if (memo.TryGetValue(key, out int known)) return known;
+            int total = 0;
+            for (int c = 0; c < m && total < 2; c++)
+            {
+                var r = NearestCallRules.Reply(yard, p, c);
+                if (r.Who < 0 || r.Distance == 0) continue;
+                int old = p[r.Who];
+                p[r.Who] = c;
+                if (left[Pack(p, m)] == t - 1) total = Math.Min(2, total + Count(p));
+                p[r.Who] = old;
+            }
+            memo[key] = total;
+            return total;
+        }
+        return Count(pos.ToArray());
+    }
+
     /// <summary>판 칸 번호로 받은 시작·집 배치를 푼다. 풀 수 없으면 MinCalls = -1.</summary>
     public static NearestCallSolution Solve(ClockYard yard, IReadOnlyList<int> startCells, IReadOnlyList<int> homeCells)
     {

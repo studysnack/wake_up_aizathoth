@@ -24,7 +24,10 @@ public partial class P04Roll : PuzzleView
     private int _shown = -1;
     private double _timer;
     private HBoxContainer _controls;
-    private Button _minus, _plus, _unfold;
+    private Button _unfold;
+    private HSlider _slider;
+    /// <summary>황동 슬라이더(spec §5 P04). 값 = 한 줄 칸 수.</summary>
+    public HSlider WidthSlider => _slider;
     private Label _widthLabel;
 
     public P04Roll(Random rng)
@@ -44,7 +47,7 @@ public partial class P04Roll : PuzzleView
     {
         "목표 — 밤나방을 등불(마지막 반복 기호)까지 보내면 기타가 멈춘다. 찢어진 칸은 건널 수 없다.",
         "한 줄 — 펼친 악보는 한 줄(1차원)이라 앞뒤로만 이어진다. 찢어진 칸 하나면 길이 끊긴다. 펼친 상태는 구경만 할 수 있다.",
-        "접기 — 아래 황동 손잡이(− / +)로 한 줄 폭을 바꾸면 악보가 지그재그로 접혀 위아래 칸도 이웃이 된다. 나방이 선 박 번호는 그대로다. 폭 바꾸기는 공짜다.",
+        "접기 — 아래 황동 슬라이더를 밀어 한 줄 폭을 바꾸면 악보가 지그재그로 접혀 위아래 칸도 이웃이 된다. 나방이 선 박 번호는 그대로다. 폭 바꾸기는 공짜다.",
         "기어가기 — 밝게 빛나는 칸이 지금 갈 수 있는 칸이다. 누르면 기어간다.",
         "횟수 — 새 폭으로 접은 채 움직일 때만 접기 1회로 센다. 같은 폭에서 더 돌아다니는 건 세지 않는다. 되돌리기는 마지막 접기 전체를 되돌린다.",
         "힌트 — 지금 자리에서 가장 적게 접는 다음 한 수(어디로 가서 몇 칸 폭으로 접을지)를 알려준다.",
@@ -56,23 +59,48 @@ public partial class P04Roll : PuzzleView
         _controls = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
         _controls.AddThemeConstantOverride("separation", 14);
         AddChild(_controls);
-        _minus = SmallButton("폭 −", () => Fold(_p.IsFolded ? _p.Width - 1 : _p.Level.Hi));
+        // 기획서 §5 P04 "황동 슬라이더로 한 줄 폭 w를 바꾼다"(D-33: −/+ 버튼 대신 채택).
+        _slider = new HSlider
+        {
+            MinValue = _p.Level.Lo,
+            MaxValue = _p.Level.Hi,
+            Step = 1,
+            TickCount = _p.Level.Hi - _p.Level.Lo + 1,
+            TicksOnBorders = true,
+            CustomMinimumSize = new Vector2(420, 44),
+            SizeFlagsVertical = SizeFlags.ShrinkCenter,
+            FocusMode = FocusModeEnum.All,
+        };
+        var track = new StyleBoxFlat { BgColor = new Color(0.16f, 0.12f, 0.07f), BorderColor = Fade(Brass, 0.6f), ContentMarginTop = 6, ContentMarginBottom = 6 };
+        track.SetBorderWidthAll(2);
+        track.SetCornerRadiusAll(6);
+        _slider.AddThemeStyleboxOverride("slider", track);
+        var fill = new StyleBoxFlat { BgColor = Fade(Brass, 0.75f), ContentMarginTop = 6, ContentMarginBottom = 6 };
+        fill.SetCornerRadiusAll(6);
+        _slider.AddThemeStyleboxOverride("grabber_area", fill);
+        _slider.AddThemeStyleboxOverride("grabber_area_highlight", fill);
+        _slider.ValueChanged += OnSliderChanged;
         _widthLabel = UiKit.MakeLabel("", 16, Brass);
         _widthLabel.AutowrapMode = TextServer.AutowrapMode.Off;
         _widthLabel.CustomMinimumSize = new Vector2(220, 0);
         _widthLabel.HorizontalAlignment = HorizontalAlignment.Center;
-        _plus = SmallButton("폭 +", () => Fold(_p.IsFolded ? _p.Width + 1 : _p.Level.Lo));
         _unfold = SmallButton("펼치기", () => Fold(FoldScorePuzzle.Unfolded));
-        _controls.AddChild(_minus);
+        _controls.AddChild(_slider);
         _controls.AddChild(_widthLabel);
-        _controls.AddChild(_plus);
         _controls.AddChild(_unfold);
         Layout();
         UpdateControls();
         Say(Intro);
     }
 
-    private const string Intro = "폭 −/+ 로 접는 폭을 바꾸고, 밝은 칸을 눌러 기어가세요. 새 폭으로 움직일 때만 접기 1회입니다.";
+    private void OnSliderChanged(double value) => Fold((int)value);
+
+    public override void _ExitTree()
+    {
+        if (_slider != null) _slider.ValueChanged -= OnSliderChanged;
+    }
+
+    private const string Intro = "황동 슬라이더로 접는 폭을 바꾸고, 밝은 칸을 눌러 기어가세요. 새 폭으로 움직일 때만 접기 1회입니다.";
 
     private Button SmallButton(string text, Action action)
     {
@@ -100,8 +128,9 @@ public partial class P04Roll : PuzzleView
         if (_widthLabel == null) return;
         _widthLabel.Text = _p.IsFolded ? $"한 줄 {_p.Width}칸" + (_p.IsFreeShape ? " (무료)" : "") : "펼친 악보";
         bool locked = IsFinished || Busy;
-        _minus.Disabled = locked || (_p.IsFolded && _p.Width <= _p.Level.Lo);
-        _plus.Disabled = locked || (_p.IsFolded && _p.Width >= _p.Level.Hi);
+        _slider.Editable = !locked;
+        if (_p.IsFolded) _slider.SetValueNoSignal(_p.Width);
+        _slider.Modulate = _p.IsFolded ? Colors.White : new Color(1, 1, 1, 0.55f);
         _unfold.Disabled = locked || !_p.IsFolded;
     }
 

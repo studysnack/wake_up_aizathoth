@@ -154,6 +154,9 @@ public sealed class NearestCallPuzzle
         return calls;
     }
 
+    /// <summary>지금부터의 최소 호출 순서가 하나뿐인가(2에서 자른 개수가 1).</summary>
+    public bool ShortestIsUnique() => !IsSolved && Remaining() > 0 && NearestCallSolver.CountShortest(Yard, _left!, _pos) == 1;
+
     /// <summary>다음에 부를 칸(판 칸 번호). 처음 보는 칸을 알려줄 때만 힌트 사용 횟수가 는다.</summary>
     public int Hint(int previousTip = -1)
     {

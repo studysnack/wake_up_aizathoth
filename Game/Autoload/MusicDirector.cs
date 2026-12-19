@@ -143,30 +143,38 @@ public partial class MusicDirector : Node
     }
 
     /// <summary>
-    /// 정상 종료·시나리오 종료용 비동기 정리(D-A19). Stop 뒤 실제 오디오 믹스 2회를 기다린 뒤
-    /// 스트림을 해제해 종료 시 WAV 4개·ObjectDB 잔류를 막는다. _ExitTree는 최후 안전망으로 유지한다.
+    /// 정상 종료·시나리오 종료용 비동기 정리(D-A19). 트리의 모든 오디오 플레이어를 멈추고 스트림을 먼저 놓은 뒤,
+    /// 오디오 서버가 재생 객체를 치울 수 있게 믹스 여러 번 + 메인 프레임을 기다린다.
+    /// (예전 순서 "정지 → 대기 → 스트림 해제 → 즉시 종료"는 해제된 재생 객체가 치워지기 전에 종료되어
+    /// 종료 시 AudioStreamWAV·Playback 잔류 경고가 났다.) _ExitTree는 최후 안전망으로 유지한다.
     /// </summary>
     public async Task ShutdownAsync(double timeoutSeconds = 1.0)
     {
-        for (int i = 0; i < StemCount; i++)
+        if (!IsInsideTree())
         {
-            KillFade(i);
-        }
-
-        if (_player == null || _sync == null)
-        {
+            ReleaseStreams();
             return;
         }
 
-        _player.Stop();
+        foreach (Node node in GetTree().Root.FindChildren("*", nameof(AudioStreamPlayer), true, false))
+        {
+            if (node is AudioStreamPlayer other && other != _player)
+            {
+                other.Stop();
+                other.Stream = null;
+            }
+        }
+
+        ReleaseStreams();
+
         double start = Time.GetTicksUsec() / 1_000_000.0;
         double lastMix = start;
         int mixes = 0;
-        while (mixes < 2 && Time.GetTicksUsec() / 1_000_000.0 - start < timeoutSeconds)
+        while (mixes < 3 && Time.GetTicksUsec() / 1_000_000.0 - start < timeoutSeconds)
         {
             if (!IsInsideTree())
             {
-                break;
+                return;
             }
 
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
@@ -180,12 +188,16 @@ public partial class MusicDirector : Node
             mixes++;
         }
 
-        if (mixes < 2)
+        // 마지막 믹스에서 지울 표시가 된 재생 객체는 메인 스레드 갱신에서 치워진다.
+        for (int i = 0; i < 2 && IsInsideTree(); i++)
+        {
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        }
+
+        if (mixes < 3)
         {
             GD.PushWarning("MUSIC shutdown timed out waiting for audio mix");
         }
-
-        ReleaseStreams();
     }
 
     private void ReleaseStreams()
@@ -309,7 +321,7 @@ public partial class MusicDirector : Node
         gain = Mathf.Clamp(gain, 0.0f, 1.0f);
         _gains[stem] = gain;
         float db = gain <= 0.0f ? SilentDb : Mathf.LinearToDb(Mathf.Max(gain, MinGain));
-        _sync.SetSyncStreamVolume(stem, db);
+        _sync?.SetSyncStreamVolume(stem, db);
         EmitSignal(SignalName.StemGainChanged, stem, gain);
     }
 
