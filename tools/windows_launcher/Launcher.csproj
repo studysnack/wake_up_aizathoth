@@ -2,9 +2,13 @@
   <!--
     Windows 단일 실행 파일 런처. Godot Windows 내보내기(.exe, PCK·.NET 내장)와 GDExtension rigby_godot.dll을
     리소스로 품고, 실행 시 임시 폴더에 풀어 실행한 뒤 정리한다. 빌드: tools/build_release.sh
+    ConsoleLauncher=true(디버그 빌드): 런처를 콘솔 앱으로 만들고 Godot 콘솔 래퍼(.console.exe)도 품어,
+    더블클릭하면 터미널 창에 게임 로그(PUZZLE_ANSWER 정답 포함)가 나온다.
   -->
   <PropertyGroup>
-    <OutputType>WinExe</OutputType>
+    <ConsoleLauncher Condition="'$(ConsoleLauncher)' == ''">false</ConsoleLauncher>
+    <OutputType Condition="'$(ConsoleLauncher)' != 'true'">WinExe</OutputType>
+    <OutputType Condition="'$(ConsoleLauncher)' == 'true'">Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
@@ -21,5 +25,6 @@
   <ItemGroup>
     <EmbeddedResource Include="$(PayloadDir)wake_up_aizathoth.exe" LogicalName="Payload.wake_up_aizathoth.exe" />
     <EmbeddedResource Include="$(PayloadDir)rigby_godot.dll" LogicalName="Payload.rigby_godot.dll" />
+    <EmbeddedResource Condition="'$(ConsoleLauncher)' == 'true'" Include="$(PayloadDir)wake_up_aizathoth.console.exe" LogicalName="Payload.wake_up_aizathoth.console.exe" />
   </ItemGroup>
 </Project>
