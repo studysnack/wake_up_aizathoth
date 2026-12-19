@@ -37,7 +37,7 @@ public class ManifestTests
             Assert.All(Enumerable.Range(0, stage.Mute), i => Assert.Equal(0, stage.OnEnter[i]));
         }
 
-        Assert.Equal(5, manifest.FindStage("P03").Wins);
+        Assert.Equal(3, manifest.FindStage("P03").Wins); // 사용자 지시 5 → 3 (D-32)
         Assert.Equal(3, manifest.FindStage("P03").Losses);
         Assert.Equal(new[] { 0, 0, 0, 0 }, manifest.Ending.OnEnter);
         Assert.Equal(3, manifest.Ending.SilenceSeconds);

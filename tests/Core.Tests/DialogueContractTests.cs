@@ -6,7 +6,7 @@ namespace WakeUpAizathoth.Core.Tests;
 
 public class DialogueContractTests
 {
-    private const string Source = "docs/script_v0.5.md";
+    private const string Source = "docs/script_v0.6.md";
     private readonly DialogueModel _model = LoadDialogue();
 
     internal static DialogueModel LoadDialogue() =>
@@ -23,12 +23,16 @@ public class DialogueContractTests
             .Select(line => line.Split(" | "))
             .Select(cells => new Row(cells[0][3..^1], cells[1], cells[2] == "" ? null : cells[2], cells[3]))
             .ToArray();
-        Assert.Equal(154, rows.Length);
+        // v0.6 = v0.4/v0.5의 154행 + §5.1 성공 후 대화 P01~P04.OUTRO 27행(장면 헤더 4 + 지문·대사 23).
+        Assert.Equal(181, rows.Length);
         return rows;
     }
 
     private static IEnumerable<DialogueEntry> Entries(DialogueScene scene) =>
-        scene.Entries.Concat(scene.Branches.OrderBy(pair => pair.Key).SelectMany(pair => pair.Value));
+        scene.Entries.Concat(scene.Branches.OrderBy(pair => pair.Key).SelectMany(pair => pair.Value))
+            .Concat(scene.Outro ?? []);
+
+    private static bool IsOutro(string id) => id.Contains(".OUTRO", StringComparison.Ordinal);
 
     [Fact]
     public void Dialogue_Contract_TextMatchesScriptAppendixB()
@@ -67,7 +71,8 @@ public class DialogueContractTests
     public void Dialogue_Contract_AllRequiredIdsPresentOnce()
     {
         var rows = Appendix();
-        string[] scenes = rows.Where(row => row.Type == "scene").Select(row => row.Id).ToArray();
+        // OUTRO는 별도 장면 ID가 아니다(spec §7.4): 퍼즐 장면의 outro 목록으로 들어간다.
+        string[] scenes = rows.Where(row => row.Type == "scene" && !IsOutro(row.Id)).Select(row => row.Id).ToArray();
         Assert.Equal(scenes, _model.Scenes.Select(scene => scene.Id));
         using var manifest = JsonDocument.Parse(
             File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "data/game_manifest.json")));
@@ -88,7 +93,7 @@ public class DialogueContractTests
             var local = rows.Where(row => row.Id.StartsWith(scene.Id + ".", StringComparison.Ordinal)).ToArray();
             var branches = local.Where(row => row.Type == "branch").Select(row => row.Id);
             Assert.Equal(branches, scene.Branches.Keys.Order());
-            var expected = local.Where(row => row.Type is not ("branch" or "choice_note" or "flow"))
+            var expected = local.Where(row => row.Type is not ("branch" or "choice_note" or "flow" or "scene"))
                 .Select(row => row.Id).ToArray();
             var actual = Entries(scene).SelectMany(entry => new[] { entry.Id }
                 .Concat(entry.Options?.Select(option => option.Id) ?? []));
@@ -124,5 +129,23 @@ public class DialogueContractTests
         Assert.Equal("music:silence", cues["C02.001"]);
         Assert.Equal("music:arrangement", cues["C02.004"]);
         Assert.Equal("final_silence", cues["E01.001"]);
+        Assert.Equal("handoff:E01", cues["P04.OUTRO.005"]);
+    }
+
+    [Fact]
+    public void Dialogue_Contract_OutroOnlyInPuzzleScenes()
+    {
+        foreach (var scene in _model.Scenes)
+        {
+            if (scene.Mode != "puzzle_notes")
+            {
+                Assert.Null(scene.Outro);
+                continue;
+            }
+            Assert.NotNull(scene.Outro);
+            Assert.NotEmpty(scene.Outro);
+            Assert.All(scene.Outro, entry => Assert.StartsWith(scene.Id + ".OUTRO.", entry.Id));
+        }
+        Assert.Equal(new[] { 5, 6, 6, 6 }, _model.Scenes.Where(s => s.Outro != null).Select(s => s.Outro!.Count));
     }
 }

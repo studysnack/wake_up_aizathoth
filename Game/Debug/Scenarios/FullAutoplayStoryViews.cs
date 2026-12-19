@@ -57,6 +57,25 @@ public sealed class FullAutoplayStoryViews : IScenario
             await Capture(c, stage);
             view.DebugSolve();
             c.Check(view.IsFinished, $"{stage} solved by core solver");
+            // 성공 후 대화(Pxx.OUTRO)가 한 번 재생된 뒤 다음 장면으로 넘어가야 한다(spec §5.1·§7.4, M4 Pass).
+            var outro = new System.Collections.Generic.List<string>();
+            void OnShown(string id, string cue) { if (id.StartsWith(stage + ".OUTRO.", System.StringComparison.Ordinal)) outro.Add(id); }
+            player.Presented += OnShown;
+            bool shot = false;
+            for (int i = 0; i < 3000 && !c.Router.IsTransitioning && c.Router.CurrentSceneId == stage; i++)
+            {
+                if (player.InOutro && outro.Count == 2 && !player.Revealing && !shot)
+                {
+                    shot = true;
+                    await Capture(c, stage + ".OUTRO");
+                }
+                if (player.InOutro) player.Advance();
+                await c.Frame();
+            }
+            player.Presented -= OnShown;
+            int expectedOutro = stage switch { "P01" => 5, "P04" => 4, _ => 6 };
+            c.Check(outro.Count == expectedOutro && outro.Distinct().Count() == outro.Count,
+                $"{stage}.OUTRO played once ({outro.Count}/{expectedOutro})");
             if (!await c.WaitScene(next, 8.0)) return;
             c.Check(c.MaskText() == expectedMask, $"{next} arrangement after {stage} (got {c.MaskText()})");
         }

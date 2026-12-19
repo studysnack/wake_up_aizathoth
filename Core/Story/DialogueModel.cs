@@ -40,7 +40,8 @@ public sealed record DialogueScene(
     string Mode,
     IReadOnlyList<DialogueEntry> Entries,
     IReadOnlyDictionary<string, IReadOnlyList<DialogueEntry>> Branches,
-    string? Next);
+    string? Next,
+    IReadOnlyList<DialogueEntry>? Outro = null);
 
 public sealed record DialogueEntry(
     string Id,

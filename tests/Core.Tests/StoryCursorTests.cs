@@ -131,4 +131,54 @@ public class StoryCursorTests
         Assert.False(cursor.IsOptionRead("D02.CH2.2"));
         Assert.False(new StoryCursor(_model, "D01").IsOptionRead("D01.CH1.2"));
     }
+
+    [Fact]
+    public void Story_P01Outro_PlaysOnceThenGoesToP02()
+    {
+        var cursor = new StoryCursor(_model, "P01");
+        Assert.Null(cursor.Current);
+        Assert.True(cursor.StartOutro());
+        for (int i = 1; i <= 5; i++)
+        {
+            Assert.True(cursor.InOutro);
+            Assert.Equal($"P01.OUTRO.{i:000}", cursor.Current?.Id);
+            Assert.True(cursor.Advance());
+        }
+        Assert.False(cursor.InOutro);
+        Assert.Equal("P02", cursor.Scene.Id);
+        Assert.True(cursor.IsPuzzle);
+        Assert.Null(cursor.Current);
+        Assert.Equal(new[] { "P01.OUTRO.002", "P01.OUTRO.003", "P01.OUTRO.004" }, cursor.History.Select(e => e.Id));
+    }
+
+    [Fact]
+    public void Story_P04Outro_HandsOffToE01WithoutDuplicateSilence()
+    {
+        // P04.OUTRO.005~006(정지·숨소리·정적)은 E01.001과 같은 이벤트라 재생하지 않고 E01.001로 넘긴다(spec §7.4).
+        var cursor = new StoryCursor(_model, "P04");
+        Assert.True(cursor.StartOutro());
+        for (int i = 1; i <= 4; i++)
+        {
+            Assert.Equal($"P04.OUTRO.{i:000}", cursor.Current?.Id);
+            Assert.True(cursor.Advance());
+        }
+        Assert.Equal("E01", cursor.Scene.Id);
+        Assert.Equal("E01.001", cursor.Current?.Id);
+        Assert.Equal("final_silence", cursor.Current?.Cue);
+        int silences = 0, quiet = 0;
+        while (cursor.Current is { } entry)
+        {
+            if (entry.Cue == "final_silence") silences++;
+            if (entry.Text == "……조용하구나.") quiet++;
+            cursor.Advance();
+        }
+        Assert.Equal((1, 1), (silences, quiet));
+    }
+
+    [Fact]
+    public void Story_OutroOnlyFromPuzzleScenes()
+    {
+        Assert.False(new StoryCursor(_model, "D01").StartOutro());
+        Assert.False(new StoryCursor(_model, "E01").StartOutro());
+    }
 }

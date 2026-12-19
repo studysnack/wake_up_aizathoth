@@ -205,7 +205,8 @@ public partial class InGame : StubScreen
         Stage.PuzzleActive = false;
         UpdateTopStripVisibility();
         int stem = _state.Manifest.FindStage(_id).Mute;
-        if (!previewOnly) _music.MuteStem(stem);
+        // P04는 성공 후 대화가 끝날 때까지 기타를 유지하고, E01.001(정지·숨소리·정적)에서 멈춘다(spec §5.1·§7.4).
+        if (!previewOnly && _id != "P04") _music.MuteStem(stem);
         _remaining = MusicDirector.FadeSeconds + .05;
     }
 
@@ -251,6 +252,7 @@ public partial class InGame : StubScreen
         }
         _showingResult = false;
         if (_previewOnly) Enter(_id,RouteMode.Story);
+        else if (Player.StartOutro(_id)) UpdateTopStripVisibility(); // 끝나면 SceneDone → OnDone(next)
         else OnDone(_state.Manifest.FindStage(_id).Next);
     }
 }
