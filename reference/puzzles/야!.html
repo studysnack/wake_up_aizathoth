@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>야!</title>
+<meta name="claude:search" content="빈 칸을 부르면 걸음 수로 가장 가까운 개가 오는 퍼즐 게임 '야!'. 누가 올지는 고를 수 없고 어디서 부를지만 고른다. 똑같이 가까우면 서로 눈치만 보고 아무도 안 온다. 누렁이, 검둥이, 바둑이, 흰둥이를 각자 집으로 보내면 끝난다. 가을 하늘색 바탕에 기와 담장 마당이 나오고, 보통, 어려움, 지옥 난이도와 영역 보기, 힌트가 있다.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<style>
+/* 가을 마당: 파란 하늘, 황토 바닥, 기와 담장. 네 마리의 목줄 색이 곧 영역 색이다. */
+:root{color-scheme:light dark;--bg:light-dark(#7fcdf7,#111b36);--cloud:light-dark(#ffffff,#1d2b50);--ink:light-dark(#16222e,#f3efe6);--sub:light-dark(#27485e,#a9b8d6);--card:light-dark(#ffffff,#1b2848);--line:light-dark(#16222e,#5b6c98);--hot:light-dark(#e8502a,#ff7a4d);--hott:light-dark(#ffffff,#1a1010);
+--z0:light-dark(#9ccbf2,#2b5f96);--z1:light-dark(#f9ab9c,#94423b);--z2:light-dark(#a5dcae,#2c7048);--z3:light-dark(#ffe07a,#8d6d17);--soil:light-dark(#ecd9b0,#57492f);--soil2:light-dark(#e6d0a2,#4f422a);--tile:light-dark(#4a5670,#38425c);--tile2:light-dark(#66748f,#4d597a);--stone:light-dark(#cdbb9c,#857459)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all}
+h1,h2,h3{font-family:"Jua","IBM Plex Sans KR",sans-serif;font-weight:400;line-height:1.15;margin:0}
+button{font:inherit;font-weight:600;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:22px;min-height:44px;padding:6px 15px;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.go{background:var(--hot);color:var(--hott);border-color:var(--hot)}
+svg{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#sky{position:absolute;inset:0 0 auto;width:100%;height:210px;z-index:-1}
+#game{max-width:1012px;margin:auto;padding:14px 16px 30px;display:grid;gap:12px}
+#top{display:grid;gap:12px}
+#head{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between}
+#name{display:flex;align-items:center;gap:12px}
+h1{position:relative;width:96px;height:72px;display:grid;place-items:center;font-size:44px;color:#fff;padding-bottom:10px}
+h1 svg{position:absolute;inset:0;width:100%;height:100%}
+h1 span{position:relative}
+#name p{margin:0;font-weight:600;line-height:1.35}
+#lv{display:grid;gap:4px;justify-items:end}
+#lv div{display:flex;gap:6px}
+#lvt{font-size:14px;color:var(--sub);font-weight:600}
+#cast{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+.who{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 8px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:6px 10px;line-height:1.3}
+.who svg{grid-row:span 2;width:44px;height:44px}
+.who b{font-size:15px}.who small{font-size:13px}
+#stage{display:grid;gap:8px;align-content:start}
+#yard{position:relative;width:100%;max-width:470px;margin:auto;touch-action:manipulation}
+#board{width:100%}
+#pad{position:absolute;inset:4.348%;display:grid}
+#pad button{all:unset;box-sizing:border-box;border-radius:9px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#pad button:focus-visible{outline:4px solid var(--hot);outline-offset:-5px}
+@media(hover:hover){#pad button:hover{box-shadow:inset 0 0 0 3px #16222ecc}}
+.z{transition:fill .25s}
+.dog{transition:transform .1s linear}
+.dog .q,.dog .y,.dog.ask .e,.dog.joy .e{display:none}
+.dog.ask .q,.dog.joy .y{display:inline}
+.dog.run .in{animation:hop .2s infinite alternate ease-out}
+@keyframes hop{to{transform:translateY(-6px)}}
+.pop{animation:pop .16s ease-out}@keyframes pop{from{opacity:0}}
+#ring{animation:ring .7s infinite alternate ease-in-out}@keyframes ring{to{opacity:.35}}
+#msg{margin:0;min-height:52px;text-align:center;font-weight:600;display:grid;place-items:center}
+#msg.win{font:400 24px/1.2 "Jua","IBM Plex Sans KR",sans-serif}
+#bot{display:grid;gap:12px;align-content:start}
+#btn{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#stat{display:flex;justify-content:center;gap:24px;font-size:14px;font-weight:600;color:var(--sub)}
+#stat b{font-size:20px;color:var(--ink);margin-left:6px;font-variant-numeric:tabular-nums}
+@media(min-width:900px){
+#game{grid-template-columns:minmax(0,1fr) 540px;grid-template-rows:auto 1fr;column-gap:40px;padding-top:26px}
+#stage{grid-area:1/2/3/3}#yard{max-width:540px}
+#top{gap:18px}#head{display:grid;gap:18px;justify-content:start}
+h1{width:170px;height:128px;font-size:80px;padding-bottom:18px}#name{display:grid;gap:8px}#name p{font-size:20px}
+#lv{justify-items:start}
+#cast{grid-auto-flow:row;max-width:340px}
+.who{grid-template-columns:auto minmax(0,1fr) auto;padding:6px 16px 6px 12px;column-gap:12px}.who svg{grid-row:auto}.who b{font-size:17px}.who small{font-size:15px;font-weight:600}
+#btn,#stat{justify-content:flex-start}
+}
+@media(max-width:480px){.who{grid-template-columns:1fr;justify-items:center;text-align:center;padding:5px 4px}.who svg{grid-row:auto;width:38px;height:38px}.who b{font-size:14px}#head{gap:4px 10px}h1{width:76px;height:60px;font-size:34px}#name{gap:9px}#name p{max-width:6em;font-size:15px}#btn{gap:5px}#btn button{padding:6px 9px;font-size:15px}#lv div{gap:5px}#lv button{padding:6px 10px;font-size:15px}#lvt{font-size:13px}}
+</style>
+<svg id="sky" viewBox="0 0 1200 210" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g style="fill:var(--cloud)"><path d="M40 96a26 26 0 0 1 30-25 38 38 0 0 1 71-9 30 30 0 0 1 46 34z"/><path d="M505 60a20 20 0 0 1 24-18 30 30 0 0 1 55-6 24 24 0 0 1 36 24z"/><path d="M930 130a30 30 0 0 1 34-28 44 44 0 0 1 82-10 34 34 0 0 1 54 38z"/></g></svg>
+<main id="game">
+  <div id="top">
+    <div id="head">
+      <div id="name">
+        <h1><svg viewBox="0 0 120 90" preserveAspectRatio="none" aria-hidden="true"><path d="M22 4H98a18 18 0 0 1 18 18V52a18 18 0 0 1-18 18H52L28 87 32 70H22A18 18 0 0 1 4 52V22A18 18 0 0 1 22 4z" fill="#e8502a" stroke="#16222e" stroke-width="4" stroke-linejoin="round"/></svg><span>야!</span></h1>
+        <p>부르면 제일 가까운 놈이 온다</p>
+      </div>
+      <div id="lv" role="group" aria-label="난이도">
+        <div><button id="l1" data-l="1">보통</button><button id="l2" data-l="2">어려움</button><button id="l3" data-l="3">지옥</button></div>
+        <span id="lvt"></span>
+      </div>
+    </div>
+    <div id="cast"></div>
+  </div>
+  <div id="stage">
+    <div id="yard"><svg id="board" viewBox="0 0 460 460" aria-hidden="true"></svg><div id="pad" role="group" aria-label="마당"></div></div>
+    <p id="msg" aria-live="polite"></p>
+  </div>
+  <div id="bot">
+    <div id="btn">
+      <button id="zone">영역 보기</button>
+      <button id="undo">되돌리기</button>
+      <button id="reset">처음으로</button>
+      <button id="hint">힌트</button>
+      <button id="new">새 판</button>
+    </div>
+    <div id="stat"><span>부른 횟수<b id="cn">0</b></span><span>최소<b id="pr">0</b></span><span>힌트<b id="hn">0</b></span></div>
+  </div>
+</main>
+
+<style>
+#rule{background:var(--card);border-top:3px solid var(--line);padding:34px 16px 48px}
+#rule>div{max-width:980px;margin:auto;display:grid;gap:30px 44px}
+h2{font-size:32px;margin-bottom:12px}
+h3{font-size:21px;margin:20px 0 4px}
+#rule p,#rule ul,#rule ol{margin:0;max-width:44em}
+#rule ul,#rule ol{padding-left:1.25em}
+#rule li{margin:5px 0}
+#ex{display:grid;gap:14px;margin:16px 0;padding:0!important;list-style:none}
+#ex li{display:grid;grid-template-columns:minmax(0,11fr) minmax(0,9fr);gap:14px;align-items:center;margin:0}
+#ex svg{width:100%}
+@media(min-width:900px){#rule>div{grid-template-columns:minmax(0,9fr) minmax(0,11fr)}}
+</style>
+<section id="rule"><div>
+  <div>
+    <h2>규칙</h2>
+    <p>누가 올지는 고를 수 없습니다. 어디서 부를지만 고를 수 있습니다. 모두를 동시에 자기 집에 있게 하면 끝납니다.</p>
+    <h3>부르기</h3>
+    <ul>
+      <li>빈 칸을 누르면, 그 칸까지 걸음 수가 가장 적은 개가 그 칸으로 옵니다.</li>
+      <li>걸음은 상하좌우로만 셉니다. 담은 넘지 못하고 돌아갑니다.</li>
+      <li>똑같이 가까운 개가 둘 이상이면 서로 눈치만 보고 아무도 안 옵니다. 이때는 횟수에 넣지 않습니다.</li>
+      <li>오다가 다른 개에게 막히는 일은 없습니다. 길목에 다른 개가 있다면 그 개가 더 가까워서 먼저 옵니다.</li>
+    </ul>
+    <h3>집</h3>
+    <ul>
+      <li>지붕 색이 목줄 색과 같은 집이 자기 집입니다. 지붕에 이름 첫 글자가 적혀 있습니다.</li>
+      <li>남의 집 앞에도 설 수 있습니다. 집에 갔던 개도 부르면 다시 나옵니다.</li>
+    </ul>
+    <h3>버튼</h3>
+    <ul>
+      <li>영역 보기는 각 칸을 부르면 누가 오는지 색으로 보여줍니다. 점 세 개가 찍힌 칸은 눈치 보는 칸입니다. 끄면 걸음을 직접 세야 해서 더 어렵습니다.</li>
+      <li>힌트는 지금 자리에서 가장 빨리 끝나는 다음 칸을 알려줍니다.</li>
+      <li>"가장 짧은 길은 딱 하나입니다"가 뜨면 최소 횟수로 끝내는 순서가 하나뿐인 판입니다.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>제치는 법</h2>
+    <p>외길에서는 앞뒤 순서를 절대 바꿀 수 없습니다. 아래에서 누렁이를 오른쪽 끝으로 보내고 싶어도, 오른쪽을 부르면 앞에 선 검둥이가 옵니다. 순서를 바꾸려면 앞선 개를 옆 골목 깊숙이 넣어 두어야 합니다.</p>
+    <ol id="ex"></ol>
+    <h3>푸는 순서</h3>
+    <ol>
+      <li>각 집을 지금 부르면 누가 오는지부터 봅니다. 대개 엉뚱한 놈이 옵니다.</li>
+      <li>방해되는 놈을 먼저 막다른 골목 깊숙이 부릅니다. 깊이 들어간 놈일수록 늦게 나옵니다.</li>
+      <li>보낼 놈을 목적지 쪽으로 조금씩 당겨, 다른 개보다 한 걸음이라도 가깝게 만듭니다.</li>
+      <li>집에 갈 순서도 중요합니다. 먼저 들어간 놈이 다음 놈을 부를 때 튀어나올 수 있습니다.</li>
+    </ol>
+  </div>
+</div></section>
+
+<script>
+{
+/* ===== 엔진 시작: 화면과 무관한 순수 규칙 ===== */
+const LEVEL={
+  1:{n:5,k:2,walls:9,lo:4,hi:6,ms:40},
+  2:{n:5,k:3,walls:8,lo:7,hi:9,ms:120},
+  3:{n:6,k:4,walls:15,lo:12,hi:15,ms:600}
+};
+const FAR=99;
+const rnd=n=>Math.floor(Math.random()*n);
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+
+// 마당: 빈칸 목록 F(칸 번호), 빈칸끼리의 걸음 수 D[a][b]. 개의 위치는 F의 순번으로 다룬다.
+function yard(w,h,wallCells){
+  const wall=new Set(wallCells),F=[...Array(w*h).keys()].filter(p=>!wall.has(p)),id=new Map(F.map((p,i)=>[p,i]));
+  const adj=F.map(p=>{
+    const c=p%w,o=[];
+    if(id.has(p-w))o.push(id.get(p-w));
+    if(id.has(p+w))o.push(id.get(p+w));
+    if(c>0&&id.has(p-1))o.push(id.get(p-1));
+    if(c<w-1&&id.has(p+1))o.push(id.get(p+1));
+    return o;
+  });
+  const D=F.map((_,s)=>{
+    const d=Array(F.length).fill(FAR),q=[s];d[s]=0;
+    for(const u of q)for(const v of adj[u])if(d[v]===FAR){d[v]=d[u]+1;q.push(v)}
+    return d;
+  });
+  return{w,h,walls:[...wall],F,adj,D};
+}
+// c를 부르면: who = 오는 개(동점이면 -1), d = 걸음 수, tied = 가장 가까운 개들
+function call(Y,pos,c){
+  let d=FAR,tied=[];
+  pos.forEach((p,i)=>{const x=Y.D[p][c];if(x<d){d=x;tied=[i]}else if(x===d)tied.push(i)});
+  return{who:tied.length===1?tied[0]:-1,d,tied};
+}
+function route(Y,a,c){const r=[a];while(a!==c){a=Y.adj[a].find(v=>Y.D[v][c]===Y.D[a][c]-1);r.push(a)}return r}
+
+const pack=(pos,m)=>pos.reduce((a,x)=>a*m+x,0);
+function unpack(s,m,k){const p=Array(k);for(let i=k-1;i>=0;i--){p[i]=s%m;s=(s-p[i])/m}return p}
+// 시작에서 갈 수 있는 모든 상태의 최소 횟수(dist)와 최단 풀이 수(ways)
+function explore(Y,start){
+  const m=Y.F.length,k=start.length,size=m**k,dist=new Int16Array(size).fill(-1),ways=new Float64Array(size),queue=[pack(start,m)];
+  const pw=Array.from({length:k},(_,i)=>m**(k-1-i));
+  dist[queue[0]]=0;ways[queue[0]]=1;
+  for(let h=0;h<queue.length;h++){
+    const s=queue[h],p=unpack(s,m,k),nd=dist[s]+1;
+    for(let c=0;c<m;c++){
+      let b=FAR,w=-1;
+      for(let i=0;i<k;i++){const x=Y.D[p[i]][c];if(x<b){b=x;w=i}else if(x===b)w=-1}
+      if(w<0||b===0)continue;
+      const t=s+(c-p[w])*pw[w];
+      if(dist[t]<0){dist[t]=nd;ways[t]=ways[s];queue.push(t)}else if(dist[t]===nd)ways[t]+=ways[s];
+    }
+  }
+  return{dist,ways,queue};
+}
+// 집에서 거꾸로: 모든 상태에서 끝까지 남은 최소 횟수. -1이면 거기서는 끝낼 수 없다.
+function remaining(Y,home){
+  const m=Y.F.length,k=home.length,left=new Int16Array(m**k).fill(-1),queue=[pack(home,m)];
+  const pw=Array.from({length:k},(_,i)=>m**(k-1-i));
+  left[queue[0]]=0;
+  for(let h=0;h<queue.length;h++){
+    const s=queue[h],p=unpack(s,m,k),nd=left[s]+1;
+    for(let w=0;w<k;w++){ // 마지막에 w가 c로 왔다면, 그 전에는 남들보다 c에 가까운 x에 있었다
+      const c=p[w];let b=FAR;
+      for(let i=0;i<k;i++)if(i!==w)b=Math.min(b,Y.D[p[i]][c]);
+      for(let x=0;x<m;x++)if(x!==c&&Y.D[x][c]<b){const t=s+(x-c)*pw[w];if(left[t]<0){left[t]=nd;queue.push(t)}}
+    }
+  }
+  return left;
+}
+// 무작위 마당을 여러 개 전수 탐색해, 최단 풀이가 적고(되도록 하나) 첫눈에 안 풀리는 판을 고른다
+function makePuzzle(L){
+  const t0=performance.now(),par=L.lo+rnd(L.hi-L.lo+1);let best=null;
+  while(!best||performance.now()-t0<L.ms){
+    const Y=yard(L.n,L.n,shuffle([...Array(L.n*L.n).keys()]).slice(0,L.walls));
+    if(Y.D[0].includes(FAR))continue;
+    const m=Y.F.length,start=shuffle([...Array(m).keys()]).slice(0,L.k),{dist,ways,queue}=explore(Y,start);
+    const ok=[];let low=Infinity;
+    for(const s of queue){
+      if(dist[s]>par)break;if(dist[s]<par||ways[s]>low)continue;
+      const home=unpack(s,m,L.k);
+      if(home.some(h=>start.includes(h)))continue;
+      if(ways[s]<low){low=ways[s];ok.length=0}
+      ok.push(home);
+    }
+    if(!ok.length)continue;
+    for(let z=0;z<40;z++){
+      const home=ok[rnd(ok.length)],easy=home.filter((h,i)=>call(Y,start,h).who===i).length;
+      const score=-Math.log2(low)*2-easy*3;
+      if(!best||score>best.score)best={Y,start,home,par,ways:low,score};
+    }
+  }
+  return best;
+}
+/* ===== 엔진 끝 ===== */
+
+const $=id=>document.getElementById(id),board=$('board'),pad=$('pad');
+const NAME=['누렁이','검둥이','바둑이','흰둥이'],COLLAR=['#2271cf','#d8392b','#1f9150','#f0ac00'],INK='#16222e';
+const LV_TEXT={1:'5×5 마당, 두 마리',2:'5×5 마당, 세 마리',3:'6×6 마당, 네 마리'};
+const josa=(w,a,b)=>w+((w.charCodeAt(w.length-1)-44032)%28?a:b);
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const O=20,W=420;
+let g,left=null,tip=-1,zone=true,timers=[],S;
+
+/* ----- 그림 ----- */
+// 얼굴은 반지름 10 기준. 보통(e), 눈치(q), 도착(y) 표정을 모두 담고 CSS로 고른다.
+const COAT=[['#e7a54e','#bd7a2b','#fae6bd'],['#3d3744','#221e28','#7d6f78'],['#fffdf7','#d9cfbd','#ffffff'],['#fffdf7','#d9cfbd','#ffffff']];
+function dog(i,r){
+  const[c,sh,mz]=COAT[i],o=`stroke="${INK}" stroke-width="1" stroke-linejoin="round"`,ln=`fill="none" stroke="${INK}" stroke-width="1.1" stroke-linecap="round"`;
+  const flop=(s,f)=>`<path d="M${s*5} -7.6C${s*10} -10 ${s*13} -5 ${s*11.6} 1.6 ${s*10.6} 5 ${s*8} 3.4 ${s*7.4} .4z" fill="${f}" ${o}/>`;
+  const prick=(s,f,n)=>`<path d="M${s*2.6} -7.6L${s*8.4} -13.4 ${s*9.4} -3.4z" fill="${f}" ${o}/><path d="M${s*5} -7.8L${s*7.8} -10.8 ${s*8.2} -5.6z" fill="${n}"/>`;
+  const back=[flop(-1,sh)+flop(1,sh),prick(-1,c,'#8d6a55')+prick(1,c,'#8d6a55'),'',prick(-1,c,'#f5b9a8')+prick(1,c,'#f5b9a8')][i];
+  const spot=[``,`<circle cx="-3.6" cy="-5" r="1.2" fill="#d9934a"/><circle cx="3.6" cy="-5" r="1.2" fill="#d9934a"/>`,`<path d="M.6 -8.9C4 -9.6 8.6 -7 9 -1.4 8 2.2 3.4 2.4 1.6 -.4 .6 -3 1.4 -6 .6 -8.9z" fill="#3a3440"/>`,``][i];
+  const front=i===2?flop(-1,'#fffdf7')+flop(1,'#3a3440'):'';
+  const eye=(x,dx)=>`<circle cx="${x}" cy="-1.6" r="2.1" fill="#fff" stroke="${INK}" stroke-width=".5"/><circle cx="${x+dx}" cy="-1.5" r="1.4" fill="${INK}"/><circle cx="${x+dx+.5}" cy="-2.1" r=".45" fill="#fff"/>`;
+  const dark=i===1||i===2,arc=(x,k)=>`<path d="M${x-1.8} -.8Q${x} -3.6 ${x+1.8} -.8" fill="none" stroke="${k?'#fff':INK}" stroke-width="1.2" stroke-linecap="round"/>`;
+  return`<g class="in"><g transform="scale(${r/10})">${back}<path d="M-6.6 7.2Q0 12.6 6.6 7.2L5.6 10.6Q0 14.6 -5.6 10.6z" fill="${COLLAR[i]}" ${o}/><circle cy="12.6" r="1.5" fill="#ffd95a" stroke="${INK}" stroke-width=".7"/><path d="M0 -9.2C6 -9.2 9.4 -5.4 9.2 0 9 5.6 5.4 9.4 0 9.4S-9 5.6 -9.2 0C-9.4 -5.4 -6 -9.2 0 -9.2z" fill="${c}" ${o}/>${spot}${front}<ellipse cy="4.4" rx="4.6" ry="3.7" fill="${mz}"/><path d="M-1.7 1.9H1.7Q1.5 4 0 4.2 -1.5 4 -1.7 1.9z" fill="${INK}"/>`
+    +`<g class="e">${eye(-3.6,0)+eye(3.6,0)}<path d="M0 4.2V5.4M-2 5.6Q-.8 6.8 0 5.4 .8 6.8 2 5.6" ${ln}/></g>`
+    +`<g class="q">${eye(-3.6,.8)+eye(3.6,.8)}<path d="M-1.6 6.2H1.6" ${ln}/><path d="M8 -9q2.4 3 0 4.2Q5.600 -6 8 -9z" fill="#8fd6ff" stroke="${INK}" stroke-width=".5"/></g>`
+    +`<g class="y">${arc(-3.6,i===1)+arc(3.6,dark)}<path d="M-2.4 5.2H2.4Q2 8.600 0 8.600T-2.4 5.2z" fill="#f2637a" stroke="${INK}" stroke-width=".8" stroke-linejoin="round"/></g></g></g>`;
+}
+const face=(i,s)=>`<svg class="dog" width="${s}" height="${s}" viewBox="-14.5 -14.500 29 29" aria-hidden="true">${dog(i,10)}</svg>`;
+function house(i,s){
+  const a=s*.43;
+  return`<rect x="${-a*.76}" y="${-a*.1}" width="${a*1.52}" height="${a*1.02}" rx="3" fill="#c98f55" stroke="${INK}" stroke-width="1.8"/><path d="M${-a*.4} ${a*.92}V${a*.42}a${a*.4} ${a*.4} 0 0 1 ${a*.8} 0V${a*.92}z" fill="#3b2a20"/><path d="M0 ${-a*.98}L${a} ${a*.02}H${-a}z" fill="${COLLAR[i]}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><text y="${-a*.16}" text-anchor="middle" fill="#fff" stroke="${INK}" stroke-width="2.6" paint-order="stroke" style="font:${Math.round(a*.5)}px Jua,'IBM Plex Sans KR',sans-serif">${NAME[i][0]}</text>`;
+}
+function wall(x,y,s){
+  const t=s/4;let h=`<rect x="${x+1}" y="${y+1}" width="${s-2}" height="${s-2}" rx="5" style="fill:var(--stone)" stroke="${INK}" stroke-width="2"/><path d="M${x+s*.34} ${y+s*.82}v${s*.15}M${x+s*.68} ${y+s*.82}v${s*.15}" stroke="${INK}" stroke-opacity=".45" stroke-width="2"/><rect x="${x+1}" y="${y+1}" width="${s-2}" height="${s*.8}" rx="5" style="fill:var(--tile)" stroke="${INK}" stroke-width="2"/>`;
+  for(let r=0;r<3;r++)for(let c=0;c<4;c++)h+=`<path d="M${x+c*t+2.5} ${y+r*s*.25+s*.07}v${s*.07}a${t/2-2.5} ${t/2-2.5} 0 0 0 ${t-5} 0v${-s*.07}" fill="none" style="stroke:var(--tile2)" stroke-width="2.4" stroke-linecap="round"/>`;
+  return h;
+}
+const at=c=>{const p=g.Y.F[c],n=g.Y.w;return[O+(p%n)*S+S/2,O+Math.floor(p/n)*S+S/2]};
+
+function build(){
+  const{Y,home}=g,n=Y.w;S=W/n;
+  let h=`<rect x="1" y="1" width="458" height="458" rx="18" style="fill:var(--tile)" stroke="${INK}" stroke-width="2"/><rect x="8" y="8" width="444" height="444" rx="13" fill="none" style="stroke:var(--tile2)" stroke-width="5" stroke-dasharray="13 6" stroke-linecap="round"/><rect x="${O-2}" y="${O-2}" width="${W+4}" height="${W+4}" rx="4" fill="${INK}"/>`;
+  Y.F.forEach((p,c)=>{h+=`<rect class="z" id="z${c}" x="${O+(p%n)*S+1}" y="${O+Math.floor(p/n)*S+1}" width="${S-2}" height="${S-2}" rx="5"/>`});
+  Y.walls.forEach(p=>{h+=wall(O+(p%n)*S,O+Math.floor(p/n)*S,S)});
+  h+='<g id="dots"></g>';
+  home.forEach((c,i)=>{const[x,y]=at(c);h+=`<g transform="translate(${x} ${y})">${house(i,S)}</g>`});
+  h+='<g id="pv"></g>';
+  g.pos.forEach((_,i)=>{h+=`<g class="dog" id="d${i}">${dog(i,S*.23)}</g>`});
+  board.innerHTML=h+'<g id="fx"></g>';
+  pad.style.gridTemplate=`repeat(${n},minmax(0,1fr))/repeat(${n},minmax(0,1fr))`;
+  const id=new Map(Y.F.map((p,c)=>[p,c]));
+  pad.replaceChildren(...Array.from({length:n*n},(_,p)=>{
+    if(!id.has(p))return document.createElement('span');
+    const b=document.createElement('button'),c=id.get(p);
+    b.id='c'+c;b.dataset.p=p;b.onclick=()=>shout(c);
+    b.onpointerenter=e=>{if(e.pointerType==='mouse')preview(c)};b.onpointerleave=()=>{$('pv').innerHTML=''};
+    return b;
+  }));
+  $('cast').innerHTML=home.map((_,i)=>`<div class="who" id="w${i}" style="background:var(--z${i})">${face(i,44)}<b>${NAME[i]}</b><small></small></div>`).join('');
+  document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===g.lv));
+  $('lvt').textContent=LV_TEXT[g.lv];$('pr').textContent=g.par;
+}
+const put=(i,c)=>{const[x,y]=at(c);$('d'+i).style.transform=`translate(${x}px,${y+S*.1}px)`};
+const mood=(i,m)=>$('d'+i).setAttribute('class','dog '+m);
+function bubble(c,text,color,dy=0){
+  const[x,y]=at(c),X=Math.max(O+26,Math.min(O+W-26,x)),up=y-S*.42-dy<O+14?S*.2:-S*.42-dy;
+  return`<g class="pop" transform="translate(${X} ${y+up})"><path d="M-17 -15H17a7 7 0 0 1 7 7V4a7 7 0 0 1-7 7H4L-3 19-3 11H-17a7 7 0 0 1-7-7V-8a7 7 0 0 1 7-7z" fill="${color}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><text y="5.500" text-anchor="middle" fill="${color==='#fff'?INK:'#fff'}" style="font:19px Jua,'IBM Plex Sans KR',sans-serif">${text}</text></g>`;
+}
+function preview(c){
+  if(!zone||g.won)return;
+  const r=call(g.Y,g.pos,c);if(r.who<0||!r.d)return;
+  const d='M'+route(g.Y,g.pos[r.who],c).map(a=>at(a).join(' ')).join('L');
+  $('pv').innerHTML=`<path d="${d}" fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${COLLAR[r.who]}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+}
+function say(text,win){$('msg').textContent=text;$('msg').className=win?'win':''}
+function halt(){timers.forEach(clearTimeout);timers=[];for(const k of['fx','pv'])$(k)?.replaceChildren()}
+
+function draw(){
+  const{Y,pos,home}=g;let dots='';
+  Y.F.forEach((p,c)=>{
+    const r=call(Y,pos,c),n=Y.w,[x,y]=at(c),i=r.d?r.who:r.tied[0];
+    $('z'+c).style.fill=zone?(i<0?'var(--soil)':`var(--z${i})`):(Math.floor(p/n)+p%n)%2?'var(--soil)':'var(--soil2)';
+    if(zone&&i<0)dots+=[-1,0,1].map(k=>`<circle cx="${x+k*S*.13}" cy="${home.includes(c)?y+S*.4:y}" r="${S*.037}" style="fill:var(--ink)" fill-opacity=".6"/>`).join('');
+    const hm=home.indexOf(c),on=pos.indexOf(c);
+    $('c'+c).setAttribute('aria-label',`${Math.floor(p/n)+1}행 ${p%n+1}열`+(hm>=0?`, ${NAME[hm]} 집`:'')+(on>=0?`, ${NAME[on]} 있음`:zone?i<0?', 부르면 눈치만 봄':`, 부르면 ${NAME[i]} ${r.d}걸음`:', 빈 칸'));
+  });
+  $('dots').innerHTML=dots;
+  pos.forEach((c,i)=>{
+    const ok=c===home[i];put(i,c);mood(i,ok?'joy':'');
+    $('w'+i).querySelector('small').textContent=ok?'집에 왔음':'아직 밖';
+    $('w'+i).querySelector('svg').setAttribute('class','dog '+(ok?'joy':''));
+  });
+  if(tip>=0&&!g.won){const[x,y]=at(tip);$('fx').innerHTML=`<rect id="ring" x="${x-S/2+4}" y="${y-S/2+4}" width="${S-8}" height="${S-8}" rx="9" fill="none" style="stroke:var(--hot)" stroke-width="6"/>`}
+  $('cn').textContent=g.calls;$('hn').textContent=g.hints;
+  $('zone').setAttribute('aria-pressed',zone);
+  $('undo').disabled=g.won||!g.hist.length;$('reset').disabled=!g.hist.length&&!g.won;$('hint').disabled=g.won;
+  $('new').className=g.won?'go':'';
+  save();
+}
+
+/* ----- 조작 ----- */
+const todo=()=>(left??=remaining(g.Y,g.home))[pack(g.pos,g.Y.F.length)];
+const list=a=>a.length<3?josa(NAME[a[0]],'과 ','와 ')+NAME[a[1]]:a.map(i=>NAME[i]).join(', ');
+// 걷는 도중에 다른 조작이 들어오면 먼저 도착시키고 귀가 판정까지 끝낸다
+let walking=false;
+const arrive=()=>{walking=false;halt();draw();finish()};
+const flush=()=>{if(walking)arrive()};
+function shout(c){
+  flush();if(g.won)return;
+  halt();draw();
+  const r=call(g.Y,g.pos,c);
+  if(!r.d)return say(`${josa(NAME[r.tied[0]],'은','는')} 이미 거기 있습니다`);
+  if(r.who<0){
+    r.tied.forEach(i=>mood(i,'ask'));
+    $('fx').innerHTML=bubble(c,'야!','#e8502a')+r.tied.map(i=>bubble(g.pos[i],'…','#fff',S*.02)).join('');
+    say(`${list(r.tied)}, 똑같이 ${r.d}걸음이라 서로 눈치만 봅니다`);
+    timers.push(setTimeout(()=>{$('fx').innerHTML='';draw()},1300));
+    return;
+  }
+  const i=r.who,path=route(g.Y,g.pos[i],c);
+  g.hist.push(g.pos.slice());g.pos[i]=c;g.calls++;tip=-1;save();
+  say(`${josa(NAME[i],'이','가')} ${r.d}걸음 왔습니다`);
+  walking=true;
+  $('undo').disabled=$('reset').disabled=false;$('cn').textContent=g.calls;
+  if(calm.matches)return arrive();
+  $('fx').innerHTML=bubble(c,'야!','#e8502a');mood(i,'run');
+  path.forEach((a,k)=>timers.push(setTimeout(()=>put(i,a),160+k*100)));
+  timers.push(setTimeout(arrive,200+path.length*100));
+}
+function finish(){
+  if(g.pos.every((c,i)=>c===g.home[i])){
+    g.won=true;draw();
+    return say(`${g.calls}번 만에 전원 귀가! `+(g.calls===g.par&&!g.hints?'최소 횟수입니다':`최소는 ${g.par}번`),true);
+  }
+  if(todo()<0)say('여기서는 어떻게 불러도 다 못 보냅니다. 되돌리기를 누르세요');
+}
+function undo(){flush();if(g.won||!g.hist.length)return;halt();g.pos=g.hist.pop();g.calls--;tip=-1;say('');draw()}
+function reset(){walking=false;halt();g.pos=g.start.slice();g.hist=[];g.calls=0;g.won=false;tip=-1;say(intro());draw()}
+function hint(){
+  flush();if(g.won)return;
+  halt();draw();const t=todo();
+  if(t<0)return say('여기서는 어떻게 불러도 다 못 보냅니다. 되돌리기를 누르세요');
+  const m=g.Y.F.length;
+  for(let c=0;c<m;c++){
+    const r=call(g.Y,g.pos,c);if(r.who<0||!r.d)continue;
+    const p=g.pos.slice();p[r.who]=c;if(left[pack(p,m)]!==t-1)continue;
+    if(tip!==c)g.hints++;
+    tip=c;draw();return say(`표시한 칸을 부르세요. 여기서부터 최소 ${t}번 남았습니다`);
+  }
+}
+const intro=()=>`최소 ${g.par}번. `+(g.ways===1?'가장 짧은 길은 딱 하나입니다':'빈 칸을 눌러 불러 보세요');
+function fresh(lv){
+  walking=false;halt();say('새 마당을 만드는 중');
+  document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===lv));
+  const go=()=>{
+    const P=makePuzzle(LEVEL[lv]);
+    g={lv,Y:P.Y,start:P.start,home:P.home,par:P.par,ways:P.ways,pos:P.start.slice(),hist:[],calls:0,hints:0,won:false};
+    left=null;tip=-1;build();draw();say(intro());
+  };
+  if(lv===3&&g)timers.push(setTimeout(go,30));else go();
+}
+
+/* ----- 이어하기: 이 브라우저에만 저장 ----- */
+const KEY='ya-1',state=()=>{if(!g)return{};const{Y,...r}=g;return{...r,n:Y.w,walls:Y.walls,zone}};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state()))}catch{}}
+function resume(d){
+  if(!LEVEL[d?.lv]||d.pos?.length!==LEVEL[d.lv].k||!d.walls)return false;
+  const{n,walls,zone:z,...r}=d;g={...r,Y:yard(n,n,walls)};zone=z!==false;left=null;
+  build();draw();say(g.won?`${g.calls}번 만에 전원 귀가! 최소는 ${g.par}번`:intro(),g.won);
+  if(!g.won)finish();
+  return true;
+}
+function start(d){
+  try{if(resume(d))return}catch{}
+  try{if(resume(JSON.parse(localStorage.getItem(KEY))))return}catch{}
+  fresh(1);
+}
+$('zone').onclick=()=>{flush();zone=!zone;halt();draw()};
+$('undo').onclick=undo;$('reset').onclick=reset;$('hint').onclick=hint;
+$('new').onclick=()=>fresh(g.lv);
+document.querySelectorAll('[data-l]').forEach(b=>{b.onclick=()=>fresh(+b.dataset.l)});
+pad.onkeydown=e=>{
+  const st={ArrowLeft:-1,ArrowRight:1,ArrowUp:-g.Y.w,ArrowDown:g.Y.w}[e.key];if(!st)return;
+  e.preventDefault();const n=g.Y.w;let p=+document.activeElement.dataset.p;
+  for(;;){const q=p+st;if(q<0||q>=n*n||(Math.abs(st)===1&&Math.floor(q/n)!==Math.floor(p/n)))return;p=q;const b=pad.children[p];if(b.tagName==='BUTTON')return b.focus()}
+};
+
+/* ----- 규칙의 예시 그림: 같은 엔진으로 계산 ----- */
+{
+  const w=7,open=[0,1,2,3,4,5,6,10,17],Y=yard(w,3,[...Array(21).keys()].filter(p=>!open.includes(p))),C=44,pos=[1,2];
+  const xy=c=>[(Y.F[c]%w)*C+C/2+3,Math.floor(Y.F[c]/w)*C+C/2+3],ix=p=>Y.F.indexOf(p);
+  const step=[[17,'골목 안쪽을 부릅니다. 검둥이가 3걸음, 누렁이가 4걸음이라 검둥이가 들어갑니다.'],[2,'이제 오른쪽을 부르면 둘이 똑같이 멀어서 눈치만 봅니다. 먼저 누렁이를 한 걸음 당깁니다.'],[5,'골목에 깊이 들어간 검둥이는 4걸음, 누렁이는 3걸음. 누렁이가 앞질러 나갑니다.']];
+  $('ex').innerHTML=step.map(([p,text])=>{
+    const c=ix(p),r=call(Y,pos,c);let s=`<rect width="${w*C+6}" height="${3*C+6}" rx="8" style="fill:var(--tile)"/>`;
+    Y.F.forEach((_,k)=>{const[x,y]=xy(k),q=call(Y,pos,k),i=q.d?q.who:q.tied[0];s+=`<rect x="${x-C/2+1}" y="${y-C/2+1}" width="${C-2}" height="${C-2}" rx="4" style="fill:${i<0?'var(--soil)':`var(--z${i})`}"/>`+(i<0?[-1,0,1].map(j=>`<circle cx="${x+j*6}" cy="${y}" r="1.900" style="fill:var(--ink)"/>`).join(''):'')});
+    s+=`<path d="M${route(Y,pos[r.who],c).map(a=>xy(a).join(' ')).join('L')}" fill="none" stroke="${COLLAR[r.who]}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+    pos.forEach((a,i)=>{const[x,y]=xy(a);s+=`<g class="dog" transform="translate(${x} ${y})">${dog(i,12.5)}</g>`});
+    const[x,y]=xy(c);s+=`<g transform="translate(${x} ${y})"><rect x="-17" y="-12" width="34" height="24" rx="8" fill="#e8502a" stroke="${INK}" stroke-width="1.800"/><text y="6" text-anchor="middle" fill="#fff" style="font:17px Jua,'IBM Plex Sans KR',sans-serif">야!</text></g>`;
+    pos[r.who]=c;
+    return`<li><svg viewBox="0 0 ${w*C+6} ${3*C+6}" role="img" aria-label="${text}">${s}</svg><span>${text}</span></li>`;
+  }).join('');
+}
+
+const hot=window.claude?.hot;
+hot?.snapshot?.(state);
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+}
+</script>
+</body>
+</html>

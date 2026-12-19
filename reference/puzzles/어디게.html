@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>어디게</title>
+<meta name="claude:search" content="상대의 눈에 보이는 장면을 보고, 판 위 어느 칸에 서 있는지 맞히는 추리 퍼즐 '어디게'. 위에서 본 판에는 흰 말과 붉은 말이 놓여 있고, 사진에는 그 판 안에 선 존재의 시야가 담겨 있다. 정답은 언제나 한 칸뿐이다. 다섯 번 찾아내면 이기고 세 번 놓치면 진다. 뼛빛 종이 위에 어두운 즉석 사진과 체크무늬 판이 놓인 모습이다.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<style>
+/* 책상 위에 놓인 즉석 사진과 판. 손글씨는 녀석의 것이다. */
+:root{color-scheme:light dark;--bg:light-dark(#e8dfc9,#1c1815);--ink:light-dark(#1d1613,#f0e6d2);--sub:light-dark(#6a5a4b,#b5a48f);--paper:light-dark(#fffdf6,#d9cdb6);--a:light-dark(#d3c4a4,#4a4038);--b:light-dark(#b9a680,#382f29);--red:#b3202c;--edge:light-dark(#3a2c22,#0e0b09)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all}
+h1,h2,.pen{font-family:"Nanum Pen Script","IBM Plex Sans KR",cursive;font-weight:400;line-height:1;margin:0}
+button{font:inherit;font-weight:600;color:var(--ink);background:transparent;border:2px solid var(--ink);border-radius:4px;min-height:44px;padding:6px 14px;cursor:pointer}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button[aria-pressed=true],button.go{background:var(--ink);color:var(--bg)}button.go{background:var(--red);border-color:var(--red);color:#fff}
+main{max-width:480px;margin:auto;padding:12px 16px 34px;display:grid;gap:12px}
+#head{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between}
+h1{font-size:54px}#lv{display:flex;gap:5px}#lv button{padding:4px 10px}
+#shots{display:grid;gap:10px}#shots.two{grid-template-columns:1fr 1fr}
+figure{margin:0;background:var(--paper);padding:10px 10px 0;box-shadow:0 2px 0 var(--edge),0 8px 18px #0004;transform:rotate(-.6deg)}
+figure+figure{transform:rotate(.8deg)}
+canvas{display:block;width:100%;aspect-ratio:36/25;background:#000}
+figcaption{color:#1d1613;font-size:29px;min-height:44px;display:grid;place-items:center;text-align:center;padding:4px 0 6px}
+.two figcaption{font-size:22px}
+#bar{display:flex;justify-content:space-between;font-weight:600}#bar i{display:inline-block;width:15px;height:15px;border:2px solid var(--ink);border-radius:50%;margin-left:5px;vertical-align:-2px}#bar i.on{background:var(--ink)}#bar .x i.on{background:var(--red);border-color:var(--red)}
+#wrap{padding:8px;background:var(--edge);border-radius:6px;width:min(100%,430px);margin:auto}
+#map{display:grid;transition:transform .35s}
+#map button{all:unset;box-sizing:border-box;aspect-ratio:1;display:grid;place-items:center;background:var(--a);cursor:pointer;-webkit-tap-highlight-color:transparent;position:relative}
+#map button.b{background:var(--b)}#map button.p{cursor:default}
+#map button:focus-visible{outline:4px solid var(--red);outline-offset:-4px;z-index:1}
+@media(hover:hover){#map button.e:hover{box-shadow:inset 0 0 0 3px var(--red)}}
+#map svg{width:80%;transition:transform .35s}
+#msg{margin:0;min-height:52px;display:grid;place-items:center;text-align:center;font-weight:600}
+#btn{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#how{border-top:2px solid var(--ink);padding-top:14px}h2{font-size:34px;margin-bottom:4px}ul{margin:0;padding-left:1.15em}li{margin:5px 0}
+@media(max-width:480px){h1{font-size:46px}#lv button{padding:4px 8px;font-size:15px}#btn button{padding:6px 11px;font-size:15px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div id="head"><h1>어디게</h1><div id="lv" role="group" aria-label="난이도"></div></div>
+  <div id="shots"><figure><canvas id="eye" aria-label="녀석의 눈에 보이는 장면"></canvas><figcaption class="pen" id="cap"></figcaption></figure><figure id="f2" hidden><canvas id="mine" aria-label="내가 고른 칸에서 보이는 장면"></canvas><figcaption class="pen">네가 찍은 데는 이래</figcaption></figure></div>
+  <div id="bar"><span id="hit">찾음</span><span id="miss" class="x">놓침</span></div>
+  <div id="wrap"><div id="map" role="group" aria-label="위에서 본 판"></div></div>
+  <p id="msg" aria-live="polite"></p>
+  <div id="btn"><button id="turn">판 돌리기</button><button id="hint">힌트</button><button id="new">새 판</button></div>
+  <section id="how">
+    <h2>녀석은 이 판 위에 있다</h2>
+    <ul>
+      <li>사진은 녀석이 <b>지금 보고 있는 장면</b>입니다. 아래는 그 판을 위에서 본 모습입니다.</li>
+      <li>녀석이 서 있는 <b>빈칸을 하나</b> 찍으세요. 장면과 맞는 자리는 <b>언제나 한 칸뿐</b>입니다.</li>
+      <li>녀석은 상하좌우 중 한 방향만 봅니다. 네 칸 너머는 어두워서 안 보이고, 앞의 말에 가린 말도 안 보입니다.</li>
+      <li>바닥 칸을 세면 됩니다. "한 칸 앞에 붉은 말, 그 왼쪽 뒤에 흰 말"처럼 읽고 판에서 같은 모양을 찾으세요.</li>
+      <li>찾을 때마다 녀석은 자리를 옮깁니다. <b>다섯 번 찾으면 이기고, 세 번 놓치면 집니다.</b></li>
+      <li>지옥에서는 사진의 <b>좌우가 뒤집혀</b> 있습니다.</li>
+    </ul>
+  </section>
+</main>
+<script>
+{
+/* ===== 규칙 시작 ===== */
+const LEVEL=[{n:5,k:6,lo:3},{n:6,k:10,lo:3},{n:7,k:15,lo:4},{n:8,k:22,lo:4,flip:true}];
+const V=4,HW=.28,GOAL=5,LIFE=3; // 시야(칸), 말의 반너비, 찾아야 할 횟수, 틀려도 되는 횟수
+const DIR=[[-1,0],[0,1],[1,0],[0,-1]],rnd=n=>Math.floor(Math.random()*n);
+// 칸 p에서 d쪽을 볼 때 보이는 말: f칸 앞, 오른쪽으로 s칸, 종류 t(1 흰, 2 붉은), 가려지지 않은 비율 w
+function sight(B,p,d){
+  const n=B.n,[a,b]=DIR[d],[e,g]=DIR[(d+1)%4],r0=Math.floor(p/n),c0=p%n,out=[];
+  for(let f=1;f<=V;f++)for(let s=-f;s<=f;s++){const r=r0+a*f+e*s,c=c0+b*f+g*s;if(r>=0&&c>=0&&r<n&&c<n&&B.m[r*n+c])out.push({f,s,t:B.m[r*n+c]})}
+  // 가까운 말이 먼 말을 가린다. 각도 구간을 잘게 나눠 남는 비율을 잰다
+  for(const o of out){let free=0;for(let i=0;i<20;i++){const x=(o.s-HW+HW*2*(i+.5)/20)/o.f;if(!out.some(q=>q.f<o.f&&Math.abs(x*q.f-q.s)<HW))free++}o.w=free/20}
+  return out.filter(o=>o.w>0);
+}
+const code=v=>v.map(o=>[o.f,o.s,o.t].join()).join('|');
+function like(a,b){const S=new Set(b.map(o=>[o.f,o.s,o.t].join()));return a.filter(o=>S.has([o.f,o.s,o.t].join())).length/Math.max(a.length,b.length,1)}
+// 판 하나에서 장면이 겹치지 않는 자리 다섯을 고른다
+function makePuzzle(L){
+  for(;;){
+    const B={n:L.n,m:Array(L.n*L.n).fill(0)};for(let c=0;c<L.k;){const p=rnd(L.n*L.n);if(!B.m[p]){B.m[p]=1+rnd(2);c++}}
+    const all=[];B.m.forEach((t,p)=>{if(!t)for(let d=0;d<4;d++){const v=sight(B,p,d);all.push({p,d,v,k:code(v)})}});
+    const where={};for(const a of all)(where[a.k]??=new Set()).add(a.p);
+    // 살짝만 삐져나와 헷갈리는 장면은 쓰지 않는다
+    const ok=all.filter(a=>where[a.k].size===1&&a.v.length>=L.lo&&a.v.every(o=>o.w>=.35)),spots=[];
+    ok.forEach(a=>a.h=all.filter(b=>b.p!==a.p&&like(a.v,b.v)>=.5).length+Math.random());
+    for(const a of ok.sort((x,y)=>y.h-x.h))if(spots.length<GOAL&&!spots.some(s=>s.p===a.p))spots.push({p:a.p,d:a.d});
+    if(spots.length===GOAL)return{B,spots:spots.reverse()};
+  }
+}
+/* ===== 규칙 끝 ===== */
+const $=id=>document.getElementById(id),KEY='eodige-1',LV=['맛보기','보통','어려움','지옥'];
+let g;
+function shoot(cv,p,d,flip){ // p칸에 서서 d쪽을 본 장면
+  const w=cv.clientWidth||360,q=Math.min(3,devicePixelRatio||1),W=360,H=250,x=cv.getContext('2d'),n=g.B.n;
+  cv.width=w*q;cv.height=w*q*H/W;x.setTransform(cv.width/W,0,0,cv.width/W,0,0);x.fillStyle='#050404';x.fillRect(0,0,W,H);
+  if(flip){x.translate(W,0);x.scale(-1,1)}
+  const F=W/2/1.17,hz=96,E=.62,[a,b]=DIR[d],[e,h]=DIR[(d+1)%4],r0=Math.floor(p/n),c0=p%n,dim=[1,1,.8,.6,.42];
+  const P=(s,f,y=0)=>[W/2+F*s/f,hz+F*(E-y)/f];
+  for(let f=V;f>=0;f--)for(let s=-f-1;s<=f+1;s++){
+    const r=r0+a*f+e*s,c=c0+b*f+h*s;if(r<0||c<0||r>=n||c>=n)continue;
+    const f0=Math.max(.3,f-.5),f1=f+.5,k=dim[f],t=(r+c)%2?[150,128,96]:[205,188,152];
+    x.beginPath();[[s-.5,f0],[s+.5,f0],[s+.5,f1],[s-.5,f1]].forEach(([u,v],i)=>{const[X,Y]=P(u,v);i?x.lineTo(X,Y):x.moveTo(X,Y)});x.closePath();x.fillStyle=`rgb(${t.map(v=>v*k|0)})`;x.fill();x.strokeStyle=`rgb(${[60,46,34].map(v=>v*k|0)})`;x.lineWidth=Math.max(.6,2/f1);x.stroke();
+  }
+  const L=[];for(let f=V;f>=1;f--)for(let s=-f;s<=f;s++){const r=r0+a*f+e*s,c=c0+b*f+h*s;if(r>=0&&c>=0&&r<n&&c<n&&g.B.m[r*n+c])L.push([f,s,g.B.m[r*n+c]])}
+  for(const[f,s,t]of L){
+    const[X,Y]=P(s,f),u=F*HW/f,k=dim[f],col=m=>`rgb(${(t===1?[248,240,222]:[205,38,50]).map(v=>v*k*m|0)})`,top=F*.95/f;
+    x.lineWidth=Math.max(1,2.6/f);x.strokeStyle='#0b0706';x.lineJoin='round';
+    x.fillStyle='#0006';x.beginPath();x.ellipse(X,Y+u*.12,u*1.12,u*.34,0,0,7);x.fill();
+    const G=x.createLinearGradient(X-u,0,X+u,0);G.addColorStop(0,col(1));G.addColorStop(.45,col(.94));G.addColorStop(1,col(.55));x.fillStyle=G;
+    x.beginPath();x.moveTo(X-u,Y);x.quadraticCurveTo(X-u,Y-top*.16,X-u*.62,Y-top*.2);x.quadraticCurveTo(X-u*.28,Y-top*.42,X-u*.34,Y-top*.58);x.lineTo(X+u*.34,Y-top*.58);x.quadraticCurveTo(X+u*.28,Y-top*.42,X+u*.62,Y-top*.2);x.quadraticCurveTo(X+u,Y-top*.16,X+u,Y);x.ellipse(X,Y,u,u*.3,0,0,Math.PI);x.closePath();x.fill();x.stroke();
+    x.beginPath();x.ellipse(X,Y-top*.58,u*.56,u*.17,0,0,7);x.fill();x.stroke();x.beginPath();x.arc(X,Y-top*.8,u*.52,0,7);x.fill();x.stroke();
+  }
+  // 눈꺼풀
+  x.fillStyle='#000';x.beginPath();x.moveTo(-5,-5);x.lineTo(W+5,-5);x.lineTo(W+5,60);x.quadraticCurveTo(W/2,-38,-5,60);x.closePath();x.fill();x.beginPath();x.moveTo(-5,H+5);x.lineTo(W+5,H+5);x.lineTo(W+5,H-34);x.quadraticCurveTo(W/2,H+30,-5,H-34);x.closePath();x.fill();
+}
+const now=()=>g.spots[Math.min(g.found,GOAL-1)],over=()=>g.found>=GOAL?'win':g.lost>=LIFE?'lose':'';
+const pawn=t=>`<svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="10" fill="${t===1?'#f8f0de':'#cd2632'}" stroke="#1d1613" stroke-width="1.600"/><circle r="5" fill="${t===1?'#fffdf6':'#e5525c'}" stroke="#1d1613" stroke-width="1.200"/></svg>`;
+const eye=d=>`<svg viewBox="-12 -12 24 24" aria-hidden="true"><g transform="rotate(${d*90})"><path d="M-5 -7.500L0 -12 5 -7.500z" fill="#b3202c"/></g><g transform="translate(0 -1.500) scale(.72)"><path d="M-10 2Q0 -9 10 2 0 12 -10 2z" fill="#fffdf6" stroke="#1d1613" stroke-width="1.600"/><circle cy="2" r="3.600" fill="#b3202c"/><circle cy="2" r="1.600" fill="#1d1613"/></g></svg>`;
+const CAP=['나 어디게?','이번엔 못 찾을걸','또 옮겼다. 어디게?','가까이 왔네… 아닌가?','마지막이야. 어디게?'];
+function draw(msg){
+  const{B,found,lost}=g,n=B.n,end=over(),flip=LEVEL[g.lv].flip,s=now(),shown=g.reveal||end==='lose';
+  $('lv').innerHTML=LV.map((t,i)=>`<button id="v${i}" data-v="${i}" aria-pressed="${i===g.lv}">${t}</button>`).join('');
+  $('cap').textContent=end==='win'?'…졌다. 다 들켰네':end==='lose'?'거기였는데. 이제 내 차례야':g.reveal?'들켰다!':CAP[found]+(flip?' (거울이야)':'');
+  $('hit').innerHTML='찾음'+[...Array(GOAL).keys()].map(i=>`<i class="${i<found+(g.reveal?1:0)?'on':''}"></i>`).join('');
+  $('miss').innerHTML='놓침'+[...Array(LIFE).keys()].map(i=>`<i class="${i<lost?'on':''}"></i>`).join('');
+  $('map').style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;$('map').style.transform=`rotate(${g.rot*90}deg)`;
+  const f=document.activeElement?.id;
+  $('map').innerHTML=B.m.map((t,p)=>{const r=Math.floor(p/n),c=p%n,w=g.wrong.includes(p),here=shown&&p===s.p;return`<button id="c${p}" data-p="${p}" class="${(r+c)%2?'b ':''}${t?'p':'e'}" aria-label="${r+1}행 ${c+1}열 ${t===1?'흰 말':t===2?'붉은 말':here?'녀석':w?'틀린 칸':'빈칸'}">${t?pawn(t):here?eye(s.d):w?'<svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-6 -6L6 6M6 -6L-6 6" stroke="#b3202c" stroke-width="3" stroke-linecap="round"/></svg>':''}</button>`}).join('');
+  if(/^c\d/.test(f||''))$(f)?.focus({preventScroll:true});
+  $('map').querySelectorAll('svg').forEach(v=>{if(!v.querySelector('g'))v.style.transform=`rotate(${-g.rot*90}deg)`});
+  const two=g.mine&&!g.reveal&&!end||g.mine&&end==='lose';$('f2').hidden=!two;$('shots').className=two?'two':'';
+  shoot($('eye'),s.p,s.d,flip);if(two)shoot($('mine'),g.mine.p,g.mine.d,flip);
+  $('msg').textContent=msg??(end==='win'?'다섯 번 다 찾아냈다. 내가 이겼다':end==='lose'?'세 번 놓쳤다. 눈 표시가 녀석이 있던 자리':g.reveal?'':found||lost||g.wrong.length?'서 있는 칸을 찍으세요':'사진은 녀석의 눈에 보이는 장면입니다. 서 있는 빈칸을 찍으세요');
+  $('hint').disabled=!!end||g.reveal||g.hint>1;$('new').className=end?'go':'';$('new').textContent=end?'한 판 더':'새 판';
+  try{localStorage.setItem(KEY,JSON.stringify(g))}catch{}
+}
+let timer=0;
+$('map').onclick=e=>{
+  const b=e.target.closest('[data-p]');if(!b||over()||g.reveal)return;const p=+b.dataset.p,s=now();
+  if(g.B.m[p])return draw('말이 있는 칸입니다. 녀석은 빈칸에 서 있습니다');
+  if(g.wrong.includes(p))return;
+  if(p===s.p){
+    g.reveal=true;g.mine=null;draw('맞았다! 바로 거기');
+    timer=setTimeout(next,1700);return;
+  }
+  // 틀리면, 고른 칸에서 가장 비슷하게 보이는 방향의 장면을 보여준다
+  const v=sight(g.B,s.p,s.d);let d=0,m=-1;for(let i=0;i<4;i++){const k=like(v,sight(g.B,p,i));if(k>m){m=k;d=i}}
+  g.lost++;g.wrong.push(p);g.mine={p,d};draw(over()?undefined:'거긴 아닙니다. 두 사진을 비교해 보세요');
+};
+function next(){g.found++;g.reveal=false;g.wrong=[];g.hint=0;draw(over()?undefined:'녀석이 자리를 옮겼다. 다시 찍으세요')}
+$('turn').onclick=()=>{g.rot++;draw($('msg').textContent)};
+$('hint').onclick=()=>{
+  const s=now(),n=g.B.n;g.hint++;
+  if(g.hint===1){const k=((s.d+g.rot)%4+4)%4;draw(`녀석은 지금 화면 기준 ${['위쪽','오른쪽','아래쪽','왼쪽'][k]}을 보고 있습니다`)}
+  else{const o=g.B.m.map((t,p)=>p).filter(p=>!g.B.m[p]&&p!==s.p&&!g.wrong.includes(p));for(let i=o.length-1;i>0;i--){const j=rnd(i+1);[o[i],o[j]]=[o[j],o[i]]}g.wrong.push(...o.slice(3));draw('네 칸만 남겼습니다. 이 중 하나입니다')}
+};
+function fresh(lv){clearTimeout(timer);const P=makePuzzle(LEVEL[lv]);g={lv,...P,found:0,lost:0,wrong:[],hint:0,rot:0,mine:null,reveal:false};draw()}
+$('new').onclick=()=>fresh(g.lv);
+$('lv').onclick=e=>{const v=e.target.dataset.v;if(v!==undefined)fresh(+v)};
+$('map').onkeydown=e=>{const n=g.B.n,i={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3}[e.key];if(i===undefined)return;e.preventDefault();const[a,b]=DIR[((i-g.rot)%4+4)%4],p=+document.activeElement.dataset.p,r=Math.floor(p/n)+a,c=p%n+b;if(r>=0&&c>=0&&r<n&&c<n)$('c'+(r*n+c)).focus()};
+const ro=new ResizeObserver(()=>{if(g)draw($('msg').textContent)});
+function start(d){
+  const ok=d=>d&&LEVEL[d.lv]&&d.B?.m?.length===LEVEL[d.lv].n**2&&d.spots?.length===GOAL;let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch{}
+  const p=ok(d)?d:ok(s)?s:null;if(p){g=p;if(g.reveal)next();else draw()}else fresh(0);
+  ro.observe($('shots'));
+}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>g);
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+}
+</script>
+</body>
+</html>
