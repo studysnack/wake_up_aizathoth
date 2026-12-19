@@ -6,9 +6,9 @@ namespace WakeUpAizathoth.Core.Puzzles.P02MaskExchange;
 
 /// <summary>
 /// 남은 최소 교환 수와 다음에 갈 칸(먼저 들어설 조명 칸, 같은 조명이면 한 걸음 떨어질 칸).
-/// TouchCells는 최소 해에서 차례로 들어서는 조명 칸 전체(디버그 정답 출력용).
+/// TouchCells는 최소 해에서 차례로 들어서는 조명 칸 전체, Path는 그 해의 걸음 전체(출발 칸 제외).
 /// </summary>
-public readonly record struct MaskHint(int Left, int NextCell, IReadOnlyList<int> TouchCells);
+public readonly record struct MaskHint(int Left, int NextCell, IReadOnlyList<int> TouchCells, IReadOnlyList<int> Path);
 
 /// <summary>
 /// 교환 수가 적은 순서로 (내 위치, 가면 배치) 상태를 훑는다. 참고 구현 `앗!.html`의 search()를 옮겼다.
@@ -44,8 +44,10 @@ public static class MaskExchangeSolver
                     string k = Key(c, h);
                     int next = -1, before = -1;
                     var touches = new List<int>();
+                    var path = new List<int>();
                     while (seen[k] is { } link)
                     {
+                        path.Insert(0, int.Parse(k.Split(':')[0]));
                         if (link.Cell >= 0)
                         {
                             next = link.Cell;
@@ -56,7 +58,7 @@ public static class MaskExchangeSolver
                     }
                     // 같은 인형을 다시 스쳐야 하면 먼저 한 걸음 떨어질 칸을 알려준다.
                     int tip = next >= 0 && board.Zone[next] == board.Zone[from] ? before : next;
-                    return (new MaskHint(d, tip, touches), first);
+                    return (new MaskHint(d, tip, touches, path), first);
                 }
                 foreach (int x in board.Neighbors(c))
                 {
