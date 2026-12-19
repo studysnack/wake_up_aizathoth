@@ -52,6 +52,21 @@ public sealed class FullAutoplayStoryViews : IScenario
                 if (wrong == eye.Puzzle.Current.Cell) wrong = System.Array.FindLastIndex(eye.Puzzle.Board.Cells, k => k == 0);
                 eye.Pick(wrong);
                 c.Check(eye.Puzzle.Misses == 1 && eye.Puzzle.Compare != null && eye.Puzzle.Found == 0, "P03 wrong guess keeps photo and shows compare");
+                // 세 번 틀리면 실패: 재도전 버튼이 화면 안에 보이고, 누르면 0승 0실수 새 판이 된다.
+                var empties = System.Linq.Enumerable.Range(0, eye.Puzzle.Board.Cells.Length)
+                    .Where(k => eye.Puzzle.Board.IsEmpty(k) && k != eye.Puzzle.Current.Cell && !eye.Puzzle.IsBlocked(k)).Take(2).ToList();
+                foreach (int k in empties) eye.Pick(k);
+                await c.Frame();
+                await c.Frame();
+                var retry = eye.RetryButton;
+                var shown = retry.GetGlobalRect();
+                c.Check(eye.ExtraLabel == "재도전", "P03 bottom button turns into retry");
+                c.Check(eye.Puzzle.IsFailed && retry.IsVisibleInTree() && eye.GetGlobalRect().Encloses(shown) && shown.Size.X > 40,
+                    $"P03 retry button visible after 3 misses (rect={shown}, view={eye.GetGlobalRect()})");
+                await Capture(c, "P03.FAIL");
+                retry.EmitSignal(BaseButton.SignalName.Pressed);
+                await c.Frame();
+                c.Check(!eye.Puzzle.IsOver && eye.Puzzle.Misses == 0 && eye.Puzzle.Found == 0 && !retry.Visible, "P03 retry resets to 0/0");
             }
             for (int f = 0; f < 3; f++) await c.Frame();
             await Capture(c, stage);
