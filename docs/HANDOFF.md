@@ -5,7 +5,7 @@
 > **빌드:** `./tools/build_release.sh`(배포) · `./tools/build_release.sh --debug`(디버그: `_debug` 이름, `PUZZLE_ANSWER` 정답 출력, `-- --start=P03` 장면 바로 진입, `--autoquit=초`). 결과는 `build/`(git 제외).
 > **남은 것(사용자 결정):** `.codex/config.toml` MCP 주소 불일치(ultrareview 지적, Codex 로컬 변경·미커밋) 정리, 연습 모드 진입로(D-A16 기본값: 없음).
 
-읽는 순서: `AGENTS.md` → **이 문서** → **`docs/PUZZLE_HANDOFF.md`**(퍼즐 인수인계 정본) → `ARCHITECTURE.md` → `docs/MILESTONES.md` → `docs/spec_v1.0.md`, `docs/script_v0.6.md`, `ART_REQUESTS.md` (원문 `v0.2`·`v0.4` 보존)
+읽는 순서: `AGENTS.md` → **이 문서** → `ARCHITECTURE.md` → `docs/MILESTONES.md` → `docs/spec_v1.0.md`, `docs/script_v0.6.md` (원문 `v0.2`·`v0.4` 보존)
 
 ## 트랙 표 (각 트랙은 자기 행만 수정)
 
@@ -430,3 +430,4 @@ MCP: `ping` → `script-build` → `game-run`(scene, seconds) → `rql-query`(`a
 | 2026-12-19 | Claude Code (Claude Opus 5.5) · main | **Windows 실행 확인(CI):** `windows-smoke` 실행 50427906055 성공 — Windows Server에서 Godot 4.8 mono(SHA-512 확인)로 내보낸 exe(226 MB)와 단일 exe 런처(142 MB) 둘 다 `--headless --quit-after 300`으로 `ROUTE BOOT->T0`, 종료 코드 0, 에러 0. **음악 정리 보강:** 창 모드 `--fixed-fps`에서 믹스 세기 방식이 시간 초과 경고를 내서, 해제 후 실제 시간 0.25초(최소 2프레임) 대기로 바꿈 → 헤드리스 2회·창 모드 1회 모두 5/5, 경고·에러 0. **퍼즐 설명 먼저(사용자 요청):** 퍼즐이 처음 뜨면 고장 기록(규칙 설명)이 먼저 열리고, '닫고 시작하기' 또는 오른쪽 위 '고장 기록/닫기' 버튼으로 닫고 다시 열 수 있음(시나리오 검사 4퍼즐 × 4항목, `Pxx.RULES` 캡처). **README:** 루트 `README.md` + `docs/media/`(캡처 11장·트레일러 GIF, `.gdignore`로 Godot 임포트·내보내기 제외) |
 | 2026-12-19 | Claude Code (Claude Opus 5.5) · main | **마무리 점검:** 디버그 정답표를 글 그대로 따라 해 푸는 테스트 16개 추가(P01·P02 최소 수로 해결, P03 세 자리·방향 일치, P04 최소 접기) → xUnit 83/83. 내보낸 macOS 디버그 앱에서 `--start=P01~P04`로 네 퍼즐 정답 출력 확인, 배포 앱은 정답·`--start` 모두 무시 확인. **버그 수정:** ① P02 첫 그리기에서 글자 크기 0 → 엔진 에러(`p_size <= 0`), `PuzzleView.Text/TextLeft`에서 건너뜀. ② 창 닫기·Cmd+Q가 음악 정리 없이 끝나 오디오 리소스 잔류 에러 → `AutoAcceptQuit=false` + `Main.QuitGracefully`(타이틀 '종료'도 같은 길), 디버그 앱 Cmd+Q로 에러 0 확인. 디버그 전용 `--start=`/`--autoquit=` 추가, `build_release.sh --debug`, Windows CI에 디버그판 P01~P04 정답 출력 단계 추가. 모든 장면 직접 진입(C01~E01) 에러 0(강제 종료 `--quit-after` 잔류만), 시나리오 헤드리스·창 모드 5/5 경고·에러 0 |
 | 2026-12-19 | Claude Code (Claude Opus 5.5) · main | **Windows 디버그 exe 터미널 창(사용자 보고):** 단일 exe 런처가 창 앱(WinExe)이고 게임 exe(GUI)만 품어 더블클릭 시 로그 창이 없었다. `ConsoleLauncher=true`(디버그)일 때 런처를 콘솔 앱으로 만들고 Godot 콘솔 래퍼 `.console.exe`도 품어 실행 → 터미널 창에 로그·`PUZZLE_ANSWER`, 게임 종료 후 Enter로 닫기(더블클릭으로 연 창일 때만). 배포판은 그대로 창 앱. CI에 디버그 단일 exe 콘솔 출력 확인 단계와 디버그 exe 아티팩트 추가 |
+| 2026-12-21 | Claude Code (Claude Opus 5.5) · main | 사용자 요청: GitHub 저장소 재생성, 에이전트 폴더(`.claude`·`.agents`·`.codex`)와 `ART_REQUESTS.md`를 전체 기록에서 제거(커밋 해시 변경, 이전 PR 링크 무효). 쓰임이 끝난 문서 `docs/PUZZLE_HANDOFF.md`·`docs/spec_v0.3.md`·`docs/puzzles/README.md` 삭제(`docs/script_v0.5.md`는 디버그 미리보기가 읽어 유지). README 제작진에 프로필 사진 추가 | 기존 clone은 새로 받아야 함 |

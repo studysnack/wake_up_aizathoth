@@ -14,7 +14,7 @@ public abstract partial class PuzzleView : Control
     [Signal] public delegate void SolvedEventHandler(int metric);
     [Signal] public delegate void ChangedEventHandler();
 
-    // 공통 팔레트 (ART_REQUESTS.md §0)
+    // 공통 팔레트 (docs/spec_v1.0.md §6.1)
     public static readonly Color Brass = new("#d6b36a");
     public static readonly Color Wood = new("#3c2b1e");
     public static readonly Color Ivory = new("#ede6d6");

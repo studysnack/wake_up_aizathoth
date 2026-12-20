@@ -186,11 +186,25 @@ Windows 단일 exe는 [GitHub Actions](https://github.com/studysnack/wake_up_aiz
 
 **팀 Don`t sleep**
 
-| 역할 | |
-|---|---|
-| 아트 · 미술 | 송윤지 (ihojin) |
-| 개발 | 최승한 (studysnack) |
-| 개발 · 음악 | 안제하 (sugarbird11) |
+<table>
+<tr>
+<td align="center" width="240">
+<a href="https://github.com/ihojin"><img src="https://github.com/ihojin.png?size=200" width="110" alt="송윤지 프로필 사진"></a><br>
+<b>송윤지</b> (<a href="https://github.com/ihojin">@ihojin</a>)<br>
+<sub>아트 · 미술</sub>
+</td>
+<td align="center" width="240">
+<a href="https://github.com/studysnack"><img src="https://github.com/studysnack.png?size=200" width="110" alt="최승한 프로필 사진"></a><br>
+<b>최승한</b> (<a href="https://github.com/studysnack">@studysnack</a>)<br>
+<sub>개발</sub>
+</td>
+<td align="center" width="240">
+<a href="https://github.com/sugarbird11"><img src="https://github.com/sugarbird11.png?size=200" width="110" alt="안제하 프로필 사진"></a><br>
+<b>안제하</b> (<a href="https://github.com/sugarbird11">@sugarbird11</a>)<br>
+<sub>개발 · 음악</sub>
+</td>
+</tr>
+</table>
 
 <sub>엔진 Godot Engine 4.8 .NET (MIT) · 글꼴 Cormorant Garamond / Cormorant SC, 고운바탕, Noto Sans KR (SIL OFL 1.1)</sub>
 
