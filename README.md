@@ -10,11 +10,11 @@
 
 <br>
 
-[![Windows smoke](https://github.com/studysnack/wake_up_aizathoth/actions/workflows/windows-smoke.yml/badge.svg)](https://github.com/studysnack/wake_up_aizathoth/actions/workflows/windows-smoke.yml)
+[![CI](https://github.com/studysnack/wake_up_aizathoth/actions/workflows/ci.yml/badge.svg)](https://github.com/studysnack/wake_up_aizathoth/actions/workflows/ci.yml)
 ![Godot 4.8 .NET](https://img.shields.io/badge/Godot-4.8_.NET-478CBF?logo=godotengine&logoColor=white)
 ![C# .NET 10](https://img.shields.io/badge/C%23-.NET_10-512BD4?logo=dotnet&logoColor=white)
-![Platforms](https://img.shields.io/badge/platform-macOS_·_Windows-2b2b2b)
-![1920×1200](https://img.shields.io/badge/screen-1920×1200_16:10-8a6d3b)
+![Platforms](https://img.shields.io/badge/platform-macOS_·_Windows_·_Linux-2b2b2b)
+![1920×1200 · 16:10 · 16:9](https://img.shields.io/badge/screen-1920×1200_16:10_·_16:9_auto-8a6d3b)
 
 <br>
 
@@ -126,6 +126,16 @@ flowchart LR
 
 ## 실행하기
 
+### 내려받기
+
+[**최신 릴리스**](https://github.com/studysnack/wake_up_aizathoth/releases/latest)에서 자기 OS 파일을 받는다.
+
+| OS | 파일 | 실행 |
+|---|---|---|
+| Windows (x64) | `…-windows-x86_64.exe` | 바로 실행. SmartScreen이 막으면 **추가 정보 → 실행** |
+| macOS (Apple Silicon · Intel) | `…-macos-universal.zip` | 압축을 풀고 실행. Apple 공증이 없어 처음에는 막히므로 **시스템 설정 → 개인정보 보호 및 보안 → 그래도 열기** |
+| Linux (x86_64) | `…-linux-x86_64.tar.gz` | 압축을 풀고 `./wake_up_aizathoth.x86_64` 실행(`.so` 파일과 같은 폴더에 둔다) |
+
 ### 소스에서
 
 | 필요 | 버전 |
@@ -156,7 +166,7 @@ cd wake_up_aizathoth
 디버그 빌드는 퍼즐이 열릴 때마다 정답을 `PUZZLE_ANSWER`로 로그에 찍고, `-- --start=P03`처럼 원하는 장면으로 바로 들어갈 수 있다(배포 빌드는 둘 다 하지 않는다).
 
 내보내기 템플릿 `4.8.stable.mono`가 설치돼 있어야 한다. `build/`는 저장소에 올리지 않는다.
-Windows 단일 exe는 [GitHub Actions](https://github.com/studysnack/wake_up_aizathoth/actions/workflows/windows-smoke.yml)가 `main`에 push될 때마다 실제 Windows에서 만들고 실행해 보며, 결과물은 아티팩트로 7일간 받을 수 있다.
+[GitHub Actions](https://github.com/studysnack/wake_up_aizathoth/actions/workflows/ci.yml)가 `main`에 push될 때마다 Windows·macOS·Linux에서 각각 빌드하고 실행해 보며, 결과물은 아티팩트로 7일간 받을 수 있다. Linux 빌드는 CI에서만 만든다(`rigby2d` Linux 라이브러리를 CI가 공식 배포본에서 받는다).
 
 ## 개발
 
@@ -165,10 +175,10 @@ Windows 단일 exe는 [GitHub Actions](https://github.com/studysnack/wake_up_aiz
 ```
 
 ```bash
-# 타이틀부터 엔딩까지 자동 플레이 시나리오 5종 (헤드리스)
+# 타이틀부터 엔딩까지 자동 플레이 시나리오 5종 + 화면 비율 검사 (헤드리스)
 /Applications/Godot_mono.app/Contents/MacOS/Godot --headless --path . --fixed-fps 60 \
   --quit-after 300000 res://Scenes/Debug/ScenarioRunner.tscn
-# 창 모드 + `-- --capture-story` 로 모든 장면을 PNG로 저장
+# 창 모드 + `-- --capture-story` 로 모든 장면을 PNG로 저장, `-- --size=1920x1080` 으로 창 크기를 바꿔 실행. 창 크기 검사(window_fit)는 창 모드에서만 동작
 ```
 
 | 폴더 | 내용 |

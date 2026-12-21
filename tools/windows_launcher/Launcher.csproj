@@ -20,6 +20,8 @@
     <DebugType>none</DebugType>
     <DebugSymbols>false</DebugSymbols>
     <AssemblyName>wake_up_aizathoth</AssemblyName>
+    <Product>wake up aizathoth</Product>
+    <Version>1.0.0</Version>
     <PayloadDir Condition="'$(PayloadDir)' == ''">$(MSBuildThisFileDirectory)../../build/windows-export/</PayloadDir>
   </PropertyGroup>
   <ItemGroup>

@@ -16,6 +16,22 @@ public static class UiKit
 {
     public const float Scale = 1.5f;
 
+    /// <summary>배치 기준 영역(16:10). 창 모양이 다르면 가운데에 놓이고, 배경만 화면 전체를 채운다(D-35).</summary>
+    public static readonly Vector2 StageSize = new(1920, 1200);
+
+    /// <summary>1920×1200 기준 좌표의 사각형을 화면 가운데 기준으로 고정한다. 부모는 화면 전체를 덮어야 한다.</summary>
+    public static void PinToStage(Control control, Rect2 rect)
+    {
+        control.AnchorLeft = control.AnchorRight = control.AnchorTop = control.AnchorBottom = 0.5f;
+        control.OffsetLeft = rect.Position.X - StageSize.X / 2;
+        control.OffsetTop = rect.Position.Y - StageSize.Y / 2;
+        control.OffsetRight = control.OffsetLeft + rect.Size.X;
+        control.OffsetBottom = control.OffsetTop + rect.Size.Y;
+    }
+
+    /// <summary>1920×1200 좌표를 그대로 쓰는 가운데 영역으로 만든다.</summary>
+    public static void PinToStage(Control control) => PinToStage(control, new Rect2(Vector2.Zero, StageSize));
+
     public const string BodyFontPath = "res://Scenes/UI/Fonts/GowunBatang-Regular.ttf";
     public const string BodyBoldFontPath = "res://Scenes/UI/Fonts/GowunBatang-Bold.ttf";
     public const string CapsFontPath = "res://Scenes/UI/Fonts/CormorantSC-Regular.ttf";

@@ -6,7 +6,7 @@ using WakeUpAizathoth.Core.Progress;
 namespace WakeUpAizathoth.Game.UI;
 
 /// <summary>
-/// 설정 (기획서 §4.2 + D-A17): 전체·음악·효과음 슬라이더 / 대사 속도 / 화질(16:10 FHD·QHD·4K) / 전체 화면 / 닫기.
+/// 설정 (기획서 §4.2 + D-A17): 전체·음악·효과음 슬라이더 / 대사 속도 / 화질(FHD·QHD·4K) / 전체 화면 / 닫기.
 /// 값을 바꾸면 즉시 적용하고, 닫을 때(또는 화질·전체 화면 전환 시) settings.json에 저장한다.
 /// 음악 슬라이더는 Music 버스만 바꾼다. 소멸한 스템은 살아나지 않는다.
 /// </summary>
@@ -64,6 +64,15 @@ public partial class SettingsPanel : OverlayPanel
         _dirty = false;
     }
 
+    /// <summary>화질 옆에는 지금 창(전체 화면이면 모니터)의 실제 픽셀 크기를 보여 준다. 창을 끌어도 따라간다.</summary>
+    public override void _Process(double delta)
+    {
+        if (!Visible) return;
+        Vector2I size = GetTree().Root.Size;
+        string text = $"{size.X}×{size.Y}";
+        if (_resolutionValue.Text != text) _resolutionValue.Text = text;
+    }
+
     protected override void OnClosed()
     {
         if (_dirty)
@@ -88,7 +97,6 @@ public partial class SettingsPanel : OverlayPanel
         _sfxValue.Text = Percent(s.Sfx);
         _textSpeedValue.Text = $"초당 {s.TextSpeedCps}자";
         ResolutionPreset current = SettingsData.FindResolution(s.Resolution);
-        _resolutionValue.Text = current.SizeText;
         _fullscreenValue.Text = s.Fullscreen ? "켬" : "끔";
         foreach (KeyValuePair<string, Button> pair in _resolutionButtons)
         {

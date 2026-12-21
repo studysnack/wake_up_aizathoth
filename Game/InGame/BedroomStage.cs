@@ -1,6 +1,7 @@
 using Godot;
 using WakeUpAizathoth.Game.Characters;
 using WakeUpAizathoth.Game.Debug;
+using WakeUpAizathoth.Game.UI;
 
 namespace WakeUpAizathoth.Game.InGame;
 
@@ -17,8 +18,6 @@ public partial class BedroomStage : Control
     public const string DeskPath = "res://Art/Final/Backgrounds/bedroom_desk.jpg";
     public const string ShadePath = "res://Art/Final/Characters/Azathoth/aiza_shade.png";
 
-    private const float ReferenceWidth = 1920f;
-    private const float ReferenceHeight = 1200f;
     private static readonly Vector2 ShadeOrigin = new(140f, -160f);
     private static readonly Vector2 ShadeSize = new(1700f, 1700f);
     private const float ShadeStrength = 0.90f;
@@ -116,12 +115,14 @@ void fragment() {
             var shader = new Shader { Code = CharacterShadeShaderCode };
             var mat = new ShaderMaterial { Shader = shader };
             mat.SetShaderParameter("shade_texture", GD.Load<Texture2D>(ShadePath));
-            mat.SetShaderParameter("shade_uv_origin", new Vector2(ShadeOrigin.X / ReferenceWidth, ShadeOrigin.Y / ReferenceHeight));
-            mat.SetShaderParameter("shade_uv_size", new Vector2(ShadeSize.X / ReferenceWidth, ShadeSize.Y / ReferenceHeight));
             mat.SetShaderParameter("shade_strength", ShadeStrength);
             rigGroup.Material = _shadeMaterial = mat;
         }
-        AddChild(rigGroup);
+        // 캐릭터는 기준 영역 안에 두어 창 모양이 달라도 가운데 배치를 유지한다.
+        var rigArea = new Control { MouseFilter = MouseFilterEnum.Ignore };
+        AddChild(rigArea);
+        UiKit.PinToStage(rigArea);
+        rigArea.AddChild(rigGroup);
 
         Rig = GD.Load<PackedScene>("res://Scenes/Characters/AzathothRig.tscn").Instantiate<CharacterRig>();
         rigGroup.AddChild(Rig);
@@ -129,7 +130,7 @@ void fragment() {
         Rig.Scale = new Vector2(2.36f, 2.36f);
         Rig.Visible = hasSeparatedBg;
 
-        // 3) 앞쪽 나무 테이블 (캐릭터보다 위 레이어! 1280x207 → 1920x311, y=889~1200).
+        // 3) 앞쪽 나무 테이블 (캐릭터보다 위 레이어! 1280x207 → 화면 폭, y=889~화면 아래).
         if (ResourceLoader.Exists(DeskPath))
         {
             var desk = _desk = new TextureRect
@@ -137,11 +138,13 @@ void fragment() {
                 Texture = GD.Load<Texture2D>(DeskPath),
                 ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
                 StretchMode = TextureRect.StretchModeEnum.Scale,
-                Position = new Vector2(0, 889),
-                Size = new Vector2(1920, 311),
                 MouseFilter = MouseFilterEnum.Ignore,
             };
             AddChild(desk);
+            // 윗변은 캐릭터에 맞춰 y=889에 두고, 좌우와 아래는 화면 끝까지 채운다.
+            desk.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+            desk.AnchorTop = 0.5f;
+            desk.OffsetTop = 889 - UiKit.StageSize.Y / 2;
         }
 
         // 4) 퍼즐 진입 시 배경·캐릭터·테이블 위를 어둡게 덮기(트랙 A StubScreen._dim 동일).
@@ -154,6 +157,21 @@ void fragment() {
         AddChild(_dim);
         _dim.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         ApplyCollapse(false);
+        UpdateShadeArea();
+    }
+
+    public override void _Notification(int what)
+    {
+        if (what == NotificationResized) UpdateShadeArea();
+    }
+
+    /// <summary>음영은 화면 UV로 그리므로 화면 크기가 바뀌면 캐릭터에 맞춰 다시 계산한다.</summary>
+    private void UpdateShadeArea()
+    {
+        if (_shadeMaterial == null || Size.X <= 0 || Size.Y <= 0) return;
+        Vector2 stageOrigin = (Size - UiKit.StageSize) / 2;
+        _shadeMaterial.SetShaderParameter("shade_uv_origin", (stageOrigin + ShadeOrigin) / Size);
+        _shadeMaterial.SetShaderParameter("shade_uv_size", ShadeSize / Size);
     }
 
     private void ApplyCollapse(bool animate)

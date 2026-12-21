@@ -159,7 +159,7 @@ P04 성공(본편) → 기타(`piano.wav`) 유지한 채 P04.OUTRO 진행 → �
 |---|---|---|
 | `user://progress.json` | `{"schema_version":1,"checkpoint_id":null,"ending_seen":false}` | Story 모드의 장면 진입, 엔딩 |
 | `user://records.json` | `{"schema_version":1,"best_metrics":{"P01":{"calls":null},"P02":{"swaps":null},"P03":{"misses":null},"P03_hell":{"misses":null},"P04":{"moves":null}}}` | 퍼즐 완료(Story·Practice). `P03_hell`은 M5 키를 미리 확보한 것 |
-| `user://settings.json` | `{"schema_version":1,"master":1.0,"music":0.8,"sfx":0.8,"text_speed_cps":40,"fullscreen":false}` | 설정 창(즉시 적용 + 저장) |
+| `user://settings.json` | `{"schema_version":1,"master":1.0,"music":0.8,"sfx":0.8,"text_speed_cps":40,"fullscreen":false,"resolution":"FHD"}` | 설정 창(즉시 적용 + 저장) |
 
 - "게임 시작"으로 새 회차를 시작하면 `checkpoint_id`만 초기화한다. `ending_seen`과 `records`는 유지한다.
 
@@ -212,7 +212,7 @@ P04 성공(본편) → 기타(`piano.wav`) 유지한 채 P04.OUTRO 진행 → �
 | 설정 | 값 | 시점 |
 |---|---|---|
 | `display/window/size/viewport_width/height` | **1920 / 1200** (16:10, D-26. M1에서 1280×720으로 설정했던 것을 M3에서 변경) | M1 → M3 |
-| `display/window/stretch/mode` / `aspect` | `canvas_items` / `keep` (16:10 고정 판 배치, 다른 비율의 화면에서는 레터박스) | M1 |
+| `display/window/stretch/mode` / `aspect` | `canvas_items` / `keep`. 실행 중에는 `WindowPlacer.UpdateContentAspect`가 창 모양에 맞춰 바꾼다: 4:3~21:9는 `expand`(1920×1200은 항상 다 보이고 폭이나 높이가 늘어남), 그 밖은 `keep`(레터박스). 새 화면의 배경은 `FullRect`, 1920×1200 좌표로 놓는 것은 `UiKit.PinToStage`를 쓴다(D-35) | M1 → D-35 |
 | Autoload | `GameState`, `MusicDirector` (§1 순서) | M1(MusicDirector), M3(GameState) |
 | `run/main_scene` | `res://Scenes/Main.tscn` | M3 |
 | Input Map | `advance` = Space · `choice_1/2/3` = 1/2/3(+키패드) · `pause` = Escape. 마우스 클릭은 각 Control의 `GuiInput`에서 처리 | M3(pause) / M4(advance, choice) |

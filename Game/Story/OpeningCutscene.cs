@@ -12,7 +12,8 @@ public partial class OpeningCutscene : ScreenBase
     public const string CityArtPath = "res://Art/Final/Cutscene/c02_city_skyline.png";
     public const string GirlArtPath = "res://Art/Final/Cutscene/c02_girl_silhouette.png";
     public const string WorkerArtPath = "res://Art/Final/Cutscene/c02_protagonist_terminal.png";
-    private static readonly Vector2 FullPos = Vector2.Zero, FullSize = new(1920, 1200);
+    // 일러스트 자리(1920×1200 기준). fullWidth이면 창이 넓어져도 폭을 가득 채우고, FullArea는 높이도 채운다.
+    private static readonly Rect2 PhotoArea = new(320, 56, 1280, 780), CityArea = new(0, 12, 1920, 1020), FullArea = new(0, 0, 1920, 1200);
 
     public StoryPlayer Player { get; } = new();
     private TextureRect _artRect;
@@ -87,8 +88,11 @@ public partial class OpeningCutscene : ScreenBase
             Texture = fadeTex,
             ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
             StretchMode = TextureRect.StretchModeEnum.Scale,
-            Position = new Vector2(0, 700),
-            Size = new Vector2(1920, 200),
+            AnchorRight = 1,
+            AnchorTop = 0.5f,
+            AnchorBottom = 0.5f,
+            OffsetTop = 100,
+            OffsetBottom = 300,
             MouseFilter = MouseFilterEnum.Ignore,
         };
         _scrim.AddChild(fadeBand);
@@ -96,8 +100,10 @@ public partial class OpeningCutscene : ScreenBase
         var bottomBlack = new ColorRect
         {
             Color = Colors.Black,
-            Position = new Vector2(0, 900),
-            Size = new Vector2(1920, 300),
+            AnchorRight = 1,
+            AnchorTop = 0.5f,
+            AnchorBottom = 1,
+            OffsetTop = 300,
             MouseFilter = MouseFilterEnum.Ignore,
         };
         _scrim.AddChild(bottomBlack);
@@ -165,7 +171,7 @@ public partial class OpeningCutscene : ScreenBase
         switch (id)
         {
             case "C01.001":
-                ShowArt(PhotoArtPath, new Vector2(320, 56), new Vector2(1280, 780),
+                ShowArt(PhotoArtPath, PhotoArea, false,
                     TextureRect.StretchModeEnum.KeepAspectCentered, fadeIn: 0.65,
                     fromScale: 1.0f, toScale: 1.04f, zoomSeconds: 12.0);
                 break;
@@ -174,7 +180,7 @@ public partial class OpeningCutscene : ScreenBase
                 HideArt(0.35);
                 break;
             case "C01.006":
-                ShowArt(CityArtPath, new Vector2(0, 12), new Vector2(1920, 1020),
+                ShowArt(CityArtPath, CityArea, true,
                     TextureRect.StretchModeEnum.Scale, fadeIn: 0.50,
                     fromScale: 1.02f, toScale: 1.0f, zoomSeconds: 8.5);
                 break;
@@ -182,11 +188,11 @@ public partial class OpeningCutscene : ScreenBase
                 HideArt(0.0);
                 break;
             case "C02.004":
-                ShowArt(GirlArtPath, FullPos, FullSize, TextureRect.StretchModeEnum.KeepAspectCovered, fadeIn: 0.8,
+                ShowArt(GirlArtPath, FullArea, true, TextureRect.StretchModeEnum.KeepAspectCovered, fadeIn: 0.8,
                     fromScale: 1.0f, toScale: 1.03f, zoomSeconds: 14.0);
                 break;
             case "C02.008":
-                ShowArt(WorkerArtPath, FullPos, FullSize, TextureRect.StretchModeEnum.KeepAspectCovered, fadeIn: 0.6,
+                ShowArt(WorkerArtPath, FullArea, true, TextureRect.StretchModeEnum.KeepAspectCovered, fadeIn: 0.6,
                     fromScale: 1.03f, toScale: 1.0f, zoomSeconds: 8.0);
                 break;
             case "C02.010":
@@ -195,7 +201,7 @@ public partial class OpeningCutscene : ScreenBase
         }
     }
 
-    private void ShowArt(string path, Vector2 position, Vector2 size, TextureRect.StretchModeEnum stretch,
+    private void ShowArt(string path, Rect2 area, bool fullWidth, TextureRect.StretchModeEnum stretch,
         double fadeIn, float fromScale, float toScale, double zoomSeconds)
     {
         if (!ResourceLoader.Exists(path))
@@ -208,9 +214,17 @@ public partial class OpeningCutscene : ScreenBase
         _activeArtPath = path;
         _artRect.Texture = GD.Load<Texture2D>(path);
         _artRect.StretchMode = stretch;
-        _artRect.Position = position;
-        _artRect.Size = size;
-        _artRect.PivotOffset = size / 2f;
+        UiKit.PinToStage(_artRect, area);
+        if (fullWidth)
+        {
+            _artRect.AnchorLeft = 0;
+            _artRect.AnchorRight = 1;
+            _artRect.OffsetLeft = _artRect.OffsetRight = 0;
+        }
+
+        if (area == FullArea) _artRect.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+
+        _artRect.PivotOffsetRatio = new Vector2(0.5f, 0.5f);
         _artRect.Scale = new Vector2(fromScale, fromScale);
         _artRect.Modulate = new Color(1, 1, 1, 0);
         _artRect.Visible = true;

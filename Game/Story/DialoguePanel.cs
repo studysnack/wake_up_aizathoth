@@ -80,7 +80,7 @@ public partial class DialoguePanel : Control
     public override void _Ready()
     {
         Theme = UiKit.Dark;
-        SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        UiKit.PinToStage(this);
         MouseFilter = MouseFilterEnum.Ignore;
 
         // 1) 트랙 A StubScreen.BuildOpening: 검은 화면 위 중앙 연출 지시 + 큰 독백 + 하단 힌트.

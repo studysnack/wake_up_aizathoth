@@ -11,8 +11,7 @@ public partial class ChoiceList : VBoxContainer
     public override void _Ready()
     {
         Theme = UiKit.Dark;
-        Position = new(540, 420);
-        Size = new(840, 450);
+        UiKit.PinToStage(this, new Rect2(540, 420, 840, 450));
         Alignment = BoxContainer.AlignmentMode.End;
         AddThemeConstantOverride("separation", 10);
     }

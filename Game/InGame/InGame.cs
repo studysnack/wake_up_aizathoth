@@ -49,7 +49,7 @@ public partial class InGame : StubScreen
         Player.Presented += OnPresented;
         _puzzles.Name = "PuzzleLayer";
         AddChild(_puzzles);
-        _puzzles.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        UiKit.PinToStage(_puzzles);
         _puzzles.MouseFilter = MouseFilterEnum.Ignore;
 
         Puzzles.Name = "PuzzleShell";

@@ -1,6 +1,7 @@
-# Windows 실행 확인: Godot 4.8 .NET으로 Windows 내보내기 → 단일 exe 런처 → 두 실행 파일을 헤드리스로 켜서
-# 부팅 로그(ROUTE BOOT->)와 에러 0을 확인한다. 결과 단일 exe는 아티팩트로 올린다.
-name: windows-smoke
+# 배포 빌드 확인: Windows · macOS · Linux에서 각각 내보내고, 결과물을 그 OS에서 헤드리스로 켜서
+# 부팅 로그(ROUTE BOOT->)와 에러 0을 확인한다. Linux에서는 xUnit과 자동 플레이 시나리오도 돌린다.
+# 결과물은 아티팩트로 올린다. GitHub 릴리스에는 통과한 실행의 아티팩트를 그대로 올린다.
+name: ci
 
 on:
   workflow_dispatch:
@@ -9,6 +10,9 @@ on:
     paths-ignore:
       - "docs/**"
       - "**/*.md"
+
+permissions:
+  contents: read
 
 jobs:
   windows:
@@ -159,4 +163,126 @@ jobs:
           name: wake_up_aizathoth-windows-debug
           path: build/windows-debug/wake_up_aizathoth_debug.exe
           if-no-files-found: warn
+          retention-days: 7
+
+  unix:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            godot_zip: Godot_v4.8-stable_mono_macos.arm64.zip
+            template: macos.zip
+          - os: ubuntu-latest
+            godot_zip: Godot_v4.8-stable_mono_linux_x86_64.zip
+            template: linux_release.x86_64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env:
+      GODOT_TAG: 4.8-stable
+      TEMPLATES: Godot_v4.8-stable_mono_export_templates.tpz
+      # addons/에는 Windows·macOS 라이브러리만 있다. Linux용은 같은 버전의 공식 배포본을 받아 쓴다.
+      RIGBY_URL: https://github.com/jaisurya-dev-art/rigby2d/releases/download/v0.6.2/rigby2d-godot-addon-0.6.2-linux-x64.zip
+      RIGBY_SHA256: adf58adc6f4015de6c0f2c6af695c5a9358b5473bad6770d79911241a4ba1ac1
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Cache Godot editor and export templates
+        uses: actions/cache@v4
+        with:
+          path: ~/godot-cache
+          key: godot-${{ env.GODOT_TAG }}-mono-${{ matrix.os }}-v1
+
+      - name: Install Godot and export templates (SHA-512 checked)
+        run: |
+          mkdir -p ~/godot-cache ~/godot
+          base="https://github.com/godotengine/godot/releases/download/$GODOT_TAG"
+          curl -fsSL --retry 3 "$base/SHA512-SUMS.txt" -o "$RUNNER_TEMP/sums.txt"
+          for file in "${{ matrix.godot_zip }}" "$TEMPLATES"; do
+            path=~/godot-cache/"$file"
+            [ -f "$path" ] || curl -fsSL --retry 3 "$base/$file" -o "$path"
+            expected=$(awk -v f="$file" '$2 == f { print $1 }' "$RUNNER_TEMP/sums.txt")
+            actual=$(shasum -a 512 "$path" | awk '{ print $1 }')
+            [ -n "$expected" ] && [ "$expected" = "$actual" ] || { echo "SHA-512 mismatch for $file"; exit 1; }
+          done
+          unzip -q ~/godot-cache/"${{ matrix.godot_zip }}" -d ~/godot
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            godot=$(find ~/godot -path '*.app/Contents/MacOS/Godot' | head -n 1)
+            dest="$HOME/Library/Application Support/Godot/export_templates/4.8.stable.mono"
+          else
+            godot=$(find ~/godot -type f -name 'Godot_v*.x86_64' | head -n 1)
+            dest="$HOME/.local/share/godot/export_templates/4.8.stable.mono"
+          fi
+          chmod +x "$godot"
+          mkdir -p "$dest"
+          unzip -q -j ~/godot-cache/"$TEMPLATES" templates/version.txt "templates/${{ matrix.template }}" -d "$dest"
+          echo "GODOT=$godot" >> "$GITHUB_ENV"
+          "$godot" --version
+
+      - name: Add rigby2d library for Linux (SHA-256 checked)
+        if: runner.os == 'Linux'
+        run: |
+          curl -fsSL --retry 3 "$RIGBY_URL" -o "$RUNNER_TEMP/rigby.zip"
+          echo "$RIGBY_SHA256  $RUNNER_TEMP/rigby.zip" | sha256sum -c -
+          unzip -q -j "$RUNNER_TEMP/rigby.zip" addons/rigby2d/bin/librigby_godot.so -d addons/rigby2d/bin
+
+      - name: Unit tests
+        if: runner.os == 'Linux'
+        run: dotnet test tests/Core.Tests/Core.Tests.csproj --nologo
+
+      - name: Import project
+        run: |
+          dotnet build wake_up_aizathoth.csproj --nologo -v minimal
+          "$GODOT" --headless --path . --import || echo "import exit $? (first import may report non-zero)"
+
+      - name: Autoplay scenarios (title to ending)
+        if: runner.os == 'Linux'
+        run: |
+          "$GODOT" --headless --path . --fixed-fps 60 --quit-after 300000 res://Scenes/Debug/ScenarioRunner.tscn 2>&1 | tee "$RUNNER_TEMP/scenario.log"
+          grep -qE "SCENARIO_DONE passed=[0-9]+ failed=0" "$RUNNER_TEMP/scenario.log"
+          ! grep -E "^(SCRIPT )?ERROR" "$RUNNER_TEMP/scenario.log"
+
+      - name: Export and package
+        run: |
+          mkdir -p dist
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            mkdir -p build/macos
+            "$GODOT" --headless --path . --export-release "macOS" build/macos/wake_up_aizathoth.app
+            codesign --verify --deep --strict build/macos/wake_up_aizathoth.app
+            ditto -c -k --keepParent build/macos/wake_up_aizathoth.app dist/wake_up_aizathoth-macos-universal.zip
+          else
+            mkdir -p build/linux
+            "$GODOT" --headless --path . --export-release "Linux" build/linux/wake_up_aizathoth.x86_64
+            test -f build/linux/librigby_godot.so
+            tar -czf dist/wake_up_aizathoth-linux-x86_64.tar.gz -C build --transform 's,^linux,wake_up_aizathoth,' linux
+          fi
+          ls -l build/* dist
+
+      - name: Smoke run (packaged build)
+        run: |
+          mkdir "$RUNNER_TEMP/run" && cd "$RUNNER_TEMP/run"
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            ditto -x -k "$GITHUB_WORKSPACE/dist/wake_up_aizathoth-macos-universal.zip" .
+            exe="$PWD/wake_up_aizathoth.app/Contents/MacOS/wake up aizathoth"
+          else
+            tar -xzf "$GITHUB_WORKSPACE/dist/wake_up_aizathoth-linux-x86_64.tar.gz"
+            exe="$PWD/wake_up_aizathoth/wake_up_aizathoth.x86_64"
+          fi
+          "$exe" --headless --quit-after 300 2>&1 | tee smoke.log
+          grep -q "ROUTE BOOT->" smoke.log
+          # --quit-after는 음악을 정리하지 않고 바로 끝내므로 이 종료 잔류 한 줄만 예외로 둔다(HANDOFF 2026-12-19 누수 수정).
+          ! grep -E "^(SCRIPT )?ERROR" smoke.log | grep -vE "resources still in use at exit"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wake_up_aizathoth-${{ runner.os == 'macOS' && 'macos' || 'linux' }}
+          path: dist/*
+          if-no-files-found: error
           retention-days: 7

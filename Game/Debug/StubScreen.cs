@@ -34,6 +34,7 @@ public partial class StubScreen : ScreenBase
     private ColorRect _black;
     private TextureRect _inGameBackground;
     private ColorRect _dim;
+    private Control _stage;
     private Label _openingDirection;
     private Label _openingText;
     private Label _openingHint;
@@ -110,6 +111,9 @@ public partial class StubScreen : ScreenBase
         AddFull(_inGameBackground);
         _dim = new ColorRect { Color = new Color(0, 0, 0, 0.38f), MouseFilter = MouseFilterEnum.Ignore };
         AddFull(_dim);
+        _stage = new Control { MouseFilter = MouseFilterEnum.Ignore };
+        AddChild(_stage);
+        UiKit.PinToStage(_stage);
 
         BuildOpening();
         BuildDialogBox();
@@ -521,18 +525,18 @@ public partial class StubScreen : ScreenBase
         _openingDirection = MakeText(26, DirectionGray, HorizontalAlignment.Center);
         _openingDirection.Position = new Vector2(260, 220);
         _openingDirection.Size = new Vector2(1400, 200);
-        AddChild(_openingDirection);
+        _stage.AddChild(_openingDirection);
 
         _openingText = MakeText(44, TextLight, HorizontalAlignment.Center);
         _openingText.Position = new Vector2(260, 520);
         _openingText.Size = new Vector2(1400, 200);
-        AddChild(_openingText);
+        _stage.AddChild(_openingText);
 
         _openingHint = MakeText(20, new Color(0.45f, 0.45f, 0.5f), HorizontalAlignment.Center);
         _openingHint.Text = "자동 진행 · 클릭 / Space: 다음 · Esc: 일시정지";
         _openingHint.Position = new Vector2(260, 1120);
         _openingHint.Size = new Vector2(1400, 40);
-        AddChild(_openingHint);
+        _stage.AddChild(_openingHint);
     }
 
     private void BuildDialogBox()
@@ -548,7 +552,7 @@ public partial class StubScreen : ScreenBase
         style.ContentMarginTop = 30;
         style.ContentMarginBottom = 30;
         _dialogBox.AddThemeStyleboxOverride("panel", style);
-        AddChild(_dialogBox);
+        _stage.AddChild(_dialogBox);
 
         var column = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         column.AddThemeConstantOverride("separation", 12);
@@ -567,7 +571,7 @@ public partial class StubScreen : ScreenBase
         _nextMark.AutowrapMode = TextServer.AutowrapMode.Off;
         _nextMark.Position = new Vector2(1808, 1122);
         _nextMark.Visible = false;
-        AddChild(_nextMark);
+        _stage.AddChild(_nextMark);
         Tween blink = CreateTween().SetLoops();
         blink.TweenProperty(_nextMark, "modulate:a", 0.25f, 0.55);
         blink.TweenProperty(_nextMark, "modulate:a", 1.0f, 0.55);
@@ -590,14 +594,14 @@ public partial class StubScreen : ScreenBase
         // 선택지는 대사창 위(기획서 §4). 아래쪽 정렬로 대사창 바로 위에 쌓인다.
         _choices = new VBoxContainer { Position = new Vector2(540, 420), Size = new Vector2(840, 450), Alignment = BoxContainer.AlignmentMode.End };
         _choices.AddThemeConstantOverride("separation", 10);
-        AddChild(_choices);
+        _stage.AddChild(_choices);
     }
 
     private void BuildPuzzlePanel()
     {
         // 시안의 왼쪽 = 퍼즐 영역. 파형 HUD(48, 32 ~ 224) 아래.
         _puzzlePanel = new PanelContainer { Position = new Vector2(60, 260), Size = new Vector2(900, 580) };
-        AddChild(_puzzlePanel);
+        _stage.AddChild(_puzzlePanel);
         var column = new VBoxContainer();
         column.AddThemeConstantOverride("separation", 12);
         _puzzlePanel.AddChild(column);

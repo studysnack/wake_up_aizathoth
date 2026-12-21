@@ -72,6 +72,11 @@ public partial class TitleScreen : ScreenBase
         _characterSlot = GetNode<Control>("CharacterSlot");
         _logo = GetNode<Control>("Logo");
         _menu = GetNode<VBoxContainer>("Menu");
+        foreach (Control slot in new[] { _characterSlot, _logo, _menu })
+        {
+            UiKit.PinToStage(slot, new Rect2(slot.Position, slot.Size));
+        }
+
         _menuFont = UiKit.LoadFont(MenuFontPath, 8);
         SetupBackground();
         SetupCharacter();

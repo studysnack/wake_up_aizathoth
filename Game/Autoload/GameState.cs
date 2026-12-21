@@ -47,6 +47,9 @@ public partial class GameState : Node
         UseSaveDirectory(DefaultSaveDirectory);
     }
 
+    // 창은 사용자가 끌거나 전체 화면으로 바꿔도 모양이 달라지므로, 화면을 계속 창 모양에 맞춘다.
+    public override void _Process(double delta) => WindowPlacer.UpdateContentAspect(GetTree().Root);
+
     /// <summary>저장 폴더를 바꾸고 3파일을 다시 읽는다(ScenarioRunner가 테스트 전용 폴더를 쓸 때).</summary>
     public void UseSaveDirectory(string userDirectory)
     {
@@ -146,7 +149,7 @@ public partial class GameState : Node
             bool resolutionChanged = _appliedResolution != Settings.Resolution;
             if (!Settings.Fullscreen && (resolutionChanged || modeChanged))
             {
-                ApplyWindowResolution(SettingsData.FindResolution(Settings.Resolution));
+                WindowPlacer.Apply(SettingsData.FindResolution(Settings.Resolution), reset: modeChanged);
             }
 
             _appliedFullscreen = Settings.Fullscreen;
@@ -154,25 +157,6 @@ public partial class GameState : Node
         }
 
         EmitSignal(SignalName.SettingsChanged);
-    }
-
-    private static void ApplyWindowResolution(ResolutionPreset preset)
-    {
-        var target = new Vector2I(preset.Width, preset.Height);
-        if (DisplayServer.WindowGetSize() == target)
-        {
-            return;
-        }
-
-        DisplayServer.WindowSetSize(target);
-        int screen = DisplayServer.WindowGetCurrentScreen();
-        Rect2I usable = DisplayServer.ScreenGetUsableRect(screen);
-        if (usable.Size.X > 0 && usable.Size.Y > 0)
-        {
-            int x = usable.Position.X + Math.Max(0, (usable.Size.X - target.X) / 2);
-            int y = usable.Position.Y + Math.Max(0, (usable.Size.Y - target.Y) / 2);
-            DisplayServer.WindowSetPosition(new Vector2I(x, y));
-        }
     }
 
     private static void SetBusVolume(string bus, double linear)

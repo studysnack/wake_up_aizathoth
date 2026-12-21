@@ -90,6 +90,13 @@ public partial class ScenarioRunner : Node
         var music = GetNode<MusicDirector>("/root/MusicDirector");
         state.UseSaveDirectory(userDir);
         music.ResetForNewRun();
+        // `-- --size=1920x1080`: 그 창 크기로 시나리오를 돌린다(headless·창 실행 공통).
+        string size = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--size=", StringComparison.Ordinal));
+        if (size != null)
+        {
+            string[] parts = size["--size=".Length..].Split('x');
+            GetTree().Root.Size = new Vector2I(int.Parse(parts[0]), int.Parse(parts[1]));
+        }
 
         Main.Main shell = GD.Load<PackedScene>(MainScenePath).Instantiate<Main.Main>();
         AddChild(shell);
