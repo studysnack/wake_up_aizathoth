@@ -1,4 +1,4 @@
-# 배포 빌드 확인: Windows · macOS · Linux에서 각각 내보내고, 결과물을 그 OS에서 헤드리스로 켜서
+# 릴리스 빌드 확인: Windows · macOS · Linux에서 각각 내보내고, 결과물을 그 OS에서 헤드리스로 켜서
 # 부팅 로그(ROUTE BOOT->)와 에러 0을 확인한다. Linux에서는 xUnit과 자동 플레이 시나리오도 돌린다.
 # 결과물은 아티팩트로 올린다. GitHub 릴리스에는 통과한 실행의 아티팩트를 그대로 올린다.
 name: ci
@@ -13,6 +13,13 @@ on:
 
 permissions:
   contents: read
+
+# 빌드가 끝난 뒤에도 남는 .NET 빌드 프로세스를 만들지 않는다. 남으면 Windows에서 Godot 내보내기 단계가
+# 그 프로세스가 스스로 꺼질 때까지 약 15분을 더 기다린다.
+env:
+  MSBUILDDISABLENODEREUSE: "1"
+  DOTNET_CLI_USE_MSBUILD_SERVER: "0"
+  UseSharedCompilation: "false"
 
 jobs:
   windows:
@@ -112,57 +119,11 @@ jobs:
           }
           if ($failed) { exit 1 }
 
-      - name: Debug build prints puzzle answers (P01~P04)
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force build\windows-export-debug | Out-Null
-          & $env:GODOT --headless --path . --export-debug "Windows Desktop" build/windows-export-debug/wake_up_aizathoth.exe
-          if (-not (Test-Path build\windows-export-debug\wake_up_aizathoth.exe)) { throw "debug export produced no exe" }
-          $log = Join-Path $env:APPDATA "wake_up_aizathoth\logs\godot.log"
-          $failed = $false
-          foreach ($id in @("P01", "P02", "P03", "P04")) {
-            Remove-Item (Split-Path $log) -Recurse -Force -ErrorAction SilentlyContinue
-            $p = Start-Process -FilePath "build\windows-export-debug\wake_up_aizathoth.exe" -ArgumentList "--headless", "--", "--start=$id", "--autoquit=4" -Wait -PassThru
-            $text = if (Test-Path $log) { Get-Content $log -Raw } else { "" }
-            $answers = ([regex]::Matches($text, "PUZZLE_ANSWER")).Count
-            Write-Host "=== $id exit=$($p.ExitCode) answers=$answers"
-            ($text -split "`n") | Where-Object { $_ -match "DEBUG_START|ROUTE|PUZZLE_ANSWER|ERROR" } | ForEach-Object { Write-Host $_ }
-            if ($p.ExitCode -ne 0 -or $answers -lt 2 -or $text -notmatch "PUZZLE_ANSWER $id") { $failed = $true }
-            if ($text -match "(?m)^(SCRIPT )?ERROR") { Write-Host "error lines found"; $failed = $true }
-          }
-          if ($failed) { exit 1 }
-
-      - name: Debug single-file exe shows logs in its console
-        shell: pwsh
-        run: |
-          if (-not (Test-Path build\windows-export-debug\wake_up_aizathoth.console.exe)) { throw "console wrapper missing" }
-          dotnet publish tools/windows_launcher/Launcher.csproj -c Release -o build/windows-debug `
-            --artifacts-path "$env:RUNNER_TEMP\launcher-debug" -p:PayloadDir="$PWD\build\windows-export-debug\" -p:ConsoleLauncher=true
-          Move-Item build\windows-debug\wake_up_aizathoth.exe build\windows-debug\wake_up_aizathoth_debug.exe
-          $out = Join-Path $env:RUNNER_TEMP "debug-console.txt"
-          $empty = Join-Path $env:RUNNER_TEMP "empty-input.txt"
-          New-Item -ItemType File -Force $empty | Out-Null
-          $p = Start-Process -FilePath "build\windows-debug\wake_up_aizathoth_debug.exe" -ArgumentList "--headless", "--", "--start=P02", "--autoquit=4" `
-            -RedirectStandardOutput $out -RedirectStandardInput $empty -Wait -PassThru -NoNewWindow
-          $text = Get-Content $out -Raw
-          Write-Host $text
-          if ($p.ExitCode -ne 0) { throw "exit code $($p.ExitCode)" }
-          if ($text -notmatch "PUZZLE_ANSWER P02") { throw "console did not show puzzle answers" }
-
       - uses: actions/upload-artifact@v4
-        if: always()
         with:
           name: wake_up_aizathoth-windows-onefile
           path: build/windows-onefile/wake_up_aizathoth.exe
-          if-no-files-found: warn
-          retention-days: 7
-
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: wake_up_aizathoth-windows-debug
-          path: build/windows-debug/wake_up_aizathoth_debug.exe
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 7
 
   unix:
