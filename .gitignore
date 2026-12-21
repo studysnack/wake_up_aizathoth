@@ -8,3 +8,6 @@ tests/**/obj/
 
 # 배포 빌드 결과물 (tools/build_release.sh) — 저장소에 넣지 않는다
 /build/
+
+# Cursor 로컬 설정(MCP 연결) — 기계마다 다르므로 저장소에 넣지 않는다
+/.cursor/
