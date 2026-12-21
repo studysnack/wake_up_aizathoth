@@ -61,7 +61,7 @@
 | `addons/` | Godot MCP 플러그인 (`addons/godot_mcp`) |
 | `wake_up_aizathoth.csproj`의 MCP NuGet 참조 (`com.IvanMurzak.*`, `Microsoft.CodeAnalysis.CSharp`) | MCP 런타임. **다른 줄**(예: M2의 `<Compile Remove="tests/**" />`)은 마일스톤 계획에 있을 때만 추가한다. |
 | `.mcp.json`, `.agents/mcp_config.json`, `.codex/config.toml` | 에이전트별 MCP 연결 설정 |
-| `.claude/skills/`, `.agents/skills/` | skillshare 동기화 결과 + Godot MCP 도크가 만든 스킬 |
+| `.claude/skills/`, `.agents/skills/` | skillshare 동기화 결과 |
 | `scripts/verify.sh`, `scripts/protected.sha256` | 검증 게이트와 그 기준선 |
 | `docs/spec_v0.2.md`, `docs/script_v0.4.md`의 원문 구간 | 기준 원문 |
 
@@ -84,13 +84,13 @@
 - C# 변경을 실행으로 확인하는 순서: 파일 도구로 수정 → `./scripts/verify.sh` PASS → MCP `script-build` → MCP `game-run`.
 - Godot CLI는 PATH에 없다. 헤드리스 실행이 꼭 필요하면 `/Applications/Godot_mono.app/Contents/MacOS/Godot --headless --path .`을 쓴다. 기본 경로는 MCP `game-run`이다.
 
-## 6. 스킬 사용 규칙 (awesome-gamedev-agent-skills + Godot MCP 스킬)
+## 6. 스킬 사용 규칙 (awesome-gamedev-agent-skills)
 
 - 원본 라우터(`game-common/router`)는 이 프로젝트에 **설치되어 있지 않다**. 라우터의 결론을 이 프로젝트에 맞춰 고정한 것이 `ARCHITECTURE.md` §8 **마일스톤별 스킬 매핑표**다. 이것이 이 프로젝트의 라우터다.
 - **라우터 선행 규칙:** 작업 단위를 시작할 때 먼저 §8 매핑표에서 해당 마일스톤과 작업에 맞는 스킬을 고른다. 그 스킬의 `SKILL.md`를 연 뒤 작업을 시작하고, 사용자에게 한 줄로 알린다(예: "`puzzle`, `godot-csharp` 스킬을 열어 P01 코어를 작성합니다").
 - 설치된 스킬만 쓴다. Claude Code는 `.claude/skills/`, Codex와 agy는 `.agents/skills/`에서 찾는다.
   - awesome-gamedev 11개: `godot-csharp`, `godot-nodes-scenes`, `godot-signals-groups`, `godot-resources`, `godot-ui-control`, `godot-animation`, `godot-export`, `game-ui-ux`, `save-systems`, `game-feel`, `puzzle`
-  - Godot MCP 스킬 22개(`.claude/skills/`에만 있음): `rql-query`, `rql-mutate`, `rql-schema`, `godot-rql`, `game-run`, `script-*`, `screenshot-*`, `csharp-exec`, `ping` 등
+  - `rql-query`, `rql-mutate`, `game-run`, `script-build`, `screenshot-*`, `ping` 등은 스킬이 아니라 **MCP 도구**다. 스킬 폴더에서 찾지 말고 MCP `ai-game-developer`로 호출한다.
 - 스킬이나 라우터 본문이 **미설치 스킬**(예: `godot-gdscript`, `godot-audio`, `dialogue-systems`, Unity 계열)을 가리키면 무시한다. 설치가 필요하다고 판단되면 사용자에게 제안만 한다(설치·동기화 금지).
 - `SKILL.md`는 frontmatter와 필요한 절만 읽는다. 스킬 안의 스크립트는 내용을 읽어 보고, 프로젝트에 쓰지 않는 읽기 전용 검사일 때만 실행한다.
 
@@ -129,10 +129,10 @@
 - force push와 공유된 브랜치의 rebase는 금지다. main 반영은 `git merge origin/main`으로 한다.
 - 커밋 메시지는 `M1: …` 형식으로 쓰고, 도구가 요구하는 attribution 줄을 붙인다.
 - **저장소에 없는 것** (로컬 `.git/info/exclude`로 제외, 기계마다 다름):
-  - skillshare가 동기화한 스킬(`.agents/skills/` 전체, `.claude/skills/`의 awesome-gamedev 11개, `.skillshare-manifest.json`)
+  - 에이전트 폴더 `.claude/`, `.agents/`, `.codex/` 전체. skillshare가 동기화한 스킬(`.claude/skills/`와 `.agents/skills/`에 같은 awesome-gamedev 11개)도 여기에 있다
   - `.claude/settings.local.json`
 
-  새로 clone한 기계에서는 사용자가 skillshare로 스킬을 동기화해야 §6의 스킬이 생긴다. Godot MCP 스킬 22개(`.claude/skills/`)는 저장소에 포함되어 있다.
+  새로 clone한 기계에서는 사용자가 skillshare로 스킬을 동기화해야 §6의 스킬이 생긴다.
 
 ## 10. 2트랙 분업 (컴퓨터 2대, 에이전트 2개)
 
